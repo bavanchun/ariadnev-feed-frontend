@@ -61,6 +61,7 @@ jobs:
       - name: The generated client matches the contract
         run: |
           set -euo pipefail
+          rm -rf src/lib/api/generated
           pnpm api:generate
           if [ -n "$(git status --porcelain -- src/lib/api/generated)" ]; then
             git status --short -- src/lib/api/generated
