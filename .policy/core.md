@@ -24,3 +24,5 @@ Rule codes appear in documentation and in tool error messages only. They never a
 | CORE-14 | Pin every GitHub Actions `uses:` to a full commit SHA. | Tags move; a SHA does not. | The unpinned-uses audit of zizmor in the shared policy job. |
 | CORE-15 | Create the `.policy/` directory only with `policy/sync.sh`. Never edit any file in it by hand. | The bundle is the same in every repo; a hand edit makes one repo a quiet exception. | Bundle hash compared with `POLICY_BUNDLE_SHA256` in CI; agent guard (deny) on writes. |
 | CORE-16 | Keep each repo's CI workflow inside the CI contract: a `policy` job that calls the shared workflow at a pinned SHA, and a `required` job that gathers every other job. Changing an existing workflow or a ruleset needs the project owner's agreement. | The ruleset requires one check name, `required`; the contract makes that name mean something. | `check-ci-contract.sh` in the shared policy job; agent guard (ask) on workflow edits; conformance gate. |
+
+Probe line added by hand.
