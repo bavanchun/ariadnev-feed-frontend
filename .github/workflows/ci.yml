@@ -12,7 +12,7 @@ jobs:
   policy:
     permissions:
       contents: read
-    uses: bavanchun/ariadnev-feed/.github/workflows/policy.yml@6f511368a76aeb94835ee31075744095865f4101
+    uses: bavanchun/ariadnev-feed/.github/workflows/policy.yml@31cc02fb4b6d07a06a628e4f323fd7f6fbbcfb4c
     with:
       repo-kind: node
 
