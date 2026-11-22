@@ -1,7 +1,7 @@
 ---
 
 source: README.md
-source_sha256: 7d3df5e90680633fc0474dbb7e7ec2969a009d3b836fb7ca87d26c4200acf25a
+source_sha256: 3a68eb91e325c261004d99b8cb86e7c121dc3f4f9e2c353aa909e8894d5a9f94
 ---
 
 # Frontend AriadnevFeed
@@ -74,7 +74,7 @@ Message nằm ở `src/i18n/messages/vi.json` và `en.json`, được Paraglide 
 | `licences` | `scripts/check-packages.sh`                                                        |
 | `required` | Đỏ trừ khi mọi job ở trên thành công; ruleset của nhánh yêu cầu job này            |
 
-`scripts/check-packages.sh` đỏ khi tên gói đã resolve nằm trong danh sách cấm npm, hoặc khi giấy phép không có trong danh sách cho phép. Gói truy cập được từ `dependencies` chịu tầng thư viện; phần còn lại, chỉ chạy khi phát triển và build, chịu tầng độc lập. Biểu thức `OR` qua khi một vế được phép, và `X WITH exception` được xét theo `X`.
+[`scripts/check-packages.sh`](../../../scripts/check-packages.sh) kiểm tra tên và giấy phép của các gói đã resolve. Gói truy cập được từ `dependencies` dùng tầng thư viện. Công cụ phát triển và build dùng tầng độc lập. Biểu thức SPDX `OR` hợp lệ cần ít nhất một vế được phép, còn `AND` cần tất cả các vế được phép. Dấu ngoặc xác định cách nhóm các vế. Biểu thức `WITH` cần cả giấy phép gốc và mục chứa đúng cặp `X WITH exception` trong tầng tương ứng. Danh sách cấm có hiệu lực ưu tiên nếu cùng một điều khoản đã được cho phép. Mã định danh chưa biết và biểu thức sai cú pháp đều bị từ chối.
 
 ## Hook và changelog
 

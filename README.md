@@ -68,7 +68,7 @@ Messages live in `src/i18n/messages/vi.json` and `en.json` and are compiled by P
 | `licences` | `scripts/check-packages.sh`                                                         |
 | `required` | Fails unless every job above succeeded; the branch ruleset requires this one        |
 
-`scripts/check-packages.sh` fails when a resolved package name is on the npm deny list, or when a licence is not on the allow list. Packages reachable from `dependencies` are held to the library tier and the rest, which only run during development and build, to the standalone tier. An `OR` passes when one side is allowed, and `X WITH exception` is judged by `X`.
+[`scripts/check-packages.sh`](scripts/check-packages.sh) checks resolved package names and licences. Packages reachable from `dependencies` use the library tier. Development and build tools use the standalone tier. A valid SPDX `OR` needs one allowed alternative, and an `AND` needs every term allowed. Parentheses set the grouping. A `WITH` term needs both the base licence and the exact `X WITH exception` entry in that tier. A deny entry overrides an approval for the affected term. Unknown identifiers and malformed expressions fail the check.
 
 ## Hooks and changelog
 

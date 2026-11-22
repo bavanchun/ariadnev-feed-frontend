@@ -47,6 +47,7 @@ Run them with the Node version in `.nvmrc`; pnpm switches to the version pinned 
 - The client under `src/lib/api/generated/` is regenerated, not edited. The `contract` CI job fails on any difference.
 - Nothing in `src/` imports from `prototypes/`; Biome fails the build when it does.
 - Exact version pins only, including tools. Read the current docs before adding or bumping a package, and check it against the licence and name lists.
+- A `WITH` exception needs approval for the exact licence and exception pair. See [the package check in the README](README.md#ci).
 - Never disable, skip or loosen a check. Never commit secrets or dotenv files. `wrangler.jsonc` holds no secret values.
 - Branches, commits and pull requests follow the workspace rules (GitFlow names, Conventional Commits in English, squash into `develop`, no direct push to `main` or `develop`).
 
