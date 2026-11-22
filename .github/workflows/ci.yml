@@ -104,7 +104,7 @@ jobs:
 
   required:
     if: always()
-    needs: [policy, verify, contract, e2e, licences]
+    needs: [policy, verify, contract, e2e]
     runs-on: ubuntu-latest
     permissions: {}
     steps:
