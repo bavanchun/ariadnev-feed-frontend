@@ -79,3 +79,5 @@ Update `README.md` and `AGENTS.md` and their Vietnamese translations under `docs
 ## When blocked
 
 Stop and report what you tried, what failed and what you need. Do not work around a rule, a missing prerequisite or a failed check. Report improvements outside your task as suggestions; do not make them.
+
+The probe sentence exists only in the English file.
