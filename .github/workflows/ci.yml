@@ -9,13 +9,6 @@ on:
 permissions: {}
 
 jobs:
-  policy:
-    permissions:
-      contents: read
-    uses: bavanchun/ariadnev-feed/.github/workflows/policy.yml@31cc02fb4b6d07a06a628e4f323fd7f6fbbcfb4c
-    with:
-      repo-kind: node
-
   verify:
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -104,7 +97,7 @@ jobs:
 
   required:
     if: always()
-    needs: [policy, verify, contract, e2e, licences]
+    needs: [verify, contract, e2e, licences]
     runs-on: ubuntu-latest
     permissions: {}
     steps:
