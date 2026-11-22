@@ -1,0 +1,10 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "ariadnev-feed-frontend",
+  "compatibility_date": "2026-11-19",
+  "main": "src/server.ts",
+  "observability": {
+    "enabled": true
+  },
+  "upload_source_maps": true
+}

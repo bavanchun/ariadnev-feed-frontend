@@ -1,0 +1,24 @@
+node_modules
+dist
+.output
+.wrangler
+.tanstack
+.nitro
+.vinxi
+.DS_Store
+*.local
+
+# dotenv files and Worker local variables; a template may be committed with an .example suffix
+.env
+.env.*
+!.env.example
+.dev.vars*
+!.dev.vars.example
+
+# written by the Paraglide compiler on install
+src/i18n/paraglide
+
+# test output
+test-results
+playwright-report
+coverage
