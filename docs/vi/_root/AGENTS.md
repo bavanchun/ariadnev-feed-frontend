@@ -1,7 +1,7 @@
 ---
 
 source: AGENTS.md
-source_sha256: f255b270b95e96acaf5e3a743374b4716dcb621a5af9df3cfa47042e300fbe16
+source_sha256: 32acac39741260f41fe9ee4b9079118312ffc5055b38dc5d7bc9160a089bf185
 ---
 
 # Frontend AriadnevFeed
@@ -53,6 +53,7 @@ Chạy bằng phiên bản Node trong `.nvmrc`; pnpm tự chuyển sang phiên b
 - Client trong `src/lib/api/generated/` được sinh lại, không sửa tay. Job CI `contract` đỏ khi có bất kỳ khác biệt nào.
 - Không file nào trong `src/` import từ `prototypes/`; Biome làm hỏng build khi có.
 - Chỉ ghim phiên bản chính xác, kể cả công cụ. Đọc tài liệu hiện hành trước khi thêm hoặc nâng gói, và đối chiếu với danh sách giấy phép và tên gói.
+- Ngoại lệ `WITH` cần được duyệt theo đúng cặp giấy phép và ngoại lệ. Xem [phần kiểm tra gói trong README](README.md#ci).
 - Không bao giờ tắt, bỏ qua hay nới một check. Không commit secret hay file dotenv. `wrangler.jsonc` không chứa giá trị secret.
 - Nhánh, commit và pull request theo luật workspace (tên nhánh GitFlow, Conventional Commits bằng tiếng Anh, squash vào `develop`, không push thẳng vào `main` hay `develop`).
 
