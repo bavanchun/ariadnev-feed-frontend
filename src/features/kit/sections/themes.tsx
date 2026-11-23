@@ -1,14 +1,15 @@
 import { Sparkline } from "#/components/charts/sparkline";
 import { Icon } from "#/components/icon/icon";
 import { buttonVariants } from "#/components/ui/actions/button-variants";
+import { Chip } from "#/components/ui/actions/chip";
 import { Badge } from "#/components/ui/display/badge";
 import { Stat } from "#/components/ui/display/stat";
+import { Field, SearchInput } from "#/components/ui/inputs";
 import { m } from "#/i18n/paraglide/messages.js";
 import { cn } from "#/lib/cn";
 import { percent } from "#/lib/format";
 import { sampleRepo } from "../fixtures/sample-data";
 import type { KitSection } from "../registry";
-import { Chip, SearchField } from "../specimens/specimens";
 
 const topics = [
 	{ id: "ai", label: m.kit_sample_topic_ai },
@@ -72,17 +73,16 @@ function ThemePanel({ theme }: { theme: "dark" | "light" }) {
 					<Icon name="more" size={16} />
 				</button>
 			</div>
-			<SearchField
-				label={m.kit_form_search()}
-				placeholder={m.kit_form_search_placeholder()}
-			/>
+			<Field label={m.kit_form_search()}>
+				<SearchInput placeholder={m.kit_form_search_placeholder()} />
+			</Field>
 			<div className="ks-cluster">
 				{topics.map((topic, index) => (
 					<Chip
 						key={topic.id}
 						label={topic.label()}
-						hue={0}
-						pressed={index === 0}
+						color={0}
+						defaultPressed={index === 0}
 					/>
 				))}
 			</div>

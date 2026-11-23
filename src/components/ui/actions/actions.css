@@ -1,0 +1,201 @@
+/*
+ * Spinner and chip. Every colour, radius, shadow and duration is a token; the plain lengths
+ * (16 px spinner, 2 px ring, 700 ms turn, 28 px chip) are the prototype's own
+ * (prototypes/depth-v2/components.css: .spinner, .chip).
+ */
+@layer components {
+	/* A focus ring the kit can force to show the state still (prototype components.css
+	   `:focus-visible, .is-focus`). The ring never animates. */
+	.is-focus {
+		outline: 2px solid var(--focus);
+		outline-offset: 2px;
+	}
+
+	@keyframes av-spin {
+		to {
+			transform: rotate(360deg);
+		}
+	}
+
+	.av-spinner {
+		width: 16px;
+		height: 16px;
+		flex: none;
+		border-radius: 50%;
+		border: 2px solid var(--line-3);
+		border-top-color: var(--brand);
+		animation: av-spin 700ms linear infinite;
+	}
+	/* Inside a button the ring takes the button's text colour. */
+	.av-spinner--current {
+		border-color: var(--btn-fg, currentColor);
+		border-right-color: transparent;
+	}
+	/* The text colour a busy button hides, kept for its ring. */
+	[data-variant="primary"] {
+		--btn-fg: var(--on-brand);
+	}
+	[data-variant="secondary"] {
+		--btn-fg: var(--fg);
+	}
+	[data-variant="ghost"] {
+		--btn-fg: var(--fg-2);
+	}
+	[data-variant="danger"] {
+		--btn-fg: var(--on-danger);
+	}
+	[data-variant="danger-ghost"] {
+		--btn-fg: var(--neg-text);
+	}
+	[data-variant="link"] {
+		--btn-fg: var(--brand-text);
+	}
+	/* A loop shows a still state when motion is reduced. */
+	@media (prefers-reduced-motion: reduce) {
+		.av-spinner {
+			animation: none;
+		}
+	}
+	[data-motion="reduce"] .av-spinner {
+		animation: none;
+	}
+
+	.av-chip {
+		--c: var(--fg-3);
+		position: relative;
+		display: inline-flex;
+		align-items: center;
+		gap: 6px;
+		height: 28px;
+		padding: 0 var(--sp-3);
+		border: 1px solid var(--line-2);
+		border-radius: var(--r-full);
+		background: var(--surface-2);
+		color: var(--fg-2);
+		font-family: var(--font-sans);
+		font-size: var(--fs-sm);
+		font-weight: var(--fw-medium);
+		line-height: 1;
+		white-space: nowrap;
+		text-decoration: none;
+		transition:
+			background-color var(--dur-1) var(--ease-out),
+			border-color var(--dur-1) var(--ease-out),
+			color var(--dur-1) var(--ease-out),
+			transform var(--dur-1) var(--ease-out);
+	}
+	.av-chip[data-hue="0"] {
+		--c: var(--data-0);
+	}
+	.av-chip[data-hue="1"] {
+		--c: var(--data-1);
+	}
+	.av-chip[data-hue="2"] {
+		--c: var(--data-2);
+	}
+	.av-chip[data-hue="3"] {
+		--c: var(--data-3);
+	}
+	.av-chip[data-hue="4"] {
+		--c: var(--data-4);
+	}
+	.av-chip[data-hue="5"] {
+		--c: var(--data-5);
+	}
+	.av-chip--sm {
+		height: 24px;
+		padding: 0 var(--sp-2);
+		font-size: var(--fs-xs);
+	}
+	button.av-chip {
+		cursor: pointer;
+	}
+	button.av-chip:active {
+		transform: scale(0.97);
+	}
+	button.av-chip:hover,
+	.av-chip.is-hover {
+		border-color: var(--line-3);
+		color: var(--fg);
+	}
+	/* Selected is one style on every chip, category or not: the cyan wash, the cyan hairline
+	   (kept on hover) and a check, so the state reads without colour. A category hue stays in
+	   the small dot. */
+	.av-chip[aria-pressed="true"],
+	button.av-chip[aria-pressed="true"]:hover {
+		background: var(--brand-soft);
+		border-color: var(--brand-line);
+		color: var(--fg);
+	}
+	.av-chip__dot {
+		width: 8px;
+		height: 8px;
+		flex: none;
+		border-radius: 50%;
+		background: var(--c);
+	}
+	.av-chip__check {
+		display: none;
+		flex: none;
+		margin-left: -2px;
+		color: var(--brand-text);
+	}
+	.av-chip[aria-pressed="true"] > .av-chip__check {
+		display: inline-grid;
+	}
+	.av-chip__remove {
+		position: relative;
+		display: grid;
+		place-items: center;
+		width: 18px;
+		height: 18px;
+		margin-right: -6px;
+		/* The prototype leaves the browser's own button padding on this control. */
+		padding: 1px 6px;
+		border: 0;
+		border-radius: 50%;
+		background: transparent;
+		color: var(--fg-3);
+		cursor: pointer;
+		transition:
+			background-color var(--dur-1) var(--ease-out),
+			color var(--dur-1) var(--ease-out);
+	}
+	.av-chip__remove:hover {
+		background: var(--overlay-press);
+		color: var(--fg);
+	}
+
+	/* Touch: the chip and its remove button keep their drawn size; an invisible box centred
+	   on them takes the touch at the minimum hit size. */
+	@media (pointer: coarse) {
+		button.av-chip::after,
+		.av-chip__remove::after {
+			content: "";
+			position: absolute;
+			left: 50%;
+			top: 50%;
+			width: max(100%, var(--hit-min));
+			height: max(100%, var(--hit-min));
+			transform: translate(-50%, -50%);
+		}
+	}
+}
+
+/* Outside the components layer: the joined corners must beat each button's own radius utility. */
+/* Buttons joined edge to edge: one shared hairline between neighbours. */
+.av-button-group {
+	display: inline-flex;
+}
+.av-button-group > * {
+	border-radius: 0;
+}
+.av-button-group > :first-child {
+	border-radius: var(--r-md) 0 0 var(--r-md);
+}
+.av-button-group > :last-child {
+	border-radius: 0 var(--r-md) var(--r-md) 0;
+}
+.av-button-group > * + * {
+	margin-left: -1px;
+}

@@ -48,12 +48,12 @@ const sections: Section[] = [
 			{
 				name: "search input",
 				prototype: ".kit-theme .input",
-				product: ".kit-theme .ks-input",
+				product: ".kit-theme .av-input",
 			},
 			{
 				name: "chip",
 				prototype: ".kit-theme .chip",
-				product: ".kit-theme .ks-chip",
+				product: ".kit-theme .av-chip",
 			},
 			{
 				name: "badge",

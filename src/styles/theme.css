@@ -276,6 +276,15 @@
 	letter-spacing: -0.01em;
 }
 
+/* Hover that a kit specimen can also force with the `is-hover` class, as the prototype's
+   `.btn:hover, .btn.is-hover` does, so a hovered state can be shown and compared still. */
+@custom-variant hov (&:is(:hover, .is-hover));
+
+/* The underline offset of a link-style button, as the prototype draws it. */
+@utility underline-offset-link {
+	text-underline-offset: 0.22em;
+}
+
 @utility blur-sm {
 	filter: blur(var(--blur-sm));
 }

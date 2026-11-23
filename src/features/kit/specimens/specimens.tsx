@@ -1,7 +1,6 @@
 // Small static specimens the foundation sections show next to the tokens. They are
 // documentation, drawn with the prototype's rules in ../kit.css; the product components that
 // replace them (badges, chips, stats, charts) are built with their own recipes later.
-import { useId } from "react";
 import { Icon } from "#/components/icon/icon";
 import type { IconName } from "#/components/icon/icon-names";
 import { cn } from "#/lib/cn";
@@ -78,33 +77,6 @@ export function Banner({
 				<div className="ks-banner__title">{title}</div>
 				<div className="ks-banner__text">{text}</div>
 			</div>
-		</div>
-	);
-}
-
-/** A labelled search field with the leading icon, as the kit's form specimens draw it. */
-export function SearchField({
-	label,
-	placeholder,
-}: {
-	label: string;
-	placeholder: string;
-}) {
-	const id = useId();
-	return (
-		<div className="ks-field">
-			<label className="ks-field__label" htmlFor={id}>
-				{label}
-			</label>
-			<span className="ks-input-wrap">
-				<Icon name="search" size={16} />
-				<input
-					id={id}
-					className="ks-input"
-					type="search"
-					placeholder={placeholder}
-				/>
-			</span>
 		</div>
 	);
 }
