@@ -14,7 +14,7 @@ test("a page reads availability with the API unconfigured and no request leaves 
 			foreign.push(request.url());
 	});
 
-	const response = await page.goto("/");
+	const response = await page.goto("/status");
 	expect(response?.status()).toBe(200);
 	await expect(page.getByTestId("status-message")).toBeVisible();
 	await page.waitForLoadState("networkidle");
@@ -22,7 +22,7 @@ test("a page reads availability with the API unconfigured and no request leaves 
 
 	// The server read the root document's availability while rendering and sent the answer with
 	// the page: with no API configured, every feature is unavailable and nobody is signed in.
-	const html = await (await page.request.get("/")).text();
+	const html = await (await page.request.get("/status")).text();
 	for (const feature of ["feed", "me", "signIn", "rankings"]) {
 		expect(html).toContain(`${feature}:"unavailable"`);
 	}

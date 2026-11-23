@@ -6,7 +6,7 @@ const localeCookie = "PARAGLIDE_LOCALE";
 test("the status page answers 200 with the content already in the server HTML", async ({
 	request,
 }) => {
-	const response = await request.get("/");
+	const response = await request.get("/status");
 	expect(response.status()).toBe(200);
 
 	const html = await response.text();
@@ -24,7 +24,7 @@ test("the status page shows its content with JavaScript disabled", async ({
 		locale: "vi-VN",
 	});
 	const page = await context.newPage();
-	await page.goto("/");
+	await page.goto("/status");
 
 	await expect(page.getByRole("heading", { level: 1 })).toHaveText(
 		"AriadnevFeed",
@@ -42,7 +42,7 @@ test("the language header selects the locale when there is no cookie", async ({
 }) => {
 	const context = await browser.newContext({ locale: "en-US" });
 	const page = await context.newPage();
-	await page.goto("/");
+	await page.goto("/status");
 
 	await expect(page.locator("html")).toHaveAttribute("lang", "en");
 	await expect(page.getByTestId("status-message")).toHaveText(
@@ -55,7 +55,7 @@ test("the language switch changes the text and survives a reload", async ({
 	page,
 	context,
 }) => {
-	await page.goto("/");
+	await page.goto("/status");
 	await expect(page.getByTestId("status-message")).toHaveText(
 		"Ứng dụng đang chạy.",
 	);
@@ -96,6 +96,6 @@ test("the page loads nothing from another origin", async ({
 		}
 	});
 
-	await page.goto("/", { waitUntil: "networkidle" });
+	await page.goto("/status", { waitUntil: "networkidle" });
 	expect(foreign).toEqual([]);
 });
