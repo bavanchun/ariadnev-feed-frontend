@@ -128,6 +128,12 @@ const blocks: Block[] = [
 	},
 ];
 
+// The colour section above these blocks fills its token table after hydration and grows the page
+// by about two thousand pixels, so the region moves down by a fraction of a pixel. Measured too
+// early, the region is aligned for the wrong fraction and the second row of fields rasterises one
+// pixel off. The table's rows are the signal that the page above has reached its final height.
+const settled = "#kit-colour .kit-token-table tbody tr";
+
 const themes: Theme[] = ["dark", "light"];
 const viewportNames: ViewportName[] = ["desktop", "phone"];
 const locales: Locale[] = ["vi", "en"];
@@ -152,6 +158,7 @@ for (const block of blocks) {
 						productPath: "/kit",
 						prototypeHash: "kit",
 						region,
+						settle: settled,
 						target: block.target,
 						viewport,
 						theme,
