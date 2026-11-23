@@ -1,0 +1,82 @@
+# AriadnevFeed frontend
+
+The web app of AriadnevFeed, a public bilingual (Vietnamese/English) developer feed at `feed.ariadnev.com`. It is a TanStack Start app rendered on the server and deployed on Cloudflare Workers. At this stage it holds a toolchain, a contract-driven API client and one status page; design and features come later. AI agents write the code; the project owner reviews it.
+
+This repo is one of four (workspace, backend, frontend, infra). The rulebook lives in the workspace repo under `docs/rules/`; the shared core rules are copied here as `.policy/core.md`.
+
+## Read before you change anything
+
+1. This file.
+2. `.policy/core.md` (the sixteen core rules, in full).
+3. The topic rules your task touches, in the workspace repo: `frontend.md`, `api-contract.md`, `testing.md`, `security.md`, `dependencies-and-licences.md`.
+4. `README.md` for setup, commands and the decisions already taken.
+
+## Commands
+
+Run them with the Node version in `.nvmrc`; pnpm switches to the version pinned in `package.json` by itself.
+
+| Command                          | What it does                                                           |
+| -------------------------------- | ---------------------------------------------------------------------- |
+| `pnpm install --frozen-lockfile` | Install the locked dependencies and compile the messages               |
+| `pnpm dev`                       | Dev server on port 3000                                                |
+| `pnpm biome ci`                  | Lint and format check                                                  |
+| `pnpm tsc --noEmit`              | Type check                                                             |
+| `pnpm vitest run`                | Unit tests                                                             |
+| `pnpm build`                     | Production build for Workers                                           |
+| `pnpm playwright test`           | End-to-end tests against the production build                          |
+| `pnpm api:generate`              | Regenerate the client from `openapi/v1.json`                           |
+| `pnpm api:sync`                  | Take the contract from the backend's `develop` branch, then regenerate |
+| `pnpm check:packages`            | Package names and licences against the shared policy lists             |
+
+## Layout
+
+| Path                        | What it is                                                                                      |
+| --------------------------- | ----------------------------------------------------------------------------------------------- |
+| `src/routes/`               | File-based routes: the root route and the status page                                           |
+| `src/i18n/messages/`        | Message catalogues `vi.json` and `en.json`; `src/i18n/paraglide/` is generated, never committed |
+| `src/lib/api/generated/`    | Orval client and Zod schemas; generated, never edited by hand                                   |
+| `openapi/`                  | The committed contract `v1.json` and `SOURCE` (origin and SHA-256)                              |
+| `prototypes/`               | Design prototypes; never imported from `src/`                                                   |
+| `scripts/`                  | `api-sync.sh`, `check-packages.sh`                                                              |
+| `tests/unit/`, `tests/e2e/` | Vitest and Playwright                                                                           |
+| `.policy/`                  | Generated shared policy bundle; never edit it                                                   |
+
+## Rules that bite most often
+
+- Every user-facing string comes from the message catalogues, in both languages. No hard-coded text in routes.
+- The client under `src/lib/api/generated/` is regenerated, not edited. The `contract` CI job fails on any difference.
+- Nothing in `src/` imports from `prototypes/`; Biome fails the build when it does.
+- Exact version pins only, including tools. Read the current docs before adding or bumping a package, and check it against the licence and name lists.
+- A `WITH` exception needs approval for the exact licence and exception pair. See [the package check in the README](README.md#ci).
+- Never disable, skip or loosen a check. Never commit secrets or dotenv files. `wrangler.jsonc` holds no secret values.
+- Branches, commits and pull requests follow the workspace rules (GitFlow names, Conventional Commits in English, squash into `develop`, no direct push to `main` or `develop`).
+
+## Before you finish
+
+```bash
+pnpm biome ci && pnpm tsc --noEmit && pnpm vitest run && pnpm build
+pnpm playwright test                              # when pages or locale handling changed
+bash scripts/check-packages.sh                    # when dependencies changed
+bash .policy/check-docs-parity.sh .               # translations present and current
+lefthook run pre-commit                           # secret scan on staged files
+```
+
+Update `README.md` and `AGENTS.md` and their Vietnamese translations under `docs/vi/_root/` when behaviour, setup or commands change.
+
+## Skills
+
+| Work                                     | Skill                                           |
+| ---------------------------------------- | ----------------------------------------------- |
+| Current library or tool versions         | `ak-docs-seeker` (always before pinning)        |
+| TanStack Start, router, server functions | `ak-tanstack`                                   |
+| Components and UI patterns               | `ak-frontend-development`, `ak-frontend-design` |
+| Tailwind                                 | `ak-ui-styling`                                 |
+| Tests                                    | `ak-web-testing`, `ak-test`                     |
+| Failure with unknown cause               | `ak-debug` (always before fixing)               |
+| Review before merge                      | `ak-code-review`                                |
+| Commit, push, pull request               | `ak-git`, `ak-github`                           |
+| Docs, `AGENTS.md`, `CLAUDE.md`           | `ak-docs`, `ak-folder-context`                  |
+
+## When blocked
+
+Stop and report what you tried, what failed and what you need. Do not work around a rule, a missing prerequisite or a failed check. Report improvements outside your task as suggestions; do not make them.
