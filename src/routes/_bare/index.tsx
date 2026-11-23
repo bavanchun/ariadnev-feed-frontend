@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { m } from "#/i18n/paraglide/messages.js";
 import { getLocale, type Locale, setLocale } from "#/i18n/paraglide/runtime.js";
 
-export const Route = createFileRoute("/")({ component: StatusPage });
+export const Route = createFileRoute("/_bare/")({ component: StatusPage });
 
 function localeName(locale: Locale): string {
 	return locale === "vi"
@@ -15,7 +15,7 @@ function StatusPage() {
 	const other: Locale = current === "vi" ? "en" : "vi";
 
 	return (
-		<main className="mx-auto max-w-xl p-6">
+		<div className="mx-auto max-w-xl p-6">
 			<h1 className="text-2xl font-bold">{m.common_app_name()}</h1>
 			<h2 className="mt-4 text-lg font-semibold">
 				{m.common_status_heading()}
@@ -36,6 +36,6 @@ function StatusPage() {
 			>
 				{localeName(other)}
 			</button>
-		</main>
+		</div>
 	);
 }

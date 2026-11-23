@@ -1,0 +1,53 @@
+/*
+ * Route motion, from prototypes/depth-v2/components.css section 12: on a client navigation the
+ * old main region fades and lifts 4 px, then the new one rises 8 px and fades in. Durations and
+ * easings are tokens. The main region is the only named element, so the chrome around it stays
+ * still. Under reduced motion no transition starts at all (see view-transition.ts), and the
+ * rules below also switch the animations off for browsers that start one anyway.
+ */
+@keyframes av-vt-out {
+	to {
+		opacity: 0;
+		transform: translateY(-4px);
+	}
+}
+@keyframes av-vt-in {
+	from {
+		opacity: 0;
+		transform: translateY(8px);
+	}
+}
+
+#av-main {
+	view-transition-name: av-main;
+}
+
+::view-transition-old(av-main) {
+	animation: av-vt-out var(--dur-2) var(--ease-in) both;
+}
+::view-transition-new(av-main) {
+	animation: av-vt-in var(--dur-3) var(--ease-out) both;
+}
+::view-transition-group(*) {
+	animation-duration: var(--dur-3);
+	animation-timing-function: var(--ease-out);
+}
+
+/* The theme reveal owns the whole page while it runs. */
+.vt-theme::view-transition-old(av-main),
+.vt-theme::view-transition-new(av-main) {
+	animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	::view-transition-group(av-main),
+	::view-transition-old(av-main),
+	::view-transition-new(av-main) {
+		animation: none;
+	}
+}
+:root[data-motion="reduce"]::view-transition-group(av-main),
+:root[data-motion="reduce"]::view-transition-old(av-main),
+:root[data-motion="reduce"]::view-transition-new(av-main) {
+	animation: none;
+}

@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { waitForHydration } from "./support/hydration";
 
 const localeCookie = "PARAGLIDE_LOCALE";
 
@@ -59,6 +60,7 @@ test("the language switch changes the text and survives a reload", async ({
 		"Ứng dụng đang chạy.",
 	);
 
+	await waitForHydration(page);
 	await page.getByTestId("locale-switch").click();
 	await expect(page.getByTestId("status-message")).toHaveText(
 		"The application is running.",
@@ -74,6 +76,7 @@ test("the language switch changes the text and survives a reload", async ({
 		"The application is running.",
 	);
 
+	await waitForHydration(page);
 	await page.getByTestId("locale-switch").click();
 	await expect(page.getByTestId("status-message")).toHaveText(
 		"Ứng dụng đang chạy.",

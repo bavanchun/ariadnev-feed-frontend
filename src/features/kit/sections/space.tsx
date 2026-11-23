@@ -42,7 +42,7 @@ const shadows = [
 	{ level: 4, label: m.kit_space_shadow_4 },
 ];
 
-const kitRoute = getRouteApi("/kit");
+const kitRoute = getRouteApi("/_app/kit");
 
 function RadiusValue({ name }: { name: string }) {
 	const { radii } = kitRoute.useLoaderData();

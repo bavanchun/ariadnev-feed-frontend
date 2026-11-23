@@ -14,6 +14,7 @@ import { chartsTolerances } from "./tolerances/charts";
 import { displayTolerances } from "./tolerances/display";
 import { foundationTolerances } from "./tolerances/foundation";
 import { overlaysTolerances } from "./tolerances/overlays";
+import { shellTolerances } from "./tolerances/shell";
 
 export type { Tolerance } from "./tolerances/standard";
 
@@ -23,6 +24,7 @@ export const tolerances = {
 	...displayTolerances,
 	...foundationTolerances,
 	...overlaysTolerances,
+	...shellTolerances,
 };
 
 export type ToleranceTarget = keyof typeof tolerances;

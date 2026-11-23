@@ -4,6 +4,8 @@ import pixelmatch from "pixelmatch";
 import { PNG } from "pngjs";
 import { type ToleranceTarget, tolerances } from "../visual/tolerances";
 import { expectSameGeometry, type GeometryPair } from "./geometry";
+import { waitForHydration } from "./hydration";
+import { countMaskedPixels, mismatchRatio } from "./mismatch-ratio";
 import {
 	type Locale,
 	openPrototype,
@@ -19,6 +21,21 @@ export const viewports = {
 export type ViewportName = keyof typeof viewports;
 
 export type Rect = { x: number; y: number; width: number; height: number };
+
+/** The same region found by a different selector on each side. */
+export type SideSelectors = { product: string; prototype: string };
+
+type Side = "product" | "prototype";
+
+/** The selector of a region on one side, or the rectangle itself. */
+function regionOn(
+	region: string | Rect | SideSelectors,
+	side: Side,
+): string | Rect {
+	if (typeof region === "string") return region;
+	if ("product" in region) return region[side];
+	return region;
+}
 
 /** A part of the page that holds data on one side only, painted flat on both. */
 export type Mask = {
@@ -39,8 +56,11 @@ export type CompareOptions = {
 	page: Page;
 	productPath: string;
 	prototypeHash: string;
-	/** A selector present on both sides, or a rectangle in page coordinates. */
-	region: string | Rect;
+	/**
+	 * A selector present on both sides, a selector for each side (when the two pages mark the
+	 * region differently), or a rectangle in page coordinates.
+	 */
+	region: string | Rect | SideSelectors;
 	/** What must be visible before the screenshot when the region is a rectangle. */
 	ready?: string;
 	/** Content that appears after the page is ready, such as tables read from live tokens. */
@@ -54,6 +74,15 @@ export type CompareOptions = {
 	maskIcons?: boolean;
 	pairs?: GeometryPair[];
 	session?: PrototypeOptions["session"];
+	/**
+	 * Capture only what is in the viewport, not the whole page: for fixed and sticky parts of the
+	 * shell, whose size and place depend on the viewport and would change in a full-page capture.
+	 */
+	viewportOnly?: boolean;
+	/** Keep the prototype's own chrome visible, for comparing the shell. */
+	showChrome?: boolean;
+	/** Stop the prototype's clock and simulated live updates; for screens that show times. */
+	freeze?: boolean;
 	/** Steps run on each page once both are ready and before the screenshot, such as opening a layer. */
 	prepare?: {
 		product?: (page: Page) => Promise<void>;
@@ -94,7 +123,17 @@ async function prepareProduct(
 	]);
 	await page.setViewportSize(viewports[options.viewport]);
 	await page.goto(options.productPath);
+	// The prototype side hides its top bar, sidebar and tab bar (they keep their space), so the
+	// product's are hidden the same way; a fixed tab bar would otherwise be drawn mid-page in a
+	// full-page capture. The shell comparisons keep both.
+	if (!options.showChrome) {
+		await page.addStyleTag({
+			content: ".topbar, .sidebar, .tabbar { visibility: hidden !important; }",
+		});
+	}
 	await page.locator(readySelector).first().waitFor({ state: "visible" });
+	// A click before React attaches is lost, and under load the page hydrates late.
+	await waitForHydration(page);
 	await page.evaluate(() => document.fonts.ready);
 }
 
@@ -127,9 +166,10 @@ async function shoot(
 	page: Page,
 	clip: Rect,
 	maskSelectors: string[],
+	fullPage: boolean,
 ): Promise<Buffer> {
 	return page.screenshot({
-		fullPage: true,
+		fullPage,
 		clip,
 		animations: "disabled",
 		caret: "hide",
@@ -151,8 +191,10 @@ export async function compareWithPrototype(
 ): Promise<CompareResult> {
 	const { page, region, target } = options;
 	const tolerance = tolerances[target];
-	const readySelector =
-		typeof region === "string" ? region : (options.ready ?? "h1");
+	const readyOn = (side: Side) => {
+		const on = regionOn(region, side);
+		return typeof on === "string" ? on : (options.ready ?? "h1");
+	};
 	const prototypePage = await page.context().newPage();
 	await prototypePage.setViewportSize(viewports[options.viewport]);
 
@@ -163,9 +205,11 @@ export async function compareWithPrototype(
 				theme: options.theme,
 				locale: options.locale,
 				session: options.session,
-				ready: readySelector,
+				ready: readyOn("prototype"),
+				showChrome: options.showChrome,
+				freeze: options.freeze,
 			}),
-			prepareProduct(page, options, readySelector),
+			prepareProduct(page, options, readyOn("product")),
 		]);
 		if (options.settle) {
 			const settle = options.settle;
@@ -200,21 +244,30 @@ export async function compareWithPrototype(
 			}
 		}
 		const productMasks = [
-			...(maskIcons ? [inRegion(region, iconSelector.product)] : []),
+			...(maskIcons
+				? [inRegion(regionOn(region, "product"), iconSelector.product)]
+				: []),
 			...painted.flatMap((mask) => mask.product),
 		];
 		const prototypeMasks = [
-			...(maskIcons ? [inRegion(region, iconSelector.prototype)] : []),
+			...(maskIcons
+				? [inRegion(regionOn(region, "prototype"), iconSelector.prototype)]
+				: []),
 			...painted.flatMap((mask) => mask.prototype),
 		];
 
 		const [productRect, prototypeRect] = await Promise.all([
-			regionRect(page, region),
-			regionRect(prototypePage, region),
+			regionRect(page, regionOn(region, "product")),
+			regionRect(prototypePage, regionOn(region, "prototype")),
 		]);
 		const [productPng, prototypePng] = await Promise.all([
-			shoot(page, productRect, productMasks),
-			shoot(prototypePage, prototypeRect, prototypeMasks),
+			shoot(page, productRect, productMasks, !options.viewportOnly),
+			shoot(
+				prototypePage,
+				prototypeRect,
+				prototypeMasks,
+				!options.viewportOnly,
+			),
 		]);
 
 		const label = `${target}-${options.theme}-${options.viewport}-${options.locale}`;
@@ -265,7 +318,13 @@ export async function compareWithPrototype(
 			writeFileSync(`${imageFolder}/${label}-${kind}.png`, body);
 		}
 
-		const ratio = mismatched / (width * height);
+		// Masked regions are painted the same on both sides; they count as neither match nor
+		// mismatch, so the ratio is taken over the pixels that were really compared.
+		const ratio = mismatchRatio(
+			mismatched,
+			width * height,
+			countMaskedPixels(expected.data),
+		);
 		const badCells = findBadCells(diff, width, height);
 		const result = { ratio, badCells };
 
@@ -289,8 +348,8 @@ export async function compareWithPrototype(
 				await expectSameGeometry({
 					prototypePage,
 					productPage: page,
-					prototypeRegion: typeof region === "string" ? region : null,
-					productRegion: typeof region === "string" ? region : null,
+					prototypeRegion: stringOrNull(regionOn(region, "prototype")),
+					productRegion: stringOrNull(regionOn(region, "product")),
 					pairs: options.pairs,
 				});
 			} catch (error) {
@@ -302,6 +361,10 @@ export async function compareWithPrototype(
 	} finally {
 		await prototypePage.close();
 	}
+}
+
+function stringOrNull(region: string | Rect): string | null {
+	return typeof region === "string" ? region : null;
 }
 
 /** Cells of the diff image where more than a quarter of the pixels are mismatched. */

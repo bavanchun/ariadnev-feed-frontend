@@ -9,68 +9,201 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as IndexRouteImport } from './routes/index'
-import { Route as KitRouteImport } from './routes/kit'
+import { Route as AdminRouteImport } from './routes/_admin'
+import { Route as AppRouteImport } from './routes/_app'
+import { Route as BareRouteImport } from './routes/_bare'
+import { Route as AdminAdminRouteImport } from './routes/_admin/admin'
+import { Route as AppKitRouteImport } from './routes/_app/kit'
+import { Route as BareIndexRouteImport } from './routes/_bare/index'
+import { Route as KitScreensIndexRouteImport } from './routes/kit_.screens.index'
+import { Route as KitScreensScreenIdRouteImport } from './routes/kit_.screens.$screenId'
 
-const IndexRoute = IndexRouteImport.update({
-  id: '/',
-  path: '/',
+const AdminRoute = AdminRouteImport.update({
+  id: '/_admin',
   getParentRoute: () => rootRouteImport,
 } as any)
-const KitRoute = KitRouteImport.update({
+const AppRoute = AppRouteImport.update({
+  id: '/_app',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BareRoute = BareRouteImport.update({
+  id: '/_bare',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminAdminRoute = AdminAdminRouteImport.update({
+  id: '/admin',
+  path: '/admin',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AppKitRoute = AppKitRouteImport.update({
   id: '/kit',
   path: '/kit',
+  getParentRoute: () => AppRoute,
+} as any)
+const BareIndexRoute = BareIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => BareRoute,
+} as any)
+const KitScreensIndexRoute = KitScreensIndexRouteImport.update({
+  id: '/kit_/screens/',
+  path: '/kit/screens/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const KitScreensScreenIdRoute = KitScreensScreenIdRouteImport.update({
+  id: '/kit_/screens/$screenId',
+  path: '/kit/screens/$screenId',
   getParentRoute: () => rootRouteImport,
 } as any)
 
 export interface FileRoutesByFullPath {
-  '/': typeof IndexRoute
-  '/kit': typeof KitRoute
+  '/': typeof BareIndexRoute
+  '/admin': typeof AdminAdminRoute
+  '/kit': typeof AppKitRoute
+  '/kit/screens/$screenId': typeof KitScreensScreenIdRoute
+  '/kit/screens/': typeof KitScreensIndexRoute
 }
 export interface FileRoutesByTo {
-  '/': typeof IndexRoute
-  '/kit': typeof KitRoute
+  '/': typeof BareIndexRoute
+  '/admin': typeof AdminAdminRoute
+  '/kit': typeof AppKitRoute
+  '/kit/screens/$screenId': typeof KitScreensScreenIdRoute
+  '/kit/screens': typeof KitScreensIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
-  '/': typeof IndexRoute
-  '/kit': typeof KitRoute
+  '/_admin': typeof AdminRouteWithChildren
+  '/_app': typeof AppRouteWithChildren
+  '/_bare': typeof BareRouteWithChildren
+  '/_admin/admin': typeof AdminAdminRoute
+  '/_app/kit': typeof AppKitRoute
+  '/_bare/': typeof BareIndexRoute
+  '/kit_/screens/$screenId': typeof KitScreensScreenIdRoute
+  '/kit_/screens/': typeof KitScreensIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/kit'
+  fullPaths:
+    '/' | '/admin' | '/kit' | '/kit/screens/$screenId' | '/kit/screens/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/kit'
-  id: '__root__' | '/' | '/kit'
+  to: '/' | '/admin' | '/kit' | '/kit/screens/$screenId' | '/kit/screens'
+  id:
+    | '__root__'
+    | '/_admin'
+    | '/_app'
+    | '/_bare'
+    | '/_admin/admin'
+    | '/_app/kit'
+    | '/_bare/'
+    | '/kit_/screens/$screenId'
+    | '/kit_/screens/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
-  IndexRoute: typeof IndexRoute
-  KitRoute: typeof KitRoute
+  AdminRoute: typeof AdminRouteWithChildren
+  AppRoute: typeof AppRouteWithChildren
+  BareRoute: typeof BareRouteWithChildren
+  KitScreensScreenIdRoute: typeof KitScreensScreenIdRoute
+  KitScreensIndexRoute: typeof KitScreensIndexRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/': {
-      id: '/'
-      path: '/'
+    '/_admin': {
+      id: '/_admin'
+      path: ''
       fullPath: '/'
-      preLoaderRoute: typeof IndexRouteImport
+      preLoaderRoute: typeof AdminRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/kit': {
-      id: '/kit'
+    '/_app': {
+      id: '/_app'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof AppRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_bare': {
+      id: '/_bare'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof BareRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_admin/admin': {
+      id: '/_admin/admin'
+      path: '/admin'
+      fullPath: '/admin'
+      preLoaderRoute: typeof AdminAdminRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/_app/kit': {
+      id: '/_app/kit'
       path: '/kit'
       fullPath: '/kit'
-      preLoaderRoute: typeof KitRouteImport
+      preLoaderRoute: typeof AppKitRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_bare/': {
+      id: '/_bare/'
+      path: '/'
+      fullPath: '/'
+      preLoaderRoute: typeof BareIndexRouteImport
+      parentRoute: typeof BareRoute
+    }
+    '/kit_/screens/': {
+      id: '/kit_/screens/'
+      path: '/kit/screens'
+      fullPath: '/kit/screens/'
+      preLoaderRoute: typeof KitScreensIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/kit_/screens/$screenId': {
+      id: '/kit_/screens/$screenId'
+      path: '/kit/screens/$screenId'
+      fullPath: '/kit/screens/$screenId'
+      preLoaderRoute: typeof KitScreensScreenIdRouteImport
       parentRoute: typeof rootRouteImport
     }
   }
 }
 
+interface AdminRouteChildren {
+  AdminAdminRoute: typeof AdminAdminRoute
+}
+
+const AdminRouteChildren: AdminRouteChildren = {
+  AdminAdminRoute: AdminAdminRoute,
+}
+
+const AdminRouteWithChildren = AdminRoute._addFileChildren(AdminRouteChildren)
+
+interface AppRouteChildren {
+  AppKitRoute: typeof AppKitRoute
+}
+
+const AppRouteChildren: AppRouteChildren = {
+  AppKitRoute: AppKitRoute,
+}
+
+const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)
+
+interface BareRouteChildren {
+  BareIndexRoute: typeof BareIndexRoute
+}
+
+const BareRouteChildren: BareRouteChildren = {
+  BareIndexRoute: BareIndexRoute,
+}
+
+const BareRouteWithChildren = BareRoute._addFileChildren(BareRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
-  IndexRoute: IndexRoute,
-  KitRoute: KitRoute,
+  AdminRoute: AdminRouteWithChildren,
+  AppRoute: AppRouteWithChildren,
+  BareRoute: BareRouteWithChildren,
+  KitScreensScreenIdRoute: KitScreensScreenIdRoute,
+  KitScreensIndexRoute: KitScreensIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

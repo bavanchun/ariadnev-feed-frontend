@@ -39,7 +39,18 @@ export type PrototypeOptions = {
 	session?: { role: "member" | "admin"; provider?: string };
 	/** A selector that must be visible before the page counts as ready. */
 	ready: string;
+	/** Keep the prototype's top bar, sidebar and tab bar visible: the shell is what is compared. */
+	showChrome?: boolean;
+	/**
+	 * Freeze what the prototype simulates: its clock stands at the design's moment (23 Nov 2026,
+	 * 08:30 in Ho Chi Minh City) and its simulated live updates stop, so a screen reads the same
+	 * on every run.
+	 */
+	freeze?: boolean;
 };
+
+/** The moment the prototype's sample data is written against. */
+export const prototypeAnchor = new Date("2026-11-23T08:30:00+07:00");
 
 /**
  * The prototype's own control strip is not part of the design being compared, and its fixed
@@ -47,8 +58,9 @@ export type PrototypeOptions = {
  * are hidden, not removed, so the page keeps the space they reserve and every section keeps
  * its position.
  */
+const hideProtoControl = ".proto { display: none !important; }";
 const hideChrome =
-	".proto { display: none !important; } .topbar, .sidebar, .tabbar { visibility: hidden !important; }";
+	".topbar, .sidebar, .tabbar { visibility: hidden !important; }";
 
 export async function openPrototype(
 	page: Page,
@@ -91,9 +103,23 @@ export async function openPrototype(
 		set("proto-open", false);
 	}, options);
 
+	// Date.now() is fixed before any script runs, so the prototype's clock starts at the anchor
+	// and stays there, while timers keep running and its screens still load.
+	if (options.freeze) await page.clock.setFixedTime(prototypeAnchor);
 	await page.goto(`${prototypeOrigin}/index.html#${options.hash}`);
-	await page.addStyleTag({ content: hideChrome });
+	await page.addStyleTag({
+		content: options.showChrome
+			? hideProtoControl
+			: `${hideProtoControl} ${hideChrome}`,
+	});
 	await page.locator(options.ready).first().waitFor({ state: "visible" });
+	if (options.freeze) {
+		await page.evaluate(() => {
+			(
+				window as unknown as { AVApp?: { live?: { stop?: () => void } } }
+			).AVApp?.live?.stop?.();
+		});
+	}
 	await page.evaluate(() => document.fonts.ready);
 	return { fontRequests: () => fontRequests };
 }

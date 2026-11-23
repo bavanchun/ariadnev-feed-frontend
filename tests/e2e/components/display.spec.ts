@@ -1,4 +1,5 @@
 import { expect, type Locator, type Page, test } from "@playwright/test";
+import { waitForHydration } from "../support/hydration";
 import { expectNoRunningMotion, expectSpecMotion } from "../support/motion";
 
 async function open(
@@ -13,6 +14,7 @@ async function open(
 		]);
 	await page.goto("/kit");
 	await page.locator("#kit-display-content").waitFor();
+	await waitForHydration(page);
 	await page.evaluate(() => document.fonts.ready);
 }
 

@@ -28,6 +28,13 @@ const colourPatterns: { name: string; pattern: RegExp }[] = [
 		name: "colour function",
 		pattern: /\b(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch|color-mix)\(/gi,
 	},
+	// `color(<space> ...)` writes a literal colour in a named space. `\b` before `color(` keeps
+	// `background-color(`-like words and `color-mix(` out of this pattern.
+	{
+		name: "color() literal",
+		pattern:
+			/(?<![\w-])color\(\s*(?:srgb-linear|srgb|display-p3|a98-rgb|prophoto-rgb|rec2020|xyz-d50|xyz-d65|xyz)\b/gi,
+	},
 ];
 
 // A mix of tokens adds no colour of its own, so `color-mix()` is allowed when every colour
@@ -114,6 +121,37 @@ describe("the colour scanner", () => {
 		expect(findRawColours("hsl(10 20% 30%)")).toHaveLength(1);
 		expect(findRawColours("oklch(0.7 0.1 200)")).toHaveLength(1);
 		expect(findRawColours("color-mix(in oklab, red, blue)")).toHaveLength(1);
+	});
+
+	it("finds color() literals in every colour space", () => {
+		for (const space of [
+			"srgb",
+			"srgb-linear",
+			"display-p3",
+			"a98-rgb",
+			"prophoto-rgb",
+			"rec2020",
+			"xyz",
+			"xyz-d50",
+			"xyz-d65",
+		]) {
+			expect(
+				findRawColours(`color: color(${space} 0.2 0.4 0.6);`),
+			).toHaveLength(1);
+		}
+		expect(
+			findRawColours("color: COLOR( display-p3 1 0 0 / 50%);"),
+		).toHaveLength(1);
+	});
+
+	it("does not mistake other words for a color() literal", () => {
+		expect(
+			findRawColours("color: var(--fg); border-color: var(--line-1);"),
+		).toEqual([]);
+		expect(findRawColours("const color = getColor(srgb);")).toEqual([]);
+		expect(
+			findRawColours("color-mix(in srgb, var(--brand) 6%, var(--surface-1))"),
+		).toEqual([]);
 	});
 
 	it("allows a mix made only of tokens", () => {
