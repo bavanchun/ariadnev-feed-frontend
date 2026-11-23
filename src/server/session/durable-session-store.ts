@@ -4,9 +4,9 @@ import type { SessionObject } from "./session-object";
 import type {
 	AuthTransaction,
 	NewSession,
+	RedeemRefreshToken,
 	SessionRecord,
 	SessionStore,
-	SessionTokens,
 } from "./types";
 
 /** The only `SessionStore`: sessions and sign-in transactions live in SQLite-backed Durable Objects. */
@@ -23,11 +23,12 @@ export class DurableSessionStore implements SessionStore {
 		return this.session(id).read();
 	}
 
-	updateTokens(
+	refreshTokens(
 		id: string,
-		tokens: SessionTokens,
+		expectedRefreshToken: string,
+		redeem: RedeemRefreshToken,
 	): Promise<SessionRecord | null> {
-		return this.session(id).updateTokens(tokens);
+		return this.session(id).refreshTokens(expectedRefreshToken, redeem);
 	}
 
 	touch(id: string): Promise<boolean> {

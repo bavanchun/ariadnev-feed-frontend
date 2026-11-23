@@ -16,14 +16,20 @@ async function open(
 	await page.evaluate(() => document.fonts.ready);
 }
 
-test("the pager shows Previous and Next as links from the API", async ({
+test("the pager shows Previous and Next as links to the app URLs it is given", async ({
 	page,
 	baseURL,
 }) => {
 	await open(page, baseURL, "vi");
 	const pager = page.locator("nav.cursor-pager").first();
-	await expect(pager.locator('a[rel="next"]')).toHaveAttribute("href", /.+/);
-	await expect(pager.locator('a[rel="prev"]')).toHaveAttribute("href", /.+/);
+	await expect(pager.locator('a[rel="next"]')).toHaveAttribute(
+		"href",
+		"#kit-display-content",
+	);
+	await expect(pager.locator('a[rel="prev"]')).toHaveAttribute(
+		"href",
+		"#kit-display-content",
+	);
 });
 
 test("load more appends rows and announces how many arrived", async ({

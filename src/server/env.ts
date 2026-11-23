@@ -51,12 +51,28 @@ function baseUrl(value: string | undefined): string | null {
 	}
 }
 
+/**
+ * An absolute http(s) URL kept exactly as configured. The issuer is compared as an exact string
+ * with the `issuer` of the discovery document and with the `iss` of every ID token, so a
+ * trailing slash the backend publishes must survive.
+ */
+function absoluteUrl(value: string | undefined): string | null {
+	const raw = text(value);
+	if (!raw) return null;
+	try {
+		const { protocol } = new URL(raw);
+		return protocol === "http:" || protocol === "https:" ? raw : null;
+	} catch {
+		return null;
+	}
+}
+
 /** Turns the raw Worker bindings into typed values. Pure, so it can be tested without a runtime. */
 export function parseEnv(raw: RawEnv): ServerEnv {
 	return {
 		apiBaseUrl: baseUrl(raw.API_BASE_URL),
 		publicOrigin: origin(raw.PUBLIC_ORIGIN),
-		oidcIssuer: baseUrl(raw.OIDC_ISSUER),
+		oidcIssuer: absoluteUrl(raw.OIDC_ISSUER),
 		oidcClientId: text(raw.OIDC_CLIENT_ID),
 		oidcClientSecret: text(raw.OIDC_CLIENT_SECRET),
 		session: raw.SESSION ?? null,
