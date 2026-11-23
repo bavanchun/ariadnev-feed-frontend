@@ -1,17 +1,6 @@
 import { useEffect, useState } from "react";
 import { onMotionPreferenceChange } from "#/lib/motion";
 
-/** The live value of a design token, read in the browser; empty on the server. */
-export function useToken(name: string): string {
-	const [value, setValue] = useState("");
-	useEffect(() => {
-		setValue(
-			getComputedStyle(document.documentElement).getPropertyValue(name).trim(),
-		);
-	}, [name]);
-	return value;
-}
-
 /** Whether motion is reduced: the system setting or the in-app one, kept current. */
 export function useMotionReduced(): boolean {
 	const [reduced, setReduced] = useState(false);

@@ -1,17 +1,13 @@
-import {
-	type CSSProperties,
-	Fragment,
-	useEffect,
-	useRef,
-	useState,
-} from "react";
+import { getRouteApi } from "@tanstack/react-router";
+import { type CSSProperties, Fragment } from "react";
 import { Icon } from "#/components/icon/icon";
 import { Avatar } from "#/components/ui/display/avatar";
 import { Badge } from "#/components/ui/display/badge";
 import { Delta } from "#/components/ui/display/delta";
 import { m } from "#/i18n/paraglide/messages.js";
 import { number, signed } from "#/lib/format";
-import { contrastRatio, parseColour, type Rgba, toHex } from "../colour-maths";
+import { contrastRatio, toHex } from "../colour-maths";
+import type { ThemeColours, ThemeName } from "../colour-tokens";
 import { sampleUsers } from "../fixtures/sample-data";
 import { KitSub } from "../kit-layout";
 import type { KitSection } from "../registry";
@@ -97,11 +93,8 @@ const surfaces = [
 	"--surface-3",
 	"--surface-4",
 ];
-const themes = ["dark", "light"] as const;
-type ThemeName = (typeof themes)[number];
 
-/** The token values of both themes, read from probes that carry each theme's scope. */
-type Probe = (name: string) => Rgba | null;
+const kitRoute = getRouteApi("/kit");
 
 function Verdict({ ratio, kind }: { ratio: number; kind: Kind }) {
 	if (kind === "exempt") return <Badge>{m.kit_color_exempt()}</Badge>;
@@ -118,21 +111,21 @@ function Verdict({ ratio, kind }: { ratio: number; kind: Kind }) {
 }
 
 function TokenCell({
-	probe,
+	colours,
 	theme,
 	name,
 	kind,
 }: {
-	probe: Probe;
+	colours: ThemeColours;
 	theme: ThemeName;
 	name: string;
 	kind?: Kind;
 }) {
-	const colour = probe(name);
+	const colour = colours[name];
 	let worst = Number.POSITIVE_INFINITY;
 	if (kind && colour) {
 		for (const surface of surfaces) {
-			const background = probe(surface);
+			const background = colours[surface];
 			if (background)
 				worst = Math.min(worst, contrastRatio(colour, background));
 		}
@@ -144,7 +137,7 @@ function TokenCell({
 					className="kit-chip-swatch"
 					style={{ background: `var(${name})` }}
 				/>
-				<span className="t-num t-sm">{toHex(colour)}</span>
+				<span className="t-num t-sm">{toHex(colour ?? null)}</span>
 				{kind && colour ? <Verdict ratio={worst} kind={kind} /> : null}
 			</div>
 		</td>
@@ -152,18 +145,18 @@ function TokenCell({
 }
 
 function PairCell({
-	probe,
+	colours,
 	theme,
 	fg,
 	bg,
 }: {
-	probe: Probe;
+	colours: ThemeColours;
 	theme: ThemeName;
 	fg: string;
 	bg: string;
 }) {
-	const foreground = probe(fg);
-	const background = probe(bg);
+	const foreground = colours[fg];
+	const background = colours[bg];
 	return (
 		<td>
 			<div className="kit-token-cell" data-theme={theme}>
@@ -181,23 +174,9 @@ function PairCell({
 	);
 }
 
-/** Both tables. They read live token values, so they render once the page is in the browser. */
+/** Both tables. Their values come from the route loader, so the server HTML already has every row. */
 function ContrastTables() {
-	const probes = useRef<HTMLDivElement>(null);
-	const [read, setRead] = useState<Record<ThemeName, Probe> | null>(null);
-
-	useEffect(() => {
-		const element = probes.current;
-		if (!element) return;
-		const reader = (index: number): Probe => {
-			const target = element.children[index];
-			return (name) =>
-				target
-					? parseColour(getComputedStyle(target).getPropertyValue(name))
-					: null;
-		};
-		setRead({ dark: reader(0), light: reader(1) });
-	}, []);
+	const read = kitRoute.useLoaderData().colours;
 
 	return (
 		<>
@@ -216,37 +195,35 @@ function ContrastTables() {
 							</tr>
 						</thead>
 						<tbody>
-							{read
-								? tokenGroups.map((group) => (
-										<Fragment key={group.rows[0]?.[0]}>
-											<tr className="kit-group-row">
-												<th colSpan={4} scope="colgroup">
-													{group.title()}
-												</th>
-											</tr>
-											{group.rows.map(([token, role, kind]) => (
-												<tr key={token}>
-													<td>
-														<code>{token}</code>
-													</td>
-													<td className="t-secondary">{role()}</td>
-													<TokenCell
-														probe={read.dark}
-														theme="dark"
-														name={token}
-														kind={kind}
-													/>
-													<TokenCell
-														probe={read.light}
-														theme="light"
-														name={token}
-														kind={kind}
-													/>
-												</tr>
-											))}
-										</Fragment>
-									))
-								: null}
+							{tokenGroups.map((group) => (
+								<Fragment key={group.rows[0]?.[0]}>
+									<tr className="kit-group-row">
+										<th colSpan={4} scope="colgroup">
+											{group.title()}
+										</th>
+									</tr>
+									{group.rows.map(([token, role, kind]) => (
+										<tr key={token}>
+											<td>
+												<code>{token}</code>
+											</td>
+											<td className="t-secondary">{role()}</td>
+											<TokenCell
+												colours={read.dark}
+												theme="dark"
+												name={token}
+												kind={kind}
+											/>
+											<TokenCell
+												colours={read.light}
+												theme="light"
+												name={token}
+												kind={kind}
+											/>
+										</tr>
+									))}
+								</Fragment>
+							))}
 						</tbody>
 					</table>
 				</div>
@@ -263,36 +240,25 @@ function ContrastTables() {
 							</tr>
 						</thead>
 						<tbody>
-							{read
-								? pairRows.map(([fg, bg, role]) => (
-										<tr key={`${fg}${bg}`}>
-											<td>
-												<code>{`${fg} / ${bg}`}</code>
-											</td>
-											<td className="t-secondary">{role()}</td>
-											<PairCell
-												probe={read.dark}
-												theme="dark"
-												fg={fg}
-												bg={bg}
-											/>
-											<PairCell
-												probe={read.light}
-												theme="light"
-												fg={fg}
-												bg={bg}
-											/>
-										</tr>
-									))
-								: null}
+							{pairRows.map(([fg, bg, role]) => (
+								<tr key={`${fg}${bg}`}>
+									<td>
+										<code>{`${fg} / ${bg}`}</code>
+									</td>
+									<td className="t-secondary">{role()}</td>
+									<PairCell colours={read.dark} theme="dark" fg={fg} bg={bg} />
+									<PairCell
+										colours={read.light}
+										theme="light"
+										fg={fg}
+										bg={bg}
+									/>
+								</tr>
+							))}
 						</tbody>
 					</table>
 				</div>
 			</KitSub>
-			<div className="kit-probes" aria-hidden="true" ref={probes}>
-				<div data-theme="dark" />
-				<div data-theme="light" />
-			</div>
 		</>
 	);
 }

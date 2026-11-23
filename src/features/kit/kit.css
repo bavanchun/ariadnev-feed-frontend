@@ -719,12 +719,6 @@ button.ks-chip[aria-pressed="true"]:hover {
 	border-radius: var(--r-sm);
 	font-weight: var(--fw-bold);
 }
-.kit-probes {
-	position: absolute;
-	width: 0;
-	height: 0;
-	overflow: hidden;
-}
 .kit-families {
 	display: grid;
 	gap: var(--sp-4);

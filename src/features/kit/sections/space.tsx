@@ -1,9 +1,10 @@
+import { getRouteApi } from "@tanstack/react-router";
 import { type CSSProperties, type PointerEvent, useRef } from "react";
 import { m } from "#/i18n/paraglide/messages.js";
 import { cn } from "#/lib/cn";
 import { KitSub } from "../kit-layout";
 import type { KitSection } from "../registry";
-import { useMotionReduced, useToken } from "../use-token";
+import { useMotionReduced } from "../use-token";
 
 const stackGap = (gap: string) => ({ "--gap": gap }) as CSSProperties;
 
@@ -41,8 +42,11 @@ const shadows = [
 	{ level: 4, label: m.kit_space_shadow_4 },
 ];
 
+const kitRoute = getRouteApi("/kit");
+
 function RadiusValue({ name }: { name: string }) {
-	return <span className="t-num t-caption">{useToken(`--r-${name}`)}</span>;
+	const { radii } = kitRoute.useLoaderData();
+	return <span className="t-num t-caption">{radii[name]}</span>;
 }
 
 /** The soft light of a hero area: it follows the pointer unless motion is reduced. */

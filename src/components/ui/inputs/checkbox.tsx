@@ -28,24 +28,26 @@ export function Checkbox({
 	...props
 }: CheckboxProps) {
 	const { "aria-label": ariaLabel, ...rest } = props;
-	const control = (
+	const control = (labelledBy?: string) => (
 		<BaseCheckbox.Root
 			{...rest}
 			disabled={disabled}
 			aria-label={ariaLabel}
+			aria-labelledby={labelledBy}
 			className="av-checkbox"
 		>
 			<BaseCheckbox.Indicator keepMounted className="av-checkbox__mark" />
 		</BaseCheckbox.Root>
 	);
-	if (!label) return control;
+	if (!label) return control();
 	return (
-		<CheckField disabled={disabled} className={className}>
+		<CheckField
+			label={label}
+			help={help}
+			disabled={disabled}
+			className={className}
+		>
 			{control}
-			<span className="av-check__text">
-				<span className="av-check__label">{label}</span>
-				{help ? <span className="av-check__help">{help}</span> : null}
-			</span>
 		</CheckField>
 	);
 }

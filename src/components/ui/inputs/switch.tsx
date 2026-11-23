@@ -27,7 +27,7 @@ export function Switch({
 	className,
 	...rest
 }: SwitchProps) {
-	const control = (
+	const control = (labelledBy?: string) => (
 		<BaseSwitch.Root
 			className="av-switch"
 			checked={checked}
@@ -36,18 +36,20 @@ export function Switch({
 			disabled={disabled}
 			name={name}
 			aria-label={rest["aria-label"]}
+			aria-labelledby={labelledBy}
 		>
 			<BaseSwitch.Thumb className="av-switch__thumb" />
 		</BaseSwitch.Root>
 	);
-	if (!label) return control;
+	if (!label) return control();
 	return (
-		<CheckField disabled={disabled} className={className}>
+		<CheckField
+			label={label}
+			help={help}
+			disabled={disabled}
+			className={className}
+		>
 			{control}
-			<span className="av-check__text">
-				<span className="av-check__label">{label}</span>
-				{help ? <span className="av-check__help">{help}</span> : null}
-			</span>
 		</CheckField>
 	);
 }

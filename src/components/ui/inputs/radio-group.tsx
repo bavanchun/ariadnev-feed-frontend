@@ -44,13 +44,17 @@ export function Radio({
 	disabled?: boolean;
 }) {
 	return (
-		<CheckField disabled={disabled}>
-			<BaseRadio.Root value={value} disabled={disabled} className="av-radio">
-				<BaseRadio.Indicator keepMounted className="av-radio__dot" />
-			</BaseRadio.Root>
-			<span className="av-check__text">
-				<span className="av-check__label">{label}</span>
-			</span>
+		<CheckField label={label} disabled={disabled}>
+			{(labelledBy) => (
+				<BaseRadio.Root
+					value={value}
+					disabled={disabled}
+					aria-labelledby={labelledBy}
+					className="av-radio"
+				>
+					<BaseRadio.Indicator keepMounted className="av-radio__dot" />
+				</BaseRadio.Root>
+			)}
 		</CheckField>
 	);
 }

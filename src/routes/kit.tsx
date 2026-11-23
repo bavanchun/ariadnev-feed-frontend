@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { Icon } from "#/components/icon/icon";
 import { buttonVariants } from "#/components/ui/actions/button-variants";
 import "#/features/kit/kit.css";
+import { getKitTokens } from "#/features/kit/colour-tokens";
 import { KitSectionFrame } from "#/features/kit/kit-layout";
 import { kitSections } from "#/features/kit/registry";
 import { Banner } from "#/features/kit/specimens/specimens";
@@ -16,6 +17,8 @@ export const Route = createFileRoute("/kit")({
 			{ name: "robots", content: "noindex" },
 		],
 	}),
+	// The token values the colour and space sections show; read on the server so the first paint is the final page.
+	loader: () => getKitTokens(),
 	component: KitPage,
 });
 
