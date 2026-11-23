@@ -24,6 +24,13 @@ export default defineConfig({
 		// Vietnamese is the base locale; tests that need English ask for it explicitly.
 		locale: "vi-VN",
 		trace: "retain-on-failure",
+		// Chromium draws text with LCD sub-pixel antialiasing on Linux wherever the text sits on an
+		// opaque layer, and with greyscale where it does not; macOS always uses greyscale, and the
+		// design asks for it (-webkit-font-smoothing: antialiased). The prototype's sticky,
+		// blurred top bar promotes its page into non-opaque layers while the product's page is one
+		// opaque layer, so the two would differ on Linux only. Greyscale everywhere makes the
+		// glyph pixels the same on every platform.
+		launchOptions: { args: ["--disable-lcd-text"] },
 	},
 	projects: [
 		{
