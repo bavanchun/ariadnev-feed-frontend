@@ -290,40 +290,84 @@ test.describe("copy", () => {
 	});
 });
 
+// The kit page also holds the spinner, the skeleton and the indeterminate progress bar. They
+// loop for as long as they are on screen, outside the layer under test, so they are registered
+// as waiting loops and left out of the duration check.
+const pageLoops = ["av-spin", "av-shimmer", "av-indeterminate"];
+
+// A layer that closes while it is still opening plays its exit reversed, and the browser
+// shortens a reversed transition in proportion to how far the opening got. A person reads the
+// open layer before closing it, so the test lets every finite animation end first.
+async function letOpeningFinish(page: Page) {
+	await page.evaluate(() =>
+		Promise.all(
+			document
+				.getAnimations()
+				.filter(
+					(animation) =>
+						animation.effect?.getComputedTiming().iterations !==
+						Number.POSITIVE_INFINITY,
+				)
+				// A cancelled animation rejects `finished`; for this wait it is simply over.
+				.map((animation) => animation.finished.catch(() => undefined)),
+		),
+	);
+}
+
 test.describe("motion", () => {
 	test("opening and closing a dialog, a menu and a toast uses only the allowed properties and the duration tokens", async ({
 		page,
 	}) => {
 		await openKit(page);
 		const body = page.locator("body");
-		await expectSpecMotion(body, async () => {
-			await button(page, name.dialog).click();
-			await expect(page.locator("[data-dialog-panel]")).toBeVisible();
-			await page.keyboard.press("Escape");
-			await expect(page.locator("[data-dialog-panel]")).toBeHidden();
-		});
-		await expectSpecMotion(body, async () => {
-			await button(page, name.sheet).click();
-			await expect(page.locator("[data-sheet-panel]")).toBeVisible();
-			await page.keyboard.press("Escape");
-			await expect(page.locator("[data-sheet-panel]")).toBeHidden();
-		});
-		await expectSpecMotion(body, async () => {
-			await button(page, name.menu).click();
-			await expect(page.getByRole("menu")).toBeVisible();
-			await page.keyboard.press("Escape");
-			await expect(page.getByRole("menu")).toBeHidden();
-		});
-		await expectSpecMotion(body, async () => {
-			await button(page, name.success).click();
-			await expect(page.locator(".toast--pos")).toBeVisible();
-			await page.locator(".toast--pos").hover();
-			await page
-				.locator(".toast--pos")
-				.getByRole("button", { name: name.dismiss })
-				.click();
-			await expect(page.locator(".toast--pos")).toBeHidden();
-		});
+		await expectSpecMotion(
+			body,
+			async () => {
+				await button(page, name.dialog).click();
+				await expect(page.locator("[data-dialog-panel]")).toBeVisible();
+				await letOpeningFinish(page);
+				await page.keyboard.press("Escape");
+				await expect(page.locator("[data-dialog-panel]")).toBeHidden();
+			},
+			{ loops: pageLoops },
+		);
+		await expectSpecMotion(
+			body,
+			async () => {
+				await button(page, name.sheet).click();
+				await expect(page.locator("[data-sheet-panel]")).toBeVisible();
+				await letOpeningFinish(page);
+				await page.keyboard.press("Escape");
+				await expect(page.locator("[data-sheet-panel]")).toBeHidden();
+			},
+			{ loops: pageLoops },
+		);
+		await expectSpecMotion(
+			body,
+			async () => {
+				await button(page, name.menu).click();
+				await expect(page.getByRole("menu")).toBeVisible();
+				await letOpeningFinish(page);
+				await page.keyboard.press("Escape");
+				await expect(page.getByRole("menu")).toBeHidden();
+			},
+			{ loops: pageLoops },
+		);
+		await expectSpecMotion(
+			body,
+			async () => {
+				await button(page, name.success).click();
+				await expect(page.locator(".toast--pos")).toBeVisible();
+				await letOpeningFinish(page);
+				await page.locator(".toast--pos").hover();
+				await page
+					.locator(".toast--pos")
+					.getByRole("button", { name: name.dismiss })
+					.click();
+				await expect(page.locator(".toast--pos")).toBeHidden();
+			},
+			{ loops: pageLoops },
+		);
 	});
 
 	test("@motion layers appear and disappear without animating under reduced motion", async ({
