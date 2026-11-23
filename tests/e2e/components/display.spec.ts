@@ -1,4 +1,4 @@
-import { expect, type Page, test } from "@playwright/test";
+import { expect, type Locator, type Page, test } from "@playwright/test";
 import { expectNoRunningMotion, expectSpecMotion } from "../support/motion";
 
 async function open(
@@ -119,6 +119,22 @@ test("an unavailable state names the feature and shows no sample content", async
 	await expect(card.locator("img, svg:not([data-icon])")).toHaveCount(0);
 });
 
+/** Resolves once the pointer state is applied and no transition is left running on the element. */
+async function untilTransitionsEnd(
+	element: Locator,
+	state: ":hover" | ":active",
+) {
+	await expect
+		.poll(() =>
+			element.evaluate(
+				(node, pseudo) =>
+					node.matches(pseudo) && node.getAnimations().length === 0,
+				state,
+			),
+		)
+		.toBe(true);
+}
+
 test("pressing a card scales it and every animation follows the motion spec", async ({
 	page,
 	baseURL,
@@ -144,8 +160,18 @@ test("appended items follow the motion spec", async ({ page, baseURL }) => {
 		has: page.locator("ul.list"),
 	});
 	await section.scrollIntoViewIfNeeded();
+	const more = section.getByRole("button", { name: "Load more" });
 	await expectSpecMotion(section, async () => {
-		await section.getByRole("button", { name: "Load more" }).click();
+		// A click presses and releases within a frame or two, and the new rows then move the
+		// button from under the pointer. Each of those starts a transition on the button that
+		// reverses the one before it, and a reversed transition plays for a shortened time, which
+		// is the browser's rule and not a duration of ours. Wait until each state has finished
+		// its own transition so the only motion left to measure is the rows'.
+		await more.hover();
+		await untilTransitionsEnd(more, ":hover");
+		await page.mouse.down();
+		await untilTransitionsEnd(more, ":active");
+		await page.mouse.up();
 	});
 });
 
