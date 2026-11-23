@@ -1,12 +1,12 @@
 ---
 
 source: README.md
-source_sha256: 3e8c4a505839d2f57a42856ee08f6b94c1dee573d12e52417b8298043a06b973
+source_sha256: a10dbad99bf75d3f0ae5e879a41278bfc4ea233641dcfa8ece74e1a72453fc68
 ---
 
 # Frontend AriadnevFeed
 
-Ứng dụng web của AriadnevFeed (`feed.ariadnev.com`): TanStack Start render phía server, triển khai trên Cloudflare Workers. Giai đoạn này có chuỗi công cụ, client sinh từ hợp đồng API, message tiếng Việt và tiếng Anh, design token, font tự host, thiết lập giao diện và chuyển động, và một trang trạng thái hiển thị tên ứng dụng, phiên bản build và ngôn ngữ hiện tại, kèm nút đổi ngôn ngữ. Component và tính năng đến ở các giai đoạn sau.
+Ứng dụng web của AriadnevFeed (`feed.ariadnev.com`): TanStack Start render phía server, triển khai trên Cloudflare Workers. Giai đoạn này có chuỗi công cụ, client sinh từ hợp đồng API, message tiếng Việt và tiếng Anh, design token, font tự host, thiết lập giao diện và chuyển động, phần phía server mà mọi tính năng sẽ dùng (lớp dữ liệu, kho phiên, lớp bảo vệ request), và một trang trạng thái hiển thị tên ứng dụng, phiên bản build và ngôn ngữ hiện tại, kèm nút đổi ngôn ngữ. Component và tính năng đến ở các giai đoạn sau.
 
 Luật của repo này nằm ở `AGENTS.md` và `.policy/core.md`. Repo workspace giữ bộ luật đầy đủ.
 
@@ -44,7 +44,42 @@ pnpm preview                     # chạy bản build trong runtime Workers ở 
 - Cho tới lần đồng bộ đầu tiên, hợp đồng là bản mầm trong gói policy dùng chung (`.policy/contracts/openapi-seed-v1.json`), chỉ mô tả `GET /v1`.
 - Job CI `contract` kiểm mã băm đã ghi và sinh lại client; có bất kỳ khác biệt nào là đỏ.
 
-Trình duyệt không bao giờ gọi backend. Server function và lớp bọc mỏng quanh client được thêm khi một trang lần đầu cần dữ liệu.
+Trình duyệt không bao giờ gọi backend. Server function gọi nó qua lớp bọc mô tả ở [Phía server](#phía-server-dữ-liệu-phiên-và-các-lớp-bảo-vệ-request).
+
+## Phía server: dữ liệu, phiên và các lớp bảo vệ request
+
+Trình duyệt chỉ nói chuyện với server function. Server function gọi backend, và không token nào tới được trình duyệt.
+
+### Cấu hình
+
+Mọi tên dưới đây được đọc từ môi trường của Worker. Không giá trị nào được commit: `wrangler.jsonc` chỉ giữ binding và migration của nó. Ở máy local, chép `.dev.vars.example` thành `.dev.vars` (git bỏ qua file này) rồi điền; trên production, biến và secret được đặt trên Worker.
+
+| Tên                  | Loại                   | Là gì                                                                                                              |
+| -------------------- | ---------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| `API_BASE_URL`       | biến                   | URL gốc của API backend. Không đặt nghĩa là app chạy ở chế độ "API chưa cấu hình".                                 |
+| `PUBLIC_ORIGIN`      | biến                   | Origin mà app được phục vụ. Bước kiểm tra request so `Origin` với nó; không đặt thì dùng origin của chính request. |
+| `OIDC_ISSUER`        | biến                   | Issuer của nơi đăng nhập (chính là API), để biết đăng nhập có sẵn không.                                           |
+| `OIDC_CLIENT_ID`     | biến                   | Client id của web app tại issuer.                                                                                  |
+| `OIDC_CLIENT_SECRET` | secret                 | Client secret. Giá trị nằm ở mục vault `ARIADNEV_WEB_CLIENT_SECRET`; không bao giờ in ra hay commit.               |
+| `SESSION`            | binding Durable Object | Kho phiên (class `SessionObject`, lưu trữ SQLite), khai báo trong `wrangler.jsonc`.                                |
+
+Để chạy với backend local (`aspire run` ở repo backend), đặt trong `.dev.vars`: `API_BASE_URL=http://localhost:18081`, `PUBLIC_ORIGIN=http://localhost:3000`, `OIDC_ISSUER=http://localhost:18081/v1/` và `OIDC_CLIENT_ID=ariadnev-feed-web`, rồi lấy secret từ vault. Không có `API_BASE_URL` app vẫn chạy: mọi tính năng báo `unavailable`, không request nào rời khỏi app, và không ai đăng nhập.
+
+### Client API
+
+`orval.config.ts` đưa mọi request được sinh qua `apiFetch` trong `src/lib/api/client.ts`. Hàm này thêm tiền tố `API_BASE_URL`, xin `application/prs.hal-forms+json`, áp timeout 8 giây, giữ nguyên header `Authorization` và `If-None-Match` mà người gọi đặt (`withAccessToken(token)` dựng header đầu), trả về `304`, biến mọi câu trả lời non-2xx khác thành `ApiProblem` (các trường Problem Details cùng `status`) và mọi lỗi mạng thành `ApiUnreachable`. Module import `@tanstack/react-start/server-only`, nên import nó từ code client làm `pnpm build` thất bại. `src/lib/api/hal.ts` đọc link, resource nhúng, template và `cursor` mờ nằm trong href `next` và `prev`.
+
+### Tính năng có sẵn
+
+Một tính năng bật khi resource gốc (`GET /v1`) có quan hệ link của nó; `src/lib/api/features.ts` liệt kê các tính năng và quan hệ, và đánh dấu những tên mới chỉ là dự kiến. Đăng nhập còn cần `OIDC_ISSUER`, `OIDC_CLIENT_ID` và một tài liệu discovery trả lời được. Server function `getAvailability` trả `available`, `unavailable` hoặc `unreachable` cho từng tính năng; màn hình gọi `useFeature(feature)` (React Query key `["root"]`, thời gian cũ 60 giây). Server giữ tài liệu gốc và câu trả lời discovery trong bộ nhớ 60 giây, nên một lượt xem trang không tốn thêm lệnh gọi nào tới backend; request mang token không bao giờ dùng bộ nhớ đó. Router tạo một `QueryClient` cho mỗi request, bắt đầu việc đọc availability và session trong lúc trang render, rồi stream kết quả tới trình duyệt cùng trang (`@tanstack/react-router-ssr-query`). Mặc định: thời gian cũ 30 giây, không refetch khi cửa sổ lấy lại focus, thử lại một lần với API không tới được hoặc lỗi server, không thử lại với 4xx.
+
+### Phiên, cookie và các lớp bảo vệ request
+
+- **Kho lưu.** Mỗi session id một Durable Object (`src/server/session/`). Nó giữ token (access, refresh và ID token mới nhất được thay cùng lúc bên trong object, nên hai lần refresh không thể đan vào nhau), tóm tắt người dùng và một CSRF token. Phiên hết hạn sau 14 ngày không dùng hoặc tối đa 30 ngày, do alarm thực thi và kiểm tra lại ở mỗi lần đọc. `SessionStore` trong `src/server/session/types.ts` là interface; `durable-session-store.ts` là bản triển khai duy nhất. Cùng interface đó giữ giao dịch đăng nhập (`putAuthTransaction`, `takeAuthTransaction`): đọc một lần là mất, và hết hạn sau 10 phút.
+- **Cookie.** `__Host-av-session`: `HttpOnly`, `Secure`, `SameSite=Lax`, `Path=/`, không có `Domain`; giá trị là 256 bit ngẫu nhiên dạng base64url. Chỉ đăng nhập mới tạo nó, và đăng nhập chưa được xây, nên chưa có đường code nào tạo phiên và `useSession()` trả `null`. Chromium chấp nhận cookie `Secure` trên `http://localhost`; Safari thì không, nên đăng nhập local và các bài test dùng Chromium.
+- **Request middleware** (`src/server/middleware.ts`, chạy từ `src/server.ts` bên trong middleware Paraglide): nạp phiên được cookie nêu tên, xoá cookie của phiên không còn, và thêm `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `Content-Security-Policy: frame-ancestors 'none'` và `X-Frame-Options: DENY` vào mọi response. Response cho người đã đăng nhập còn có `Cache-Control: private, no-store`, nên không cache dùng chung và không service worker nào được giữ nó. Chính sách script đầy đủ với nonce không thuộc giai đoạn này.
+- **CSRF.** Mọi request có method khác `GET`, `HEAD`, `OPTIONS` phải đến từ `PUBLIC_ORIGIN` (`Origin`, hoặc `Sec-Fetch-Site: same-origin` khi không có `Origin`) và mang token của phiên trong `X-CSRF-Token`. Nếu không, câu trả lời là `403` Problem Details. Khách không có phiên thì không có token, nên không có gì làm thay đổi trạng thái được chấp nhận từ họ.
+- **Chỉ view model.** Server function trả thứ màn hình hiển thị, không bao giờ trả token. `getSessionSummary()` trả `null` hoặc `{ displayName, githubLogin, avatarUrl, roles }`; `roles` để trống cho tới khi backend thêm vai trò.
 
 ## Ngôn ngữ
 
@@ -84,6 +119,8 @@ Mỗi phép so ghi ảnh prototype, sản phẩm và ảnh khác biệt vào bá
 - **`nodejs_compat` tắt.** Middleware Paraglide cần `AsyncLocalStorage`. Trên runtime Workers (`vite preview`, ngày tương thích 2026-11-19) khi tắt cờ, cookie thắng header, `Accept-Language: en` cho ra tiếng Anh, ngôn ngữ không hỗ trợ cho ra tiếng Việt, và 60 request đồng thời xen kẽ không bao giờ thấy locale của nhau. Chỉ bật cờ khi một phụ thuộc về sau buộc phải có, và ghi lý do vào đây.
 - **TypeScript 7.0.2 chạy được cả chuỗi công cụ.** Sinh route, trình biên dịch Paraglide, Orval, Vitest, Playwright, Biome, `vite build` và `tsc` đều chạy không cần alias `@typescript/typescript6`, nên không cài alias nào.
 - **Ranh giới prototype là một luật Biome.** `noRestrictedImports` với mẫu `**/prototypes` và `**/prototypes/**` làm hỏng khi `src/` import `prototypes/` theo kiểu tĩnh, kiểu chỉ có hiệu ứng phụ hoặc kiểu động.
+- **Durable Object chạy được dưới `vite preview`.** Một `SessionObject` lưu trữ SQLite, export từ `src/server.ts`, đã được tạo, ghi, đọc và hết hạn bằng alarm trong bản build production chạy bằng `vite preview` với `@cloudflare/vite-plugin` 1.70.1, nên không cần phương án dự phòng D1. `nodejs_compat` vẫn tắt.
+- **Type của runtime Workers là một khai báo viết tay nhỏ.** `src/server/cloudflare-workers.d.ts` chỉ khai báo phần của `cloudflare:workers` mà app dùng (class cơ sở Durable Object, lưu trữ SQL của nó và `env`); file type sinh tự động sẽ kéo cả runtime vào mỗi lần kiểm tra type.
 - **`pnpm-workspace.yaml` chỉ cho phép script build của `esbuild` và `workerd`.** Nếu pnpm báo một gói khác đòi chạy script build, hãy dừng và báo; đừng thêm vào.
 - **Hai phiên bản ghim khác kế hoạch.** `@tanstack/react-router` là 1.170.46 vì `@tanstack/react-start` 1.169.7 phụ thuộc đúng phiên bản đó và router không có bản 1.169.7. `orval` là 8.48.0 vì 8.49.0 chưa đủ một ngày tuổi và tuổi phát hành tối thiểu của pnpm từ chối nó; nâng bằng một dòng khi nó qua cổng.
 - **Biome phân tích được at-rule của Tailwind.** `biome.json` đặt `css.parser.tailwindDirectives`; thiếu nó, `@theme` và `@utility` là lỗi cú pháp. Không luật nào bị nới.

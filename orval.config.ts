@@ -14,6 +14,10 @@ export default defineConfig({
 			target: "./src/lib/api/generated/client",
 			schemas: "./src/lib/api/generated/model",
 			clean: true,
+			// Every request goes through the server-only wrapper in src/lib/api/client.ts.
+			override: {
+				mutator: { path: "./src/lib/api/client.ts", name: "apiFetch" },
+			},
 		},
 	},
 	schemas: {
