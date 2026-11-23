@@ -36,6 +36,16 @@ export const tolerances = {
 	"kit-inputs-fields": { maxRatio: 0.005, reason: standard },
 	"kit-inputs-selection": { maxRatio: 0.005, reason: standard },
 	"kit-inputs-segments": { maxRatio: 0.005, reason: standard },
+	// Overlays and feedback: one target per open layer or feedback block.
+	"kit-overlays-menu": { maxRatio: 0.005, reason: standard },
+	"kit-overlays-popover": { maxRatio: 0.005, reason: standard },
+	"kit-overlays-tooltip": { maxRatio: 0.005, reason: standard },
+	"kit-overlays-dialog": { maxRatio: 0.005, reason: standard },
+	"kit-overlays-confirm": { maxRatio: 0.005, reason: standard },
+	"kit-overlays-sheet": { maxRatio: 0.005, reason: standard },
+	"kit-overlays-toasts": { maxRatio: 0.005, reason: standard },
+	"kit-overlays-toast-error": { maxRatio: 0.005, reason: standard },
+	"kit-overlays-banners": { maxRatio: 0.005, reason: standard },
 } as const satisfies Record<string, Tolerance>;
 
 export type ToleranceTarget = keyof typeof tolerances;

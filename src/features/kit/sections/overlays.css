@@ -1,0 +1,7 @@
+/* The static menu panel beside the layer demos: kit.css of the approved design, .kit-static-menu. */
+.kit-static-menu {
+	position: static;
+	max-width: 300px;
+	justify-self: start;
+	align-self: start;
+}
