@@ -22,3 +22,6 @@ src/i18n/paraglide
 test-results
 playwright-report
 coverage
+
+# stored sign-in sessions for the signed-in tests
+.auth/

@@ -1,7 +1,7 @@
 ---
 
 source: AGENTS.md
-source_sha256: fec26ff677e09f4c6b2bbac69de4806129d440c41751dd34b1519bc55fcb6d1e
+source_sha256: 99068d157a340375c97cf4555a7659b3a7fdc0e5f184dbd1c0f28641faf33781
 ---
 
 # Frontend AriadnevFeed
@@ -29,7 +29,7 @@ Chạy bằng phiên bản Node trong `.nvmrc`; pnpm tự chuyển sang phiên b
 | `pnpm tsc --noEmit`              | Kiểm kiểu                                                          |
 | `pnpm vitest run`                | Test đơn vị                                                        |
 | `pnpm build`                     | Bản build production cho Workers                                   |
-| `pnpm playwright test`           | Test end-to-end trên bản build production                          |
+| `pnpm playwright test`           | Test end-to-end, độ khớp và axe (`E2E_PORT`, `PROTOTYPE_PORT`)     |
 | `pnpm api:generate`              | Sinh lại client từ `openapi/v1.json`                               |
 | `pnpm api:sync`                  | Lấy hợp đồng từ nhánh `develop` của backend rồi sinh lại           |
 | `pnpm check:packages`            | Đối chiếu tên gói và giấy phép với các danh sách policy dùng chung |
@@ -38,15 +38,17 @@ Chạy bằng phiên bản Node trong `.nvmrc`; pnpm tự chuyển sang phiên b
 
 | Đường dẫn                   | Là gì                                                                                                        |
 | --------------------------- | ------------------------------------------------------------------------------------------------------------ |
-| `src/routes/`               | Route theo file: route gốc và trang trạng thái                                                               |
+| `src/routes/`               | Route theo file: route gốc, trang trạng thái và `/kit`                                                       |
+| `src/features/kit/`         | Các phần của `/kit`, fixture (chỉ là tài liệu) và `kit.css`                                                  |
+| `src/components/`           | `icon/` (Icon, tên, dấu riêng và glyph vẽ lại) và `ui/actions/button-variants.ts`                            |
 | `src/styles/`               | `tokens.css` (nơi duy nhất giữ giá trị thiết kế thô), `theme.css` (ánh xạ Tailwind), `fonts.css`, `base.css` |
 | `src/lib/`                  | `cn.ts`, `theme/`, `motion/` (provider, token, cookie) và `format/` (số, ngày)                               |
 | `src/i18n/messages/`        | Bộ message theo mảng, `<mảng>/vi.json` và `en.json`; `src/i18n/paraglide/` do máy sinh, không commit         |
 | `src/lib/api/generated/`    | Client Orval và schema Zod; do máy sinh, không sửa tay                                                       |
 | `openapi/`                  | Hợp đồng `v1.json` đã commit và `SOURCE` (nguồn gốc và SHA-256)                                              |
 | `prototypes/`               | Prototype thiết kế; không bao giờ import từ `src/`                                                           |
-| `scripts/`                  | `api-sync.sh`, `check-packages.sh`                                                                           |
-| `tests/unit/`, `tests/e2e/` | Vitest và Playwright                                                                                         |
+| `scripts/`                  | `api-sync.sh`, `check-packages.sh`, `serve-prototype.mjs`                                                    |
+| `tests/unit/`, `tests/e2e/` | Vitest và Playwright; `tests/e2e/support/` chứa các helper so sánh, hình học, axe và chuyển động             |
 | `.policy/`                  | Gói policy dùng chung do máy sinh; không sửa                                                                 |
 
 ## Những luật hay vấp nhất
