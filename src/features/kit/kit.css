@@ -1211,7 +1211,8 @@ button.ks-chip[aria-pressed="true"]:hover {
 	display: grid;
 	gap: 2px;
 }
-.kit-motion__track {
+.kit-motion__track,
+.kit-layout__track {
 	position: relative;
 	height: 28px;
 	border-radius: var(--r-full);
@@ -1219,7 +1220,8 @@ button.ks-chip[aria-pressed="true"]:hover {
 	border: 1px solid var(--line-1);
 	padding: 3px;
 }
-.kit-motion__dot {
+.kit-motion__dot,
+.kit-layout__dot {
 	display: block;
 	width: 20px;
 	height: 20px;

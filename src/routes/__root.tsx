@@ -61,10 +61,11 @@ export const Route = createRootRoute({
 			{ title: m.common_app_name() },
 		],
 		links: [
-			// The two subsets a Vietnamese page needs for its first text, fetched in parallel
-			// with the stylesheet instead of after it.
+			// The subsets the first text needs, fetched in parallel with the stylesheet instead
+			// of after it. Only a Vietnamese page needs the Vietnamese subset; an English page
+			// leaves it to the unicode-range rule, which fetches it only for a character in range.
 			fontPreload(latinFont),
-			fontPreload(vietnameseFont),
+			...(getLocale() === "vi" ? [fontPreload(vietnameseFont)] : []),
 			{ rel: "stylesheet", href: appCss },
 		],
 	}),

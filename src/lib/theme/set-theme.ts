@@ -1,3 +1,4 @@
+import { duration } from "#/lib/motion/tokens";
 import { type Theme, themeCookieString } from "./theme-cookie";
 
 type ViewTransitionDocument = Document & {
@@ -18,7 +19,9 @@ function motionIsReduced(): boolean {
 	);
 }
 
-function readToken(name: string): string {
+// Only the easing is read from CSS. A duration token cannot be parsed from its computed value:
+// the production build rewrites 520ms as .52s, so the duration comes from the code tokens.
+function readEasing(name: string): string {
 	return getComputedStyle(document.documentElement)
 		.getPropertyValue(name)
 		.trim();
@@ -68,8 +71,8 @@ export function setTheme(next: Theme, origin?: Element | null): void {
 					],
 				},
 				{
-					duration: Number.parseFloat(readToken("--dur-4")),
-					easing: readToken("--ease-in-out"),
+					duration: duration[4],
+					easing: readEasing("--ease-in-out"),
 					pseudoElement: "::view-transition-new(root)",
 				},
 			);
