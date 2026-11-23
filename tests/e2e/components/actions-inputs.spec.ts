@@ -161,8 +161,10 @@ test("an input with an error describes itself and a field names its input", asyn
 		"#kit-inputs-fields .av-input[aria-invalid='true']",
 	);
 	await expect(invalid).toHaveCount(1);
+	// The server HTML already marks the input invalid; Base UI links it to its error once the
+	// page hydrates, so the link is awaited, not read once.
+	await expect(invalid).toHaveAttribute("aria-describedby", /\S/);
 	const described = await invalid.getAttribute("aria-describedby");
-	expect(described).toBeTruthy();
 	await expect(page.locator(`[id="${described}"]`)).toHaveAttribute(
 		"role",
 		"alert",
