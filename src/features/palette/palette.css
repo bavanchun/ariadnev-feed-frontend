@@ -1,0 +1,210 @@
+/*
+ * The command palette. Ported from the approved design's components.css section 11 (selectors
+ * dialog.palette, .palette__*); the lengths that file hard-codes are copied as they are, every
+ * colour, shadow, radius, duration and easing is a token.
+ *
+ * The backdrop and popup leave the way a dialog does: Base UI sets data-starting-style for one
+ * frame on entry and data-ending-style on exit, and the transitions below read them.
+ */
+
+.palette-backdrop {
+	position: fixed;
+	inset: 0;
+	z-index: var(--z-palette);
+	background: var(--backdrop);
+	opacity: 1;
+	transition: opacity var(--dur-3) var(--ease-out);
+}
+.palette-backdrop[data-starting-style] {
+	opacity: 0;
+}
+.palette-backdrop[data-ending-style] {
+	opacity: 0;
+	transition-duration: var(--dur-2);
+	transition-timing-function: var(--ease-in);
+}
+
+/* Spans the viewport and lets clicks through to the backdrop. The panel sits under the top
+   offset the prototype uses (components.css dialog.palette margin), and the popup scales about
+   that line so the panel does not drift while it opens. */
+.palette-popup {
+	--palette-top: min(12vh, 120px);
+	position: fixed;
+	inset: 0;
+	z-index: var(--z-palette);
+	display: flex;
+	justify-content: center;
+	align-items: flex-start;
+	padding-top: var(--palette-top);
+	pointer-events: none;
+	outline: none;
+	opacity: 1;
+	transform: none;
+	transform-origin: 50% var(--palette-top);
+	transition:
+		opacity var(--dur-3) var(--ease-out),
+		transform var(--dur-3) var(--ease-out);
+}
+.palette-popup[data-starting-style] {
+	opacity: 0;
+	transform: scale(0.98);
+}
+.palette-popup[data-ending-style] {
+	opacity: 0;
+	transform: scale(0.98);
+	transition-duration: var(--dur-2);
+	transition-timing-function: var(--ease-in);
+}
+
+.palette {
+	pointer-events: auto;
+	display: flex;
+	flex-direction: column;
+	width: min(640px, calc(100vw - 24px));
+	max-height: min(560px, 76dvh);
+	padding: 0;
+	border: 1px solid var(--glass-line);
+	border-radius: var(--r-xl);
+	background: var(--glass-bg);
+	-webkit-backdrop-filter: blur(var(--blur-lg)) saturate(var(--glass-saturate));
+	backdrop-filter: blur(var(--blur-lg)) saturate(var(--glass-saturate));
+	box-shadow: var(--shadow-4);
+	color: var(--fg);
+	overflow: hidden;
+}
+@supports not (
+		(backdrop-filter: blur(1px)) or
+		(-webkit-backdrop-filter: blur(1px))
+	) {
+	.palette {
+		background: var(--surface-3);
+	}
+}
+
+.palette__search {
+	display: flex;
+	align-items: center;
+	gap: var(--sp-3);
+	padding: 0 var(--sp-4);
+	border-bottom: 1px solid var(--line-1);
+}
+.palette__search .icon {
+	color: var(--fg-3);
+	flex: none;
+}
+.palette__input {
+	flex: 1;
+	min-width: 0;
+	min-height: 56px;
+	/* The design leaves the input's browser padding (1px 2px) in place. */
+	padding: 1px 2px;
+	border: 0;
+	outline: 0;
+	background: transparent;
+	color: var(--fg);
+	font-family: inherit;
+	font-size: var(--fs-lg);
+}
+.palette__input::placeholder {
+	color: var(--fg-3);
+}
+.palette__input:focus-visible {
+	outline: none;
+}
+
+.palette__results {
+	flex: 1;
+	min-height: 0;
+	overflow: auto;
+	padding: var(--sp-2);
+	scroll-padding: var(--sp-2);
+}
+.palette__group + .palette__group {
+	margin-top: var(--sp-2);
+}
+.palette__group-label {
+	padding: 8px 10px 4px;
+	color: var(--fg-3);
+	font-size: var(--fs-xs);
+	font-weight: var(--fw-medium);
+}
+.palette__item {
+	display: flex;
+	align-items: center;
+	gap: var(--sp-3);
+	min-height: 44px;
+	padding: 6px 10px;
+	border-radius: var(--r-md);
+	color: var(--fg);
+	cursor: pointer;
+	transition:
+		background-color var(--dur-1) var(--ease-out),
+		transform var(--dur-1) var(--ease-out);
+}
+/* A pressed row sinks slightly, as every list row does (the motion spec's press feedback). */
+.palette__item:active {
+	transform: scale(0.985);
+}
+.palette__item .icon {
+	color: var(--fg-3);
+	flex: none;
+}
+.palette__item[data-highlighted] {
+	background: var(--overlay-press);
+	box-shadow: inset 0 0 0 2px var(--focus);
+}
+.palette__item[data-highlighted] .icon {
+	color: var(--brand-text);
+}
+.palette__item-main {
+	flex: 1;
+	min-width: 0;
+	display: grid;
+	gap: 1px;
+}
+.palette__item-label {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	font-weight: var(--fw-medium);
+}
+.palette__item-sub {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	font-size: var(--fs-xs);
+	color: var(--fg-3);
+}
+/* The design colours a match with the brand text colour, which measures 4.49:1 on the
+   highlighted row in the light theme, under the 4.5:1 that WCAG AA asks for. The hover step of
+   the same ramp is darker in the light theme and lighter in the dark one, so it clears it in both. */
+.palette__item mark {
+	background: transparent;
+	color: var(--brand-hover);
+}
+
+.palette__footer {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: var(--sp-2) var(--sp-4);
+	padding: 10px var(--sp-4);
+	border-top: 1px solid var(--line-1);
+	color: var(--fg-3);
+	font-size: var(--fs-xs);
+}
+.palette__empty {
+	padding: var(--sp-8) var(--sp-5);
+	text-align: center;
+	color: var(--fg-2);
+	display: grid;
+	gap: var(--sp-1);
+}
+.palette__empty:empty {
+	display: none;
+}
+.palette__empty-hint {
+	color: var(--fg-3);
+	font-size: var(--fs-sm);
+	line-height: var(--lh-ui);
+}
