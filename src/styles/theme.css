@@ -1,0 +1,283 @@
+/*
+ * Tailwind mapping: how the design tokens become utility classes.
+ *
+ * Tailwind's own default theme is removed first, so no stock palette, radius, shadow or
+ * spacing scale exists in this build; a class either reads a token or it does not exist.
+ * `@theme inline` makes each utility read the live custom property (for example
+ * `bg-surface-1` becomes `background-color: var(--surface-1)`), which keeps the light and
+ * dark scopes working on any element and on wrappers.
+ *
+ * Where a token already carries a name that Tailwind reads as a theme key (`--font-sans`,
+ * `--shadow-1`, `--blur-md`, `--ease-out`, `--tracking-display`), registering it as a key
+ * would make the build emit `--font-sans: var(--font-sans)`, a variable that references
+ * itself. Those names are therefore not theme keys; the utilities with the same names are
+ * declared with `@utility` at the end of this file and read the token directly.
+ */
+
+@theme {
+	--*: initial;
+}
+
+@theme inline {
+	/* Breakpoints: every width at which the approved design changes layout, so a screen can
+	   reproduce each switch with a named variant instead of an arbitrary one. `min-<name>:`
+	   applies from that width up; `max-<name>:` applies below it, which is the prototype's
+	   `max-width` of one pixel less (899px is below `tablet`). The rows named sm, md, lg and
+	   xl keep Tailwind's usual names; the rest are named for the device class they separate. */
+	--breakpoint-phone-s: 420px;
+	--breakpoint-phone: 480px;
+	--breakpoint-phone-l: 560px;
+	--breakpoint-sm: 640px;
+	--breakpoint-tablet-s: 720px;
+	--breakpoint-md: 768px;
+	--breakpoint-tablet: 900px;
+	--breakpoint-laptop-s: 1000px;
+	--breakpoint-lg: 1024px;
+	--breakpoint-laptop: 1100px;
+	--breakpoint-xl: 1200px;
+
+	/* Colours. */
+	--color-bg: var(--bg);
+	--color-surface-1: var(--surface-1);
+	--color-surface-2: var(--surface-2);
+	--color-surface-3: var(--surface-3);
+	--color-surface-4: var(--surface-4);
+	--color-line-1: var(--line-1);
+	--color-line-2: var(--line-2);
+	--color-line-3: var(--line-3);
+	--color-line-strong: var(--line-strong);
+	--color-overlay-hover: var(--overlay-hover);
+	--color-overlay-press: var(--overlay-press);
+	--color-fg: var(--fg);
+	--color-fg-2: var(--fg-2);
+	--color-fg-3: var(--fg-3);
+	--color-fg-disabled: var(--fg-disabled);
+	--color-inverse-bg: var(--inverse-bg);
+	--color-inverse-fg: var(--inverse-fg);
+	--color-brand: var(--brand);
+	--color-brand-hover: var(--brand-hover);
+	--color-brand-active: var(--brand-active);
+	--color-brand-text: var(--brand-text);
+	--color-brand-soft: var(--brand-soft);
+	--color-brand-line: var(--brand-line);
+	--color-on-brand: var(--on-brand);
+	--color-focus: var(--focus);
+	--color-data-0: var(--data-0);
+	--color-data-1: var(--data-1);
+	--color-data-2: var(--data-2);
+	--color-data-3: var(--data-3);
+	--color-data-4: var(--data-4);
+	--color-data-5: var(--data-5);
+	--color-data-0-text: var(--data-0-text);
+	--color-data-1-text: var(--data-1-text);
+	--color-data-2-text: var(--data-2-text);
+	--color-data-3-text: var(--data-3-text);
+	--color-data-4-text: var(--data-4-text);
+	--color-data-5-text: var(--data-5-text);
+	--color-data-0-soft: var(--data-0-soft);
+	--color-data-1-soft: var(--data-1-soft);
+	--color-data-2-soft: var(--data-2-soft);
+	--color-data-3-soft: var(--data-3-soft);
+	--color-data-4-soft: var(--data-4-soft);
+	--color-data-5-soft: var(--data-5-soft);
+	--color-data-0-line: var(--data-0-line);
+	--color-data-1-line: var(--data-1-line);
+	--color-data-2-line: var(--data-2-line);
+	--color-data-3-line: var(--data-3-line);
+	--color-data-4-line: var(--data-4-line);
+	--color-data-5-line: var(--data-5-line);
+	--color-tint-0: var(--tint-0);
+	--color-tint-1: var(--tint-1);
+	--color-tint-2: var(--tint-2);
+	--color-tint-3: var(--tint-3);
+	--color-tint-4: var(--tint-4);
+	--color-tint-5: var(--tint-5);
+	--color-fill-0: var(--fill-0);
+	--color-fill-1: var(--fill-1);
+	--color-fill-2: var(--fill-2);
+	--color-fill-3: var(--fill-3);
+	--color-fill-4: var(--fill-4);
+	--color-fill-5: var(--fill-5);
+	--color-on-fill: var(--on-fill);
+	--color-on-fill-2: var(--on-fill-2);
+	--color-pos: var(--pos);
+	--color-pos-text: var(--pos-text);
+	--color-pos-soft: var(--pos-soft);
+	--color-neg: var(--neg);
+	--color-neg-text: var(--neg-text);
+	--color-neg-soft: var(--neg-soft);
+	--color-warn: var(--warn);
+	--color-warn-text: var(--warn-text);
+	--color-warn-soft: var(--warn-soft);
+	--color-info: var(--info);
+	--color-info-text: var(--info-text);
+	--color-info-soft: var(--info-soft);
+	--color-danger: var(--danger);
+	--color-danger-hover: var(--danger-hover);
+	--color-on-danger: var(--on-danger);
+	--color-highlight: var(--highlight);
+	--color-glass-bg: var(--glass-bg);
+	--color-glass-line: var(--glass-line);
+	--color-backdrop: var(--backdrop);
+	--color-skeleton-base: var(--skeleton-base);
+	--color-skeleton-shine: var(--skeleton-shine);
+	--color-chart-grid: var(--chart-grid);
+	--color-chart-axis: var(--chart-axis);
+	--color-knob: var(--knob);
+
+	/* Type: default families, sizes with their paired leading, weights and leading. The family
+     and tracking utilities are declared with `@utility` below. */
+	--default-font-family: var(--font-sans);
+	--default-mono-font-family: var(--font-mono);
+
+	--text-kbd: var(--fs-kbd);
+	--text-kbd--line-height: var(--lh-ui);
+	--text-xs: var(--fs-xs);
+	--text-xs--line-height: var(--lh-snug);
+	--text-sm: var(--fs-sm);
+	--text-sm--line-height: var(--lh-ui);
+	--text-md: var(--fs-md);
+	--text-md--line-height: var(--lh-ui);
+	--text-base: var(--fs-base);
+	--text-base--line-height: var(--lh-body);
+	--text-lg: var(--fs-lg);
+	--text-lg--line-height: var(--lh-snug);
+	--text-xl: var(--fs-xl);
+	--text-xl--line-height: var(--lh-heading);
+	--text-2xl: var(--fs-2xl);
+	--text-2xl--line-height: var(--lh-heading);
+	--text-3xl: var(--fs-3xl);
+	--text-3xl--line-height: var(--lh-heading);
+	--text-4xl: var(--fs-4xl);
+	--text-4xl--line-height: var(--lh-display);
+	--text-5xl: var(--fs-5xl);
+	--text-5xl--line-height: var(--lh-display);
+	--text-6xl: var(--fs-6xl);
+	--text-6xl--line-height: var(--lh-display);
+
+	--font-weight-regular: var(--fw-regular);
+	--font-weight-medium: var(--fw-medium);
+	--font-weight-semibold: var(--fw-semibold);
+	--font-weight-bold: var(--fw-bold);
+	--font-weight-heavy: var(--fw-heavy);
+
+	--leading-display: var(--lh-display);
+	--leading-heading: var(--lh-heading);
+	--leading-snug: var(--lh-snug);
+	--leading-body: var(--lh-body);
+	--leading-ui: var(--lh-ui);
+
+	/* Spacing: the base is one 4px step, so `p-4` is 16px; steps above 6 are not multiples
+     of the base and are named explicitly so every step matches its token. */
+	--spacing: var(--sp-1);
+	--spacing-px: var(--sp-px);
+	--spacing-7: var(--sp-7);
+	--spacing-8: var(--sp-8);
+	--spacing-9: var(--sp-9);
+	--spacing-10: var(--sp-10);
+	--spacing-11: var(--sp-11);
+	--spacing-12: var(--sp-12);
+
+	/* Shape. */
+	--radius-hair: var(--r-hair);
+	--radius-mark: var(--r-mark);
+	--radius-xs: var(--r-xs);
+	--radius-tick: var(--r-tick);
+	--radius-check: var(--r-check);
+	--radius-sm: var(--r-sm);
+	--radius-md: var(--r-md);
+	--radius-lg: var(--r-lg);
+	--radius-xl: var(--r-xl);
+	--radius-2xl: var(--r-2xl);
+	--radius-full: var(--r-full);
+
+	/* Motion: hover colour changes use the shortest duration and the standard ease by default. */
+	--default-transition-duration: var(--dur-1);
+	--default-transition-timing-function: var(--ease-out);
+	--transition-duration-1: var(--dur-1);
+	--transition-duration-2: var(--dur-2);
+	--transition-duration-3: var(--dur-3);
+	--transition-duration-4: var(--dur-4);
+
+	/* Stacking layers. */
+	--z-index-base: var(--z-base);
+	--z-index-raised: var(--z-raised);
+	--z-index-sticky: var(--z-sticky);
+	--z-index-sidebar: var(--z-sidebar);
+	--z-index-tabbar: var(--z-tabbar);
+	--z-index-overlay: var(--z-overlay);
+	--z-index-dialog: var(--z-dialog);
+	--z-index-popover: var(--z-popover);
+	--z-index-palette: var(--z-palette);
+	--z-index-toast: var(--z-toast);
+	--z-index-tooltip: var(--z-tooltip);
+}
+
+/* Utilities whose names equal a token name; see the note at the top of this file. */
+@utility font-sans {
+	font-family: var(--font-sans);
+}
+@utility font-mono {
+	font-family: var(--font-mono);
+}
+@utility font-display {
+	font-family: var(--font-display);
+}
+
+@utility tracking-display {
+	letter-spacing: var(--tracking-display);
+}
+@utility tracking-heading {
+	letter-spacing: var(--tracking-heading);
+}
+@utility tracking-body {
+	letter-spacing: var(--tracking-body);
+}
+@utility tracking-num {
+	letter-spacing: var(--tracking-num);
+}
+
+@utility shadow-1 {
+	box-shadow: var(--shadow-1);
+}
+@utility shadow-2 {
+	box-shadow: var(--shadow-2);
+}
+@utility shadow-3 {
+	box-shadow: var(--shadow-3);
+}
+@utility shadow-4 {
+	box-shadow: var(--shadow-4);
+}
+
+@utility blur-sm {
+	filter: blur(var(--blur-sm));
+}
+@utility blur-md {
+	filter: blur(var(--blur-md));
+}
+@utility blur-lg {
+	filter: blur(var(--blur-lg));
+}
+@utility backdrop-blur-sm {
+	backdrop-filter: blur(var(--blur-sm));
+}
+@utility backdrop-blur-md {
+	backdrop-filter: blur(var(--blur-md));
+}
+@utility backdrop-blur-lg {
+	backdrop-filter: blur(var(--blur-lg));
+}
+
+@utility ease-out {
+	transition-timing-function: var(--ease-out);
+}
+@utility ease-in-out {
+	transition-timing-function: var(--ease-in-out);
+}
+@utility ease-in {
+	transition-timing-function: var(--ease-in);
+}
+@utility ease-spring {
+	transition-timing-function: var(--ease-spring);
+}

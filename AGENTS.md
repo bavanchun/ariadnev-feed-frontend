@@ -1,6 +1,6 @@
 # AriadnevFeed frontend
 
-The web app of AriadnevFeed, a public bilingual (Vietnamese/English) developer feed at `feed.ariadnev.com`. It is a TanStack Start app rendered on the server and deployed on Cloudflare Workers. At this stage it holds a toolchain, a contract-driven API client and one status page; design and features come later. AI agents write the code; the project owner reviews it.
+The web app of AriadnevFeed, a public bilingual (Vietnamese/English) developer feed at `feed.ariadnev.com`. It is a TanStack Start app rendered on the server and deployed on Cloudflare Workers. At this stage it holds a toolchain, a contract-driven API client, the design tokens, fonts, theme and motion settings, and one status page; components and features come later. AI agents write the code; the project owner reviews it.
 
 This repo is one of four (workspace, backend, frontend, infra). The rulebook lives in the workspace repo under `docs/rules/`; the shared core rules are copied here as `.policy/core.md`.
 
@@ -30,20 +30,25 @@ Run them with the Node version in `.nvmrc`; pnpm switches to the version pinned 
 
 ## Layout
 
-| Path                        | What it is                                                                                      |
-| --------------------------- | ----------------------------------------------------------------------------------------------- |
-| `src/routes/`               | File-based routes: the root route and the status page                                           |
-| `src/i18n/messages/`        | Message catalogues `vi.json` and `en.json`; `src/i18n/paraglide/` is generated, never committed |
-| `src/lib/api/generated/`    | Orval client and Zod schemas; generated, never edited by hand                                   |
-| `openapi/`                  | The committed contract `v1.json` and `SOURCE` (origin and SHA-256)                              |
-| `prototypes/`               | Design prototypes; never imported from `src/`                                                   |
-| `scripts/`                  | `api-sync.sh`, `check-packages.sh`                                                              |
-| `tests/unit/`, `tests/e2e/` | Vitest and Playwright                                                                           |
-| `.policy/`                  | Generated shared policy bundle; never edit it                                                   |
+| Path                        | What it is                                                                                                   |
+| --------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| `src/routes/`               | File-based routes: the root route and the status page                                                        |
+| `src/styles/`               | `tokens.css` (the only place for raw design values), `theme.css` (Tailwind mapping), `fonts.css`, `base.css` |
+| `src/lib/`                  | `cn.ts`, `theme/`, `motion/` (provider, tokens, cookies) and `format/` (numbers, dates)                      |
+| `src/i18n/messages/`        | Catalogues per area, `<area>/vi.json` and `en.json`; `src/i18n/paraglide/` is generated, never committed     |
+| `src/lib/api/generated/`    | Orval client and Zod schemas; generated, never edited by hand                                                |
+| `openapi/`                  | The committed contract `v1.json` and `SOURCE` (origin and SHA-256)                                           |
+| `prototypes/`               | Design prototypes; never imported from `src/`                                                                |
+| `scripts/`                  | `api-sync.sh`, `check-packages.sh`                                                                           |
+| `tests/unit/`, `tests/e2e/` | Vitest and Playwright                                                                                        |
+| `.policy/`                  | Generated shared policy bundle; never edit it                                                                |
 
 ## Rules that bite most often
 
 - Every user-facing string comes from the message catalogues, in both languages. No hard-coded text in routes.
+- Every design value comes from a token. No colour literal in `src/` outside `src/styles/tokens.css`, and no Tailwind arbitrary value such as `p-[13px]`; `w-[var(--sidebar-w)]` is allowed. `tests/unit/tokens.test.ts` keeps `tokens.css` equal to the prototype's, so a token changes in the prototype first. Tailwind's stock palette, radii and shadows do not exist here.
+- A message key is snake_case, starts with its area (`common_`, `ui_inputs_`, ...) and lives in that area's files only. Both languages define the same keys.
+- Format numbers and dates with `src/lib/format/`, never with `Intl` in a component. Animate with the `m.*` elements from `motion/react-m` inside `MotionProvider`, and read durations and easings from `src/lib/motion/tokens.ts`.
 - The client under `src/lib/api/generated/` is regenerated, not edited. The `contract` CI job fails on any difference.
 - Nothing in `src/` imports from `prototypes/`; Biome fails the build when it does.
 - Exact version pins only, including tools. Read the current docs before adding or bumping a package, and check it against the licence and name lists.

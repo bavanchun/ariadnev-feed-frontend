@@ -4,6 +4,21 @@
   "locales": ["vi", "en"],
   "modules": ["./node_modules/@inlang/plugin-message-format/dist/index.js"],
   "plugin.inlang.messageFormat": {
-    "pathPattern": "./src/i18n/messages/{locale}.json"
+    "pathPattern": [
+      "./src/i18n/messages/common/{locale}.json",
+      "./src/i18n/messages/kit/{locale}.json",
+      "./src/i18n/messages/ui-inputs/{locale}.json",
+      "./src/i18n/messages/ui-overlays/{locale}.json",
+      "./src/i18n/messages/ui-display/{locale}.json",
+      "./src/i18n/messages/charts/{locale}.json",
+      "./src/i18n/messages/palette/{locale}.json",
+      "./src/i18n/messages/landing/{locale}.json",
+      "./src/i18n/messages/auth/{locale}.json",
+      "./src/i18n/messages/core/{locale}.json",
+      "./src/i18n/messages/home/{locale}.json",
+      "./src/i18n/messages/account/{locale}.json",
+      "./src/i18n/messages/admin/{locale}.json",
+      "./src/i18n/messages/pwa/{locale}.json"
+    ]
   }
 }

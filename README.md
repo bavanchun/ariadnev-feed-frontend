@@ -1,6 +1,6 @@
 # AriadnevFeed frontend
 
-The web app of AriadnevFeed (`feed.ariadnev.com`): TanStack Start rendered on the server and deployed on Cloudflare Workers. This stage ships the toolchain, a client generated from the API contract, Vietnamese and English messages, and one status page that shows the app name, the build version and the current language, with a language switch. Design, components and features come in later stages.
+The web app of AriadnevFeed (`feed.ariadnev.com`): TanStack Start rendered on the server and deployed on Cloudflare Workers. This stage ships the toolchain, a client generated from the API contract, Vietnamese and English messages, the design tokens, self-hosted fonts, theme and motion settings, and one status page that shows the app name, the build version and the current language, with a language switch. Components and features come in later stages.
 
 The rules for this repo are in `AGENTS.md` and `.policy/core.md`. The workspace repo holds the full rulebook.
 
@@ -42,9 +42,23 @@ The browser never calls the backend. Server functions and a thin wrapper around 
 
 ## Languages
 
-Messages live in `src/i18n/messages/vi.json` and `en.json` and are compiled by Paraglide into typed functions (`m.status_running()`); a missing key is a type error. Vietnamese is the base locale. The server picks the locale from the `PARAGLIDE_LOCALE` cookie, then from the `Accept-Language` header, then falls back to Vietnamese. There is no locale prefix in the URL. The status page switches language by setting the cookie and reloading.
+Messages live in one folder per area, `src/i18n/messages/<area>/vi.json` and `en.json`, and are compiled by Paraglide into typed functions (`m.common_status_running()`); a missing key is a type error. The areas are `common`, `kit`, `ui-inputs`, `ui-overlays`, `ui-display`, `charts`, `palette`, `landing`, `auth`, `core`, `home`, `account`, `admin` and `pwa`, and every file is listed in `project.inlang/settings.json`. A key is snake_case and starts with its area (`common_`, `ui_inputs_`, ...). A key may be defined in one file only, and both languages must define the same keys; `tests/unit/messages.test.ts` checks both. Vietnamese is the base locale. The server picks the locale from the `PARAGLIDE_LOCALE` cookie, then from the `Accept-Language` header, then falls back to Vietnamese. There is no locale prefix in the URL. The status page switches language by setting the cookie and reloading.
+
+Numbers, percentages, signed figures, relative times and dates go through `src/lib/format/`, which uses the current locale, the time zone `Asia/Ho_Chi_Minh` and the true minus sign (U+2212). Do not call `Intl` directly in a component.
 
 `src/server.ts` wraps the TanStack Start handler in the Paraglide middleware, and `wrangler.jsonc` points `main` at it. Pointing `main` at the framework's own server entry would skip the middleware and every request would render in the base locale.
+
+## Design foundation
+
+The approved design is the prototype in `prototypes/depth-v2/`. Its values reach the product through these layers, and nothing else may hold a raw design value.
+
+- **Tokens.** `src/styles/tokens.css` declares every custom property of the prototype's `tokens.css` with the same name, value and selector scope (dark on `:root`, light under `data-theme="light"`, reduced motion under `prefers-reduced-motion` and `data-motion="reduce"`). `tests/unit/tokens.test.ts` compares the two files and fails on any difference, so a change to a token starts in the prototype.
+- **Tailwind.** `src/styles/theme.css` removes Tailwind's default theme and maps the tokens into its namespaces with `@theme inline`; there is no stock palette, radius or shadow. A utility whose name equals a token name (`font-sans`, `shadow-1`, `ease-out`, `blur-md`, `tracking-num`) is declared with `@utility` instead, because registering it as a theme key would emit a variable that references itself. Spacing steps follow the tokens: `p-4` is 16px and `p-8` is 40px. Breakpoints are named for every width where the prototype changes layout: `phone-s` 420, `phone` 480, `phone-l` 560, `sm` 640, `tablet-s` 720, `md` 768, `tablet` 900, `laptop-s` 1000, `lg` 1024, `laptop` 1100 and `xl` 1200 px. `min-tablet:` applies from 900px up and `max-tablet:` below 900px (the prototype's `max-width: 899px`); `tests/unit/breakpoints.test.ts` fails when the prototype queries a width with no breakpoint.
+- **No raw values.** `tests/unit/no-raw-colours.test.ts` fails on a hex colour or a colour function anywhere in `src/` outside `tokens.css` and `fonts.css`. `tests/unit/no-arbitrary-values.test.ts` fails on a Tailwind arbitrary value such as `p-[13px]`; only a token reference (`w-[var(--sidebar-w)]`) or a `calc()` over token references is allowed.
+- **Classes.** `cn()` in `src/lib/cn.ts` joins class names and resolves conflicts for the custom scales. `src/styles/base.css` holds the page, focus ring, scrollbar and type-role utilities (`t-display`, `t-h1` to `t-h4`, `t-lead`, `t-body`, `t-secondary`, `t-caption`, `t-mono`, `t-num`) and the `hero-light` utility.
+- **Fonts.** Plus Jakarta Sans, JetBrains Mono and Big Shoulders are self-hosted from the Fontsource variable packages with their latin, latin-ext and vietnamese subsets (`src/styles/fonts.css`). The page preloads the latin and vietnamese files of Plus Jakarta Sans. No request goes to Google Fonts or any other host; the end-to-end test checks it.
+- **Theme and motion settings.** Two cookies, both readable by the client: `av-theme` (`dark` or `light`, default `dark`) and `av-motion` (`auto` or `reduce`, default `auto`); both last one year. The root route reads them on the server and renders `<html data-theme>` and, for reduced motion, `data-motion="reduce"`, so the first paint has the right theme. `setTheme(next, origin)` in `src/lib/theme/` changes the attribute and the cookie and reveals the new theme as a circle from `origin` with the View Transitions API; it skips the reveal when motion is reduced or the API is missing. `setMotionPreference` in `src/lib/motion/` does the same for motion.
+- **Motion.** `MotionProvider` wraps the app in Motion's `LazyMotion` (strict) and `MotionConfig`, which reduces every animation under `av-motion=reduce` and follows the system setting otherwise. The feature set is `domMax`, loaded after the first paint, because layout animation and drag are not in `domAnimation`. Components use the `m.*` elements. `src/lib/motion/tokens.ts` holds the durations and easings for code; `tests/unit/motion-tokens.test.ts` keeps them equal to the CSS tokens.
 
 ## Decisions taken while scaffolding
 
@@ -53,6 +67,8 @@ Messages live in `src/i18n/messages/vi.json` and `en.json` and are compiled by P
 - **Prototype boundary is a Biome rule.** `noRestrictedImports` with the patterns `**/prototypes` and `**/prototypes/**` fails on static, side-effect and dynamic imports of `prototypes/` from `src/`.
 - **`pnpm-workspace.yaml` allows build scripts for `esbuild` and `workerd` only.** If pnpm reports another package asking to run a build script, stop and report; do not add it.
 - **Two pins differ from the plan.** `@tanstack/react-router` is 1.170.46 because `@tanstack/react-start` 1.169.7 depends on exactly that version and 1.169.7 does not exist for the router. `orval` is 8.48.0 because 8.49.0 was less than a day old and pnpm's minimum release age refuses it; bump it by one line once it passes the gate.
+- **Biome parses Tailwind at-rules.** `biome.json` sets `css.parser.tailwindDirectives`, without which `@theme` and `@utility` are parse errors. No rule is relaxed.
+- **`tslib` (0BSD) arrives with `motion`.** The licence is not on the library tier of the shared allow list yet, so `pnpm check:packages` reports it until the policy approves it.
 - **The Paraglide message-format plugin is a pinned dependency.** The default project template loads it from a CDN at compile time. `@inlang/plugin-message-format` 4.5.0 is installed from npm and referenced by path in `project.inlang/settings.json`, so the compile needs no network and runs only locked code.
 
 ## CI

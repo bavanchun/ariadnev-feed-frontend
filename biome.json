@@ -22,6 +22,11 @@
     "enabled": true,
     "indentStyle": "tab"
   },
+  "css": {
+    "parser": {
+      "tailwindDirectives": true
+    }
+  },
   "json": {
     "formatter": {
       "indentStyle": "space",

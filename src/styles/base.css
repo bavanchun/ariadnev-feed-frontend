@@ -1,0 +1,157 @@
+/*
+ * Base styles: the page itself, browser surfaces, the focus ring and the type roles.
+ * Every value comes from tokens.css; the only literals are browser-surface sizes (scrollbar
+ * width, focus ring width) that the design does not name as tokens.
+ */
+
+@layer base {
+	html {
+		-webkit-text-size-adjust: 100%;
+		text-size-adjust: 100%;
+		background: var(--bg);
+		color: var(--fg);
+	}
+
+	body {
+		margin: 0;
+		min-height: 100dvh;
+		background: var(--bg);
+		color: var(--fg);
+		font-family: var(--font-sans);
+		font-size: var(--fs-md);
+		font-weight: var(--fw-regular);
+		line-height: var(--lh-ui);
+		-webkit-font-smoothing: antialiased;
+		-moz-osx-font-smoothing: grayscale;
+		overflow-x: clip;
+	}
+
+	::selection {
+		background: var(--selection-bg);
+		color: var(--selection-fg);
+	}
+
+	input,
+	textarea,
+	[contenteditable] {
+		caret-color: var(--brand);
+	}
+
+	* {
+		scrollbar-color: var(--scrollbar-thumb) transparent;
+		scrollbar-width: thin;
+	}
+	::-webkit-scrollbar {
+		width: 10px;
+		height: 10px;
+	}
+	::-webkit-scrollbar-track {
+		background: transparent;
+	}
+	::-webkit-scrollbar-thumb {
+		background: var(--scrollbar-thumb);
+		border: 3px solid transparent;
+		border-radius: var(--r-full);
+		background-clip: padding-box;
+	}
+	::-webkit-scrollbar-thumb:hover {
+		background-color: var(--scrollbar-thumb-hover);
+	}
+
+	/* The focus ring appears instantly: no transition, so keyboard users never wait for it. */
+	:focus-visible {
+		outline: 2px solid var(--focus);
+		outline-offset: 2px;
+	}
+	:focus:not(:focus-visible) {
+		outline: none;
+	}
+}
+
+/* Type roles. Mono is for data, numbers, repository names and code only. */
+@utility t-display {
+	font-size: var(--fs-5xl);
+	font-weight: var(--fw-bold);
+	line-height: var(--lh-display);
+	letter-spacing: var(--tracking-display);
+}
+@utility t-h1 {
+	font-size: var(--fs-3xl);
+	font-weight: var(--fw-bold);
+	line-height: var(--lh-heading);
+	letter-spacing: var(--tracking-heading);
+}
+@utility t-h2 {
+	font-size: var(--fs-2xl);
+	font-weight: var(--fw-semibold);
+	line-height: var(--lh-heading);
+	letter-spacing: var(--tracking-heading);
+}
+@utility t-h3 {
+	font-size: var(--fs-xl);
+	font-weight: var(--fw-semibold);
+	line-height: var(--lh-heading);
+	letter-spacing: -0.01em;
+}
+@utility t-h4 {
+	font-size: var(--fs-lg);
+	font-weight: var(--fw-semibold);
+	line-height: var(--lh-snug);
+}
+@utility t-lead {
+	font-size: var(--fs-lg);
+	line-height: var(--lh-body);
+	color: var(--fg-2);
+	max-width: var(--prose-max);
+}
+@utility t-body {
+	font-size: var(--fs-base);
+	line-height: var(--lh-body);
+	max-width: var(--prose-max);
+}
+@utility t-secondary {
+	color: var(--fg-2);
+}
+@utility t-caption {
+	font-size: var(--fs-xs);
+	line-height: var(--lh-snug);
+	color: var(--fg-3);
+}
+@utility t-mono {
+	font-family: var(--font-mono);
+	font-size: 0.95em;
+	letter-spacing: 0;
+}
+@utility t-num {
+	font-family: var(--font-mono);
+	font-variant-numeric: tabular-nums;
+	letter-spacing: var(--tracking-num);
+}
+
+/* Hero light: the one soft light source, following the pointer over hero areas. The
+   --mx and --my properties are set by the component that owns the hero. */
+@utility hero-light {
+	position: relative;
+	isolation: isolate;
+
+	&::before {
+		content: "";
+		position: absolute;
+		inset: 0;
+		z-index: -1;
+		pointer-events: none;
+		background: radial-gradient(
+			900px circle at var(--mx, 50%) var(--my, 0%),
+			var(--light-color),
+			transparent 70%
+		);
+	}
+}
+
+/* Theme reveal: the circle is drawn by src/lib/theme/set-theme.ts, so the browser's own
+   cross-fade of the old and new page is switched off while the class is present. */
+.vt-theme::view-transition-old(root),
+.vt-theme::view-transition-new(root) {
+	animation: none;
+	mix-blend-mode: normal;
+}

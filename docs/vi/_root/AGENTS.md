@@ -1,12 +1,12 @@
 ---
 
 source: AGENTS.md
-source_sha256: 32acac39741260f41fe9ee4b9079118312ffc5055b38dc5d7bc9160a089bf185
+source_sha256: fec26ff677e09f4c6b2bbac69de4806129d440c41751dd34b1519bc55fcb6d1e
 ---
 
 # Frontend AriadnevFeed
 
-Ứng dụng web của AriadnevFeed, một feed công khai song ngữ Việt/Anh dành cho dev tại `feed.ariadnev.com`. Đây là ứng dụng TanStack Start render phía server, triển khai trên Cloudflare Workers. Ở giai đoạn này repo chỉ có chuỗi công cụ, client API sinh từ hợp đồng và một trang trạng thái; thiết kế và tính năng đến sau. AI agent viết code; chủ dự án review.
+Ứng dụng web của AriadnevFeed, một feed công khai song ngữ Việt/Anh dành cho dev tại `feed.ariadnev.com`. Đây là ứng dụng TanStack Start render phía server, triển khai trên Cloudflare Workers. Ở giai đoạn này repo chỉ có chuỗi công cụ, client API sinh từ hợp đồng, design token, font, thiết lập giao diện và chuyển động, và một trang trạng thái; component và tính năng đến sau. AI agent viết code; chủ dự án review.
 
 Repo này là một trong bốn repo (workspace, backend, frontend, infra). Bộ luật nằm ở repo workspace, thư mục `docs/rules/`; các luật lõi dùng chung được chép vào đây thành `.policy/core.md`.
 
@@ -36,20 +36,25 @@ Chạy bằng phiên bản Node trong `.nvmrc`; pnpm tự chuyển sang phiên b
 
 ## Cấu trúc
 
-| Đường dẫn                   | Là gì                                                                              |
-| --------------------------- | ---------------------------------------------------------------------------------- |
-| `src/routes/`               | Route theo file: route gốc và trang trạng thái                                     |
-| `src/i18n/messages/`        | Bộ message `vi.json` và `en.json`; `src/i18n/paraglide/` do máy sinh, không commit |
-| `src/lib/api/generated/`    | Client Orval và schema Zod; do máy sinh, không sửa tay                             |
-| `openapi/`                  | Hợp đồng `v1.json` đã commit và `SOURCE` (nguồn gốc và SHA-256)                    |
-| `prototypes/`               | Prototype thiết kế; không bao giờ import từ `src/`                                 |
-| `scripts/`                  | `api-sync.sh`, `check-packages.sh`                                                 |
-| `tests/unit/`, `tests/e2e/` | Vitest và Playwright                                                               |
-| `.policy/`                  | Gói policy dùng chung do máy sinh; không sửa                                       |
+| Đường dẫn                   | Là gì                                                                                                        |
+| --------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| `src/routes/`               | Route theo file: route gốc và trang trạng thái                                                               |
+| `src/styles/`               | `tokens.css` (nơi duy nhất giữ giá trị thiết kế thô), `theme.css` (ánh xạ Tailwind), `fonts.css`, `base.css` |
+| `src/lib/`                  | `cn.ts`, `theme/`, `motion/` (provider, token, cookie) và `format/` (số, ngày)                               |
+| `src/i18n/messages/`        | Bộ message theo mảng, `<mảng>/vi.json` và `en.json`; `src/i18n/paraglide/` do máy sinh, không commit         |
+| `src/lib/api/generated/`    | Client Orval và schema Zod; do máy sinh, không sửa tay                                                       |
+| `openapi/`                  | Hợp đồng `v1.json` đã commit và `SOURCE` (nguồn gốc và SHA-256)                                              |
+| `prototypes/`               | Prototype thiết kế; không bao giờ import từ `src/`                                                           |
+| `scripts/`                  | `api-sync.sh`, `check-packages.sh`                                                                           |
+| `tests/unit/`, `tests/e2e/` | Vitest và Playwright                                                                                         |
+| `.policy/`                  | Gói policy dùng chung do máy sinh; không sửa                                                                 |
 
 ## Những luật hay vấp nhất
 
 - Mọi chuỗi hiển thị cho người dùng lấy từ bộ message, đủ hai ngôn ngữ. Không ghi cứng chữ trong route.
+- Mọi giá trị thiết kế lấy từ token. Không có màu thô trong `src/` ngoài `src/styles/tokens.css`, và không có giá trị tuỳ ý của Tailwind như `p-[13px]`; `w-[var(--sidebar-w)]` được phép. `tests/unit/tokens.test.ts` giữ `tokens.css` bằng `tokens.css` của prototype, nên token đổi ở prototype trước. Bảng màu, bo góc và bóng đổ có sẵn của Tailwind không tồn tại ở đây.
+- Khoá message viết snake_case, bắt đầu bằng tên mảng (`common_`, `ui_inputs_`, ...) và chỉ nằm trong các file của mảng đó. Hai ngôn ngữ định nghĩa cùng các khoá.
+- Định dạng số và ngày bằng `src/lib/format/`, không dùng `Intl` trong component. Làm animation bằng các phần tử `m.*` từ `motion/react-m` bên trong `MotionProvider`, và đọc thời lượng, easing từ `src/lib/motion/tokens.ts`.
 - Client trong `src/lib/api/generated/` được sinh lại, không sửa tay. Job CI `contract` đỏ khi có bất kỳ khác biệt nào.
 - Không file nào trong `src/` import từ `prototypes/`; Biome làm hỏng build khi có.
 - Chỉ ghim phiên bản chính xác, kể cả công cụ. Đọc tài liệu hiện hành trước khi thêm hoặc nâng gói, và đối chiếu với danh sách giấy phép và tên gói.
