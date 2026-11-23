@@ -304,6 +304,15 @@
 	backdrop-filter: blur(var(--blur-lg));
 }
 
+/* What a control may animate on hover and press: colours, its shadow and its scale. Tailwind's
+   `transition` also lists outline-color, which would fade a focus ring in and out; a focus ring
+   always appears at once. Duration and easing come from `duration-*` and `ease-*`. */
+@utility transition-control {
+	transition-property:
+		color, background-color, border-color, box-shadow, transform, translate,
+		scale;
+}
+
 @utility ease-out {
 	transition-timing-function: var(--ease-out);
 }
