@@ -33,7 +33,7 @@ function resolve(base: string, url: string): string {
 /**
  * The function Orval calls for every request (its `mutator`). It prefixes the API base URL,
  * asks for HAL-FORMS, keeps any `Authorization` and `If-None-Match` header the caller set,
- * applies a timeout, and turns every failure into `ApiProblem` or `ApiUnreachable`.
+ * applies a timeout, never follows a redirect, and turns every failure into `ApiProblem` or `ApiUnreachable`.
  * A 304 is returned, not thrown, so a caller can reuse its cached copy.
  */
 export function createApiFetch({
@@ -61,6 +61,9 @@ export function createApiFetch({
 			response = await fetchImplementation(resolve(base, url), {
 				...options,
 				headers,
+				// A redirect is an answer to report, never a hop to follow: the bearer token must not
+				// travel to wherever the API's response points.
+				redirect: "manual",
 				signal,
 			});
 			body = [204, 205, 304].includes(response.status)

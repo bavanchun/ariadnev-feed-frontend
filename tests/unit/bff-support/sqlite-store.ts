@@ -1,26 +1,35 @@
+import { RefreshSerialiser } from "#/server/session/refresh-serialiser";
 import { SessionDatabase } from "#/server/session/session-database";
 import type {
 	AuthTransaction,
 	NewSession,
+	RedeemRefreshToken,
 	SessionRecord,
 	SessionStore,
-	SessionTokens,
 } from "#/server/session/types";
 import { sqliteRunner } from "./sqlite-runner";
 
 /** A `SessionStore` over real SQLite, one database per id, as the object namespace does. */
 export class SqliteSessionStore implements SessionStore {
-	private readonly databases = new Map<string, SessionDatabase>();
+	private readonly objects = new Map<
+		string,
+		{ database: SessionDatabase; refresher: RefreshSerialiser }
+	>();
 
 	constructor(private readonly now: () => number) {}
 
-	private open(id: string): SessionDatabase {
-		let database = this.databases.get(id);
-		if (!database) {
-			database = new SessionDatabase(sqliteRunner(), this.now);
-			this.databases.set(id, database);
+	private object(id: string) {
+		let object = this.objects.get(id);
+		if (!object) {
+			const database = new SessionDatabase(sqliteRunner(), this.now);
+			object = { database, refresher: new RefreshSerialiser(database) };
+			this.objects.set(id, object);
 		}
-		return database;
+		return object;
+	}
+
+	private open(id: string): SessionDatabase {
+		return this.object(id).database;
 	}
 
 	async create(id: string, session: NewSession): Promise<SessionRecord> {
@@ -29,11 +38,12 @@ export class SqliteSessionStore implements SessionStore {
 	async read(id: string): Promise<SessionRecord | null> {
 		return this.open(id).read();
 	}
-	async updateTokens(
+	async refreshTokens(
 		id: string,
-		tokens: SessionTokens,
+		expectedRefreshToken: string,
+		redeem: RedeemRefreshToken,
 	): Promise<SessionRecord | null> {
-		return this.open(id).updateTokens(tokens);
+		return this.object(id).refresher.refresh(expectedRefreshToken, redeem);
 	}
 	async touch(id: string): Promise<boolean> {
 		return this.open(id).touch();

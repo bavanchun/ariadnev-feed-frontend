@@ -9,6 +9,7 @@ import type { HalResource } from "#/lib/api/hal";
 import { ApiProblem, ApiUnreachable } from "#/lib/api/problem";
 import {
 	type AvailabilityDependencies,
+	discoveryAnswers,
 	loadAvailability,
 	readRoot,
 } from "#/server/availability";
@@ -174,6 +175,63 @@ describe("loadAvailability", () => {
 		expect(result.signIn).toBe("available");
 	});
 
+	it("refuses a discovery link that leaves the issuer's origin, without fetching it", async () => {
+		const deps = dependencies({
+			fetchRoot: async () => ({
+				_links: {
+					...(withFeed._links as object),
+					openidConfiguration: {
+						href: "https://elsewhere.example/.well-known/openid-configuration",
+					},
+				},
+			}),
+		});
+		const result = await loadAvailability(deps);
+		expect(deps.discoveryCalls).toHaveLength(0);
+		expect(result.signIn).toBe("unavailable");
+		expect(result.feed).toBe("available");
+	});
+
+	it("follows an absolute discovery link on the issuer's origin", async () => {
+		const deps = dependencies({
+			fetchRoot: async () => ({
+				_links: {
+					...(withFeed._links as object),
+					openidConfiguration: {
+						href: "https://api.example/v1/.well-known/openid-configuration",
+					},
+				},
+			}),
+		});
+		expect((await loadAvailability(deps)).signIn).toBe("available");
+		expect(deps.discoveryCalls).toEqual([
+			"https://api.example/v1/.well-known/openid-configuration",
+		]);
+	});
+
+	it("turns sign-in off for a failed probe and asks again after the failure window, not the full minute", async () => {
+		let current = 0;
+		const now = () => current;
+		let failing = true;
+		const calls: string[] = [];
+		const deps = dependencies({
+			discoveryMemo: createMemo<boolean>(60_000, { now }),
+			rootMemo: createMemo<HalResource>(60_000, { now }),
+			fetchDiscovery: async (url) => {
+				calls.push(url);
+				if (failing) throw new Error("Discovery answered 503.");
+				return true;
+			},
+		});
+		expect((await loadAvailability(deps)).signIn).toBe("unavailable");
+		expect((await loadAvailability(deps)).signIn).toBe("unavailable");
+		expect(calls).toHaveLength(1);
+		failing = false;
+		current += 5_000;
+		expect((await loadAvailability(deps)).signIn).toBe("available");
+		expect(calls).toHaveLength(2);
+	});
+
 	it("turns sign-in off when the discovery document does not answer", async () => {
 		const result = await loadAvailability(
 			dependencies({ fetchDiscovery: async () => false }),
@@ -205,6 +263,43 @@ describe("loadAvailability", () => {
 		await loadAvailability(deps);
 		expect(deps.rootCalls).toHaveLength(1);
 		expect(deps.discoveryCalls).toHaveLength(1);
+	});
+});
+
+describe("discoveryAnswers", () => {
+	const answering = (status: number) =>
+		(async () => new Response("{}", { status })) as unknown as typeof fetch;
+
+	it("resolves for a success answer", async () => {
+		await expect(
+			discoveryAnswers("https://api.example/d", answering(200)),
+		).resolves.toBe(true);
+	});
+
+	it("throws for an error answer, a redirect and a network failure", async () => {
+		await expect(
+			discoveryAnswers("https://api.example/d", answering(503)),
+		).rejects.toThrow();
+		await expect(
+			discoveryAnswers("https://api.example/d", answering(302)),
+		).rejects.toThrow();
+		await expect(
+			discoveryAnswers("https://api.example/d", (async () => {
+				throw new TypeError("fetch failed");
+			}) as unknown as typeof fetch),
+		).rejects.toThrow();
+	});
+
+	it("does not follow a redirect", async () => {
+		let init: RequestInit | undefined;
+		await discoveryAnswers("https://api.example/d", (async (
+			_url: string,
+			options: RequestInit,
+		) => {
+			init = options;
+			return new Response("{}");
+		}) as unknown as typeof fetch);
+		expect(init?.redirect).toBe("manual");
 	});
 });
 

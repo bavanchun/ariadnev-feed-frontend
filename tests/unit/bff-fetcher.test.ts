@@ -78,6 +78,38 @@ describe("api fetch", () => {
 		expect(error).toMatchObject({ status: 404, title: "Not Found" });
 	});
 
+	it.each([301, 302, 303, 307, 308])(
+		"turns a %i answer into an error",
+		async (status) => {
+			const { apiFetch } = fetcher(
+				() =>
+					new Response(null, {
+						status,
+						headers: { Location: "https://elsewhere.example/v1" },
+					}),
+			);
+			await expect(apiFetch("/v1/me")).rejects.toBeInstanceOf(ApiProblem);
+		},
+	);
+
+	it("never follows a redirect, so a token cannot leave the API", async () => {
+		const { apiFetch, calls } = fetcher(
+			() =>
+				new Response(null, {
+					status: 302,
+					headers: { Location: "https://elsewhere.example/v1" },
+				}),
+		);
+		const error = await apiFetch("/v1/me", {
+			...withAccessToken("token-1"),
+			redirect: "follow",
+		}).catch((caught) => caught);
+		expect(calls[0]?.init.redirect).toBe("manual");
+		expect(calls).toHaveLength(1);
+		expect(error).toBeInstanceOf(ApiProblem);
+		expect(error).toMatchObject({ status: 302 });
+	});
+
 	it("turns a network failure into ApiUnreachable", async () => {
 		const { apiFetch } = fetcher(() => {
 			throw new TypeError("fetch failed");

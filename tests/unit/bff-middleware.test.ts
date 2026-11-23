@@ -67,7 +67,7 @@ describe("loadSession", () => {
 		const store: SessionStore = {
 			create: down,
 			read: down,
-			updateTokens: down,
+			refreshTokens: down,
 			touch: down,
 			destroy: down,
 			putAuthTransaction: down,
