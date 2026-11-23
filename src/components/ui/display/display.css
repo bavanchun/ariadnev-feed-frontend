@@ -1,0 +1,889 @@
+/*
+ * Display components: badges, avatars, key caps, code, the live indicator, cards, tables, lists,
+ * stats, deltas, skeletons and progress.
+ *
+ * The rules are the prototype's own (prototypes/depth-v2/components.css, sections 6 and 7) under
+ * the same selectors, so a class here is the prototype's class. Lengths are copied as the
+ * prototype has them; every colour, shadow, radius, duration and easing is a token.
+ */
+
+@layer components {
+	/* ===== 6 Badges, avatars, kbd, code, live ===== */
+	.badge {
+		display: inline-flex;
+		align-items: center;
+		gap: 5px;
+		height: 22px;
+		padding: 0 var(--sp-2);
+		border: 1px solid var(--line-1);
+		border-radius: var(--r-sm);
+		background: var(--surface-3);
+		color: var(--fg-2);
+		font-size: var(--fs-xs);
+		font-weight: var(--fw-semibold);
+		line-height: 1;
+		white-space: nowrap;
+	}
+	.badge .icon {
+		width: 12px;
+		height: 12px;
+	}
+	.badge--brand {
+		background: var(--brand-soft);
+		border-color: transparent;
+		color: var(--brand-text);
+	}
+	.badge--pos {
+		background: var(--pos-soft);
+		border-color: transparent;
+		color: var(--pos-text);
+	}
+	.badge--neg {
+		background: var(--neg-soft);
+		border-color: transparent;
+		color: var(--neg-text);
+	}
+	.badge--warn {
+		background: var(--warn-soft);
+		border-color: transparent;
+		color: var(--warn-text);
+	}
+	.badge--info {
+		background: var(--info-soft);
+		border-color: transparent;
+		color: var(--info-text);
+	}
+	.badge.c-0,
+	.badge.c-1,
+	.badge.c-2,
+	.badge.c-3,
+	.badge.c-4,
+	.badge.c-5 {
+		background: var(--cc-soft);
+		border-color: transparent;
+		color: var(--cc-text);
+	}
+	.badge--outline {
+		background: transparent;
+		border-color: var(--line-2);
+	}
+	.badge--dot::before {
+		content: "";
+		width: 6px;
+		height: 6px;
+		border-radius: 50%;
+		background: currentColor;
+	}
+
+	.count {
+		display: inline-grid;
+		place-items: center;
+		min-width: 18px;
+		height: 18px;
+		padding: 0 5px;
+		border-radius: var(--r-full);
+		background: var(--brand);
+		color: var(--on-brand);
+		font-family: var(--font-mono);
+		font-size: var(--fs-kbd);
+		font-weight: var(--fw-bold);
+		line-height: 1;
+		font-variant-numeric: tabular-nums;
+	}
+
+	.avatar {
+		--size: 32px;
+		display: inline-grid;
+		place-items: center;
+		flex: none;
+		width: var(--size);
+		height: var(--size);
+		border-radius: 50%;
+		background: var(--cc-soft, var(--surface-4));
+		color: var(--cc-text, var(--fg));
+		font-size: max(11px, calc(var(--size) * 0.38));
+		font-weight: var(--fw-bold);
+		line-height: 1;
+		user-select: none;
+		overflow: hidden;
+	}
+	.avatar--xs {
+		--size: 20px;
+	}
+	.avatar--sm {
+		--size: 26px;
+	}
+	.avatar--lg {
+		--size: 40px;
+	}
+	.avatar--xl {
+		--size: 56px;
+	}
+	.avatar-stack {
+		display: inline-flex;
+		align-items: center;
+	}
+	.avatar-stack > .avatar {
+		outline: 2px solid var(--surface-1);
+	}
+	.avatar-stack > .avatar + .avatar {
+		margin-left: -8px;
+	}
+	.avatar-stack__more {
+		background: var(--surface-4);
+		color: var(--fg-2);
+	}
+
+	.kbd {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		gap: 2px;
+		min-width: 20px;
+		height: 20px;
+		padding: 0 5px;
+		border: 1px solid var(--line-2);
+		border-radius: var(--r-check);
+		background: var(--surface-2);
+		color: var(--fg-2);
+		font-family: var(--font-mono);
+		font-size: var(--fs-kbd);
+		font-weight: var(--fw-medium);
+		line-height: 1;
+		white-space: nowrap;
+	}
+	.kbd .icon {
+		width: 11px;
+		height: 11px;
+	}
+	.kbd-combo {
+		display: inline-flex;
+		align-items: center;
+		gap: 4px;
+		color: var(--fg-3);
+		font-size: var(--fs-xs);
+	}
+
+	.code {
+		font-family: var(--font-mono);
+		font-size: 0.9em;
+		padding: 1px 5px;
+		border: 1px solid var(--line-1);
+		border-radius: var(--r-xs);
+		background: var(--surface-3);
+		color: var(--fg);
+	}
+	.code-block {
+		position: relative;
+		margin: 0;
+		padding: var(--sp-4) var(--sp-4);
+		border: 1px solid var(--line-1);
+		border-radius: var(--r-lg);
+		background: var(--surface-2);
+		color: var(--fg);
+		font-family: var(--font-mono);
+		font-size: var(--fs-sm);
+		line-height: 1.7;
+		overflow: auto;
+		tab-size: 2;
+		white-space: pre;
+	}
+	.code-block code {
+		padding: 0;
+		border: 0;
+		background: none;
+		font-size: inherit;
+	}
+	.code-block__copy {
+		position: absolute;
+		top: var(--sp-2);
+		right: var(--sp-2);
+	}
+	.code-block--copy {
+		padding-right: var(--sp-10);
+	}
+	.tok-key {
+		color: var(--data-1-text);
+	}
+	.tok-str {
+		color: var(--data-2-text);
+	}
+	.tok-num {
+		color: var(--data-3-text);
+	}
+	.tok-kw {
+		color: var(--data-5-text);
+	}
+	.tok-com {
+		color: var(--fg-3);
+	}
+
+	.live {
+		display: inline-flex;
+		align-items: center;
+		gap: 6px;
+		font-size: var(--fs-xs);
+		font-weight: var(--fw-medium);
+		color: var(--fg-2);
+		white-space: nowrap;
+	}
+	.live__dot {
+		position: relative;
+		width: 7px;
+		height: 7px;
+		border-radius: 50%;
+		background: var(--brand);
+		flex: none;
+	}
+	.live__dot::after {
+		content: "";
+		position: absolute;
+		inset: -1px;
+		border-radius: 50%;
+		border: 1.5px solid var(--brand);
+		opacity: 0;
+	}
+	.live__dot.is-tick::after {
+		animation: av-ripple var(--dur-4) var(--ease-out) 1;
+	}
+	.live.is-paused .live__dot {
+		background: var(--fg-3);
+	}
+
+	/* ===== 7 Cards, tiles, tables, lists, stats, banners, empty, skeleton, progress ===== */
+	.card {
+		position: relative;
+		min-width: 0;
+		border: 1px solid var(--line-1);
+		border-radius: var(--r-lg);
+		background: var(--surface-1);
+		box-shadow: inset 0 1px 0 0 var(--highlight);
+	}
+	.card--2 {
+		background: var(--surface-2);
+	}
+	.card--3 {
+		background: var(--surface-3);
+	}
+	.card--pad {
+		padding: var(--sp-5);
+	}
+	.card--flush {
+		overflow: hidden;
+	}
+	.card__header {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: var(--sp-3);
+		min-height: 52px;
+		padding: var(--sp-3) var(--sp-5);
+	}
+	.card__header > * {
+		min-width: 0;
+	}
+	.card__title {
+		font-size: var(--fs-md);
+		font-weight: var(--fw-semibold);
+		line-height: var(--lh-snug);
+	}
+	.card__subtitle {
+		font-size: var(--fs-sm);
+		color: var(--fg-3);
+	}
+	.card__body {
+		padding: 0 var(--sp-5) var(--sp-5);
+		min-width: 0;
+	}
+	.card__footer {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: var(--sp-3);
+		padding: var(--sp-3) var(--sp-5);
+		border-top: 1px solid var(--line-1);
+	}
+	.card--interactive {
+		cursor: pointer;
+		transition:
+			background-color var(--dur-1) var(--ease-out),
+			border-color var(--dur-1) var(--ease-out),
+			transform var(--dur-1) var(--ease-out);
+	}
+	.card--interactive:hover,
+	.card--interactive.is-hover {
+		background: var(--surface-2);
+		border-color: var(--line-2);
+	}
+	.card--selected {
+		border-color: var(--brand-line);
+		background: color-mix(in oklab, var(--brand) 6%, var(--surface-1));
+	}
+	/* Tinted tiles: put a .c-N class next to the variant. Secondary text takes the hue. */
+
+	.table-wrap {
+		position: relative;
+		max-width: 100%;
+		overflow: auto;
+		border: 1px solid var(--line-1);
+		border-radius: var(--r-lg);
+		background: var(--surface-1);
+	}
+	.table-wrap--scroll {
+		max-height: min(70vh, 640px);
+	}
+	.table {
+		width: 100%;
+		border-collapse: separate;
+		border-spacing: 0;
+		font-size: var(--fs-md);
+		font-variant-numeric: tabular-nums;
+	}
+	.table th {
+		position: sticky;
+		top: 0;
+		z-index: 1;
+		padding: 10px var(--sp-3);
+		border-bottom: 1px solid var(--line-1);
+		background: var(--surface-2);
+		color: var(--fg-3);
+		font-size: var(--fs-xs);
+		font-weight: var(--fw-medium);
+		line-height: var(--lh-snug);
+		text-align: left;
+		white-space: nowrap;
+	}
+	.table td {
+		padding: var(--sp-3);
+		border-bottom: 1px solid var(--line-1);
+		vertical-align: middle;
+	}
+	.table tbody tr:last-child td {
+		border-bottom: 0;
+	}
+	.table tbody tr {
+		transition: background-color var(--dur-1) var(--ease-out);
+	}
+	.table tbody tr:hover {
+		background: var(--overlay-hover);
+	}
+	.table tbody tr[aria-selected="true"] {
+		background: var(--brand-soft);
+	}
+	.table .num,
+	.table th.num {
+		text-align: right;
+	}
+	.table td.num {
+		font-family: var(--font-mono);
+		font-size: var(--fs-sm);
+	}
+	.table--compact td {
+		padding-block: var(--sp-2);
+	}
+	.table .col-shrink {
+		width: 1%;
+		white-space: nowrap;
+	}
+	.th-sort {
+		display: inline-flex;
+		align-items: center;
+		gap: 4px;
+		margin: -4px -6px;
+		padding: 4px 6px;
+		border: 0;
+		border-radius: var(--r-xs);
+		background: transparent;
+		color: inherit;
+		font: inherit;
+		white-space: nowrap;
+	}
+	.th-sort:hover {
+		color: var(--fg);
+		background: var(--overlay-hover);
+	}
+	.th-sort .icon {
+		width: 13px;
+		height: 13px;
+		opacity: 0.55;
+	}
+	th[aria-sort="ascending"] .th-sort,
+	th[aria-sort="descending"] .th-sort {
+		color: var(--fg);
+	}
+	th[aria-sort="ascending"] .th-sort .icon,
+	th[aria-sort="descending"] .th-sort .icon {
+		opacity: 1;
+		color: var(--brand-text);
+	}
+
+	.list {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+		display: flex;
+		flex-direction: column;
+		min-width: 0;
+	}
+	.list-row {
+		display: flex;
+		align-items: center;
+		gap: var(--sp-3);
+		min-width: 0;
+		padding: 10px var(--sp-3);
+		border-radius: var(--r-md);
+		color: inherit;
+		text-decoration: none;
+	}
+	a.list-row,
+	button.list-row {
+		width: 100%;
+		border: 0;
+		background: transparent;
+		text-align: left;
+		transition: background-color var(--dur-1) var(--ease-out);
+	}
+	a.list-row:hover,
+	button.list-row:hover {
+		background: var(--overlay-hover);
+	}
+	.list--divided > li + li > .list-row,
+	.list--divided > .list-row + .list-row {
+		border-top: 1px solid var(--line-1);
+		border-radius: 0;
+	}
+	.list-row__main {
+		flex: 1;
+		min-width: 0;
+		display: grid;
+		gap: 2px;
+	}
+	.list-row__title {
+		font-weight: var(--fw-medium);
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+	.list-row__meta {
+		font-size: var(--fs-sm);
+		color: var(--fg-3);
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+	.list-row__end {
+		flex: none;
+		display: flex;
+		align-items: center;
+		gap: var(--sp-2);
+		color: var(--fg-3);
+	}
+
+	.stat {
+		display: grid;
+		gap: 6px;
+		min-width: 0;
+		align-content: start;
+	}
+	.stat__label {
+		font-size: var(--fs-sm);
+		font-weight: var(--fw-medium);
+		color: var(--fg-2);
+		line-height: var(--lh-snug);
+	}
+	.stat__row {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: baseline;
+		gap: 4px var(--sp-3);
+	}
+	.stat__value {
+		font-family: var(--font-mono);
+		font-size: var(--fs-3xl);
+		font-weight: var(--fw-semibold);
+		line-height: 1.15;
+		letter-spacing: -0.03em;
+		font-variant-numeric: tabular-nums;
+		color: var(--fg);
+	}
+	.stat--sm .stat__value {
+		font-size: var(--fs-2xl);
+	}
+	.stat__meta {
+		font-size: var(--fs-xs);
+		color: var(--fg-3);
+	}
+	.delta {
+		display: inline-flex;
+		align-items: center;
+		gap: 2px;
+		font-family: var(--font-mono);
+		font-size: var(--fs-sm);
+		font-weight: var(--fw-semibold);
+		line-height: 1;
+		font-variant-numeric: tabular-nums;
+		white-space: nowrap;
+	}
+	.delta .icon {
+		width: 14px;
+		height: 14px;
+	}
+	.delta--pos {
+		color: var(--pos-text);
+	}
+	.delta--neg {
+		color: var(--neg-text);
+	}
+	.delta--flat {
+		color: var(--fg-3);
+	}
+
+	.empty {
+		display: grid;
+		justify-items: center;
+		align-content: center;
+		gap: var(--sp-2);
+		padding: var(--sp-10) var(--sp-5);
+		text-align: center;
+	}
+	.empty__icon {
+		color: var(--fg-3);
+		margin-bottom: var(--sp-2);
+	}
+	.empty__title {
+		font-size: var(--fs-lg);
+		font-weight: var(--fw-semibold);
+		line-height: var(--lh-snug);
+	}
+	.empty__text {
+		max-width: 46ch;
+		color: var(--fg-2);
+		line-height: var(--lh-body);
+	}
+	.empty__actions {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: center;
+		gap: var(--sp-2);
+		margin-top: var(--sp-3);
+	}
+
+	.skeleton {
+		position: relative;
+		overflow: hidden;
+		border-radius: var(--r-sm);
+		background: var(--skeleton-base);
+	}
+	.skeleton::after {
+		content: "";
+		position: absolute;
+		inset: 0;
+		transform: translateX(-100%);
+		background: linear-gradient(
+			90deg,
+			transparent,
+			var(--skeleton-shine),
+			transparent
+		);
+		animation: av-shimmer 1.4s var(--ease-in-out) infinite;
+	}
+	.sk-line {
+		height: 12px;
+		border-radius: var(--r-xs);
+	}
+	.sk-title {
+		height: 18px;
+		width: 42%;
+		border-radius: var(--r-xs);
+	}
+	.sk-circle {
+		width: 32px;
+		height: 32px;
+		border-radius: 50%;
+		flex: none;
+	}
+	.sk-block {
+		height: 120px;
+		border-radius: var(--r-lg);
+	}
+	.sk-stack {
+		display: grid;
+		gap: var(--sp-3);
+	}
+	.sk-row {
+		display: flex;
+		align-items: center;
+		gap: var(--sp-3);
+	}
+
+	.progress {
+		position: relative;
+		height: 6px;
+		border-radius: var(--r-full);
+		background: var(--surface-4);
+		overflow: hidden;
+	}
+	.progress__bar {
+		position: absolute;
+		inset: 0;
+		border-radius: inherit;
+		background: var(--progress-color, var(--brand));
+		transform: translateX(calc((var(--value, 0) - 1) * 100%));
+		transition: transform var(--dur-3) var(--ease-out);
+	}
+	.progress--pos {
+		--progress-color: var(--pos);
+	}
+	.progress--warn {
+		--progress-color: var(--warn);
+	}
+	.progress--neg {
+		--progress-color: var(--neg);
+	}
+	.progress--indeterminate .progress__bar {
+		right: auto;
+		width: 40%;
+		transform: translateX(-100%);
+		animation: av-indeterminate 1.3s var(--ease-in-out) infinite;
+	}
+	.progress--lg {
+		height: 10px;
+	}
+
+	/* Press feedback on cards and rows: scale 0.985 and the press overlay, over the shortest duration. */
+	.card--interactive::after,
+	a.list-row::after,
+	button.list-row::after {
+		content: "";
+		position: absolute;
+		inset: 0;
+		border-radius: inherit;
+		background: var(--overlay-press);
+		opacity: 0;
+		pointer-events: none;
+		transition: opacity var(--dur-1) var(--ease-out);
+	}
+	a.list-row,
+	button.list-row {
+		position: relative;
+		transition:
+			background-color var(--dur-1) var(--ease-out),
+			transform var(--dur-1) var(--ease-out);
+	}
+	.card--interactive:active,
+	a.list-row:active,
+	button.list-row:active {
+		transform: scale(0.985);
+	}
+	.card--interactive:active::after,
+	a.list-row:active::after,
+	button.list-row:active::after {
+		opacity: 1;
+	}
+
+	/* The prototype caps every svg at its container (components.css line 79), so on a phone the sort icons and sparklines shrink before a column grows. */
+	.table-wrap svg {
+		max-width: 100%;
+	}
+
+	/* Table: a scroll container that can take focus shows the focus ring (components.css .table-wrap). */
+	.table-wrap:focus-visible {
+		outline-offset: -2px;
+	}
+
+	/* The skeleton takes the content's final size; it hides from assistive technology. */
+	.sk-swap {
+		position: relative;
+	}
+	.sk-swap__skeleton {
+		position: absolute;
+		inset: 0;
+		overflow: hidden;
+		pointer-events: none;
+	}
+
+	/* Unavailable shares the empty layout. */
+	.empty--tile {
+		padding: var(--sp-6) var(--sp-4);
+	}
+
+	/* Code block actions sit where the prototype puts the copy button. */
+	.code-block__actions {
+		position: absolute;
+		top: var(--sp-2);
+		right: var(--sp-2);
+		display: flex;
+		gap: var(--sp-1);
+	}
+	.code-block--wrap {
+		white-space: pre-wrap;
+		overflow-wrap: anywhere;
+	}
+
+	/* Breadcrumbs (components.css .breadcrumbs). */
+	.breadcrumbs {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 6px;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+		font-size: var(--fs-sm);
+		color: var(--fg-3);
+		min-width: 0;
+	}
+	.breadcrumbs li {
+		display: inline-flex;
+		align-items: center;
+		gap: 6px;
+		min-width: 0;
+	}
+	.breadcrumbs a {
+		color: var(--fg-2);
+		text-decoration: none;
+	}
+	.breadcrumbs a:hover {
+		color: var(--fg);
+		text-decoration: underline;
+	}
+	.breadcrumbs [aria-current="page"] {
+		color: var(--fg);
+		font-weight: var(--fw-medium);
+	}
+	.breadcrumbs .icon {
+		width: 14px;
+		height: 14px;
+		color: var(--fg-3);
+	}
+
+	/* Under reduced motion the loops stop and show a static state. */
+	@media (prefers-reduced-motion: reduce) {
+		.skeleton::after,
+		.progress--indeterminate .progress__bar {
+			animation: none;
+		}
+		.progress--indeterminate .progress__bar {
+			transform: none;
+			width: 100%;
+			opacity: 0.5;
+		}
+	}
+	:root[data-motion="reduce"] .skeleton::after,
+	:root[data-motion="reduce"] .progress--indeterminate .progress__bar {
+		animation: none;
+	}
+	:root[data-motion="reduce"] .progress--indeterminate .progress__bar {
+		transform: none;
+		width: 100%;
+		opacity: 0.5;
+	}
+
+	/* Skeleton placeholders: the kit's inline sizes for the prototype's chart and tile presets (core.js skeleton()). */
+	.sk-grow {
+		flex: 1;
+	}
+	.sk-chart-title {
+		width: 28%;
+	}
+	.sk-chart {
+		height: 200px;
+	}
+	.sk-figure {
+		height: 34px;
+		width: 55%;
+		border-radius: var(--r-sm);
+	}
+	.sk-grid {
+		display: grid;
+		gap: var(--gap, var(--sp-4));
+		grid-template-columns: repeat(
+				auto-fill,
+				minmax(min(100%, var(--min, 260px)), 1fr)
+			);
+	}
+	.sk-grid > * {
+		min-width: 0;
+	}
+
+	.cursor-pager {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: var(--sp-2);
+	}
+	.cursor-pager > a,
+	.cursor-pager > span {
+		text-decoration: none;
+	}
+
+	/* A language or category dot (components.css .swatch). */
+	.swatch {
+		display: inline-block;
+		width: 10px;
+		height: 10px;
+		border-radius: var(--r-tick);
+		background: var(--cc, var(--fg-3));
+		flex: none;
+	}
+}
+
+/* Tints and fills recolour text a screen may already have given a type role (`t-secondary`, `t-num`), so these rules sit outside the component layer, where they win over the type utilities. */
+.card--tint {
+	background: var(--cc-tint);
+	border-color: var(--cc-line);
+}
+.card--tint .t-secondary,
+.card--tint .t-muted,
+.card--tint .card__subtitle {
+	color: color-mix(in oklab, var(--fg-2) 80%, var(--cc-text));
+}
+.card--fill {
+	background: var(--cc-fill);
+	border-color: transparent;
+	color: var(--on-fill);
+	box-shadow: none;
+}
+.card--fill .t-secondary,
+.card--fill .t-muted,
+.card--fill .card__subtitle {
+	color: var(--on-fill-2);
+}
+.card--fill .badge {
+	background: color-mix(in oklab, var(--on-fill) 10%, transparent);
+	color: var(--on-fill);
+}
+.card--fill :focus-visible {
+	outline-color: var(--on-fill);
+}
+.card--fill .stat__value,
+.card--fill .card__title,
+.card--fill .t-num {
+	color: var(--on-fill);
+}
+
+/* Waiting loops. */
+@keyframes av-shimmer {
+	to {
+		transform: translateX(100%);
+	}
+}
+@keyframes av-indeterminate {
+	from {
+		transform: translateX(-100%);
+	}
+	to {
+		transform: translateX(250%);
+	}
+}
+@keyframes av-ripple {
+	from {
+		transform: scale(1);
+		opacity: 0.9;
+	}
+	to {
+		transform: scale(2.8);
+		opacity: 0;
+	}
+}

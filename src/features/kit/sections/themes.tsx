@@ -1,17 +1,13 @@
 import { Icon } from "#/components/icon/icon";
 import { buttonVariants } from "#/components/ui/actions/button-variants";
+import { Badge } from "#/components/ui/display/badge";
+import { Stat } from "#/components/ui/display/stat";
 import { m } from "#/i18n/paraglide/messages.js";
 import { cn } from "#/lib/cn";
 import { percent } from "#/lib/format";
 import { sampleRepo } from "../fixtures/sample-data";
 import type { KitSection } from "../registry";
-import {
-	Badge,
-	Chip,
-	SearchField,
-	Sparkline,
-	Stat,
-} from "../specimens/specimens";
+import { Chip, SearchField, Sparkline } from "../specimens/specimens";
 
 const topics = [
 	{ id: "ai", label: m.kit_sample_topic_ai },

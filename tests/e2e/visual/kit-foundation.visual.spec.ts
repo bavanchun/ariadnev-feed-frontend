@@ -58,17 +58,17 @@ const sections: Section[] = [
 			{
 				name: "badge",
 				prototype: ".kit-theme .badge",
-				product: ".kit-theme .ks-badge",
+				product: ".kit-theme .badge",
 			},
 			{
 				name: "stat value",
 				prototype: ".kit-theme .stat__value",
-				product: ".kit-theme .ks-stat__value",
+				product: ".kit-theme .stat__value",
 			},
 			{
 				name: "delta",
 				prototype: ".kit-theme .delta",
-				product: ".kit-theme .ks-delta",
+				product: ".kit-theme .delta",
 			},
 			{
 				name: "sparkline",
@@ -105,7 +105,7 @@ const sections: Section[] = [
 			{
 				name: "verdict badge",
 				prototype: ".kit-token-cell .badge",
-				product: ".kit-token-cell .ks-badge",
+				product: ".kit-token-cell .badge",
 			},
 		],
 	},

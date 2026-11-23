@@ -1,50 +1,10 @@
 // Small static specimens the foundation sections show next to the tokens. They are
 // documentation, drawn with the prototype's rules in ../kit.css; the product components that
 // replace them (badges, chips, stats, charts) are built with their own recipes later.
-import { type CSSProperties, type ReactNode, useId } from "react";
+import { type CSSProperties, useId } from "react";
 import { Icon } from "#/components/icon/icon";
 import type { IconName } from "#/components/icon/icon-names";
 import { cn } from "#/lib/cn";
-import { number, percent, signed } from "#/lib/format";
-
-/** A data hue 0 to 5, or a semantic tone, as the prototype names them. */
-export type BadgeTone =
-	| "brand"
-	| "pos"
-	| "neg"
-	| "warn"
-	| "info"
-	| 0
-	| 1
-	| 2
-	| 3
-	| 4
-	| 5;
-
-export function Badge({
-	children,
-	tone,
-	dot,
-	icon,
-}: {
-	children: ReactNode;
-	tone?: BadgeTone;
-	dot?: boolean;
-	icon?: IconName;
-}) {
-	const toneClass =
-		tone === undefined
-			? ""
-			: typeof tone === "number"
-				? `ks-c-${tone}`
-				: `ks-badge--${tone}`;
-	return (
-		<span className={cn("ks-badge", toneClass, dot && "ks-badge--dot")}>
-			{icon ? <Icon name={icon} size={12} /> : null}
-			{children}
-		</span>
-	);
-}
 
 export function Chip({
 	label,
@@ -92,75 +52,6 @@ export function Chip({
 		<span className={className} lang={lang}>
 			{content}
 		</span>
-	);
-}
-
-/** A change in a figure: lime up, rose down, neutral flat, always with an arrow or a dash. */
-export function Delta({
-	value,
-	asPercent,
-}: {
-	value: number;
-	asPercent?: boolean;
-}) {
-	const direction = value > 0 ? "pos" : value < 0 ? "neg" : "flat";
-	const text = asPercent ? percent(value, { signed: true }) : signed(value);
-	return (
-		<span className={cn("ks-delta", `ks-delta--${direction}`)}>
-			<Icon
-				name={
-					direction === "flat"
-						? "minus"
-						: direction === "pos"
-							? "arrow-up"
-							: "arrow-down"
-				}
-				size={14}
-			/>
-			<span>{text}</span>
-		</span>
-	);
-}
-
-export function Avatar({
-	name,
-	initials,
-	size,
-}: {
-	name: string;
-	initials: string;
-	size?: "sm";
-}) {
-	return (
-		<span
-			className={cn("ks-avatar ks-c-0", size === "sm" && "ks-avatar--sm")}
-			role="img"
-			aria-label={name}
-		>
-			{initials}
-		</span>
-	);
-}
-
-export function Stat({
-	label,
-	value,
-	delta,
-	deltaAsPercent,
-}: {
-	label: string;
-	value: number;
-	delta: number;
-	deltaAsPercent?: boolean;
-}) {
-	return (
-		<div className="ks-stat">
-			<span className="ks-stat__label">{label}</span>
-			<div className="ks-stat__row">
-				<span className="ks-stat__value">{number(value)}</span>
-				<Delta value={delta} asPercent={deltaAsPercent} />
-			</div>
-		</div>
 	);
 }
 
