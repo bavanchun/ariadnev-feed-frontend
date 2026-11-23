@@ -73,7 +73,7 @@ const sections: Section[] = [
 			{
 				name: "sparkline",
 				prototype: ".kit-theme .sparkline",
-				product: ".kit-theme .ks-sparkline",
+				product: ".kit-theme .sparkline",
 			},
 		],
 	},

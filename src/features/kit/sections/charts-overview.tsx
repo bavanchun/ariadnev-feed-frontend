@@ -5,6 +5,7 @@ import { seriesOrder } from "#/components/charts/chart-series";
 import { Donut } from "#/components/charts/donut";
 import { Heatmap } from "#/components/charts/heatmap";
 import { Sparkline } from "#/components/charts/sparkline";
+import { Delta } from "#/components/ui/display/delta";
 import { m } from "#/i18n/paraglide/messages.js";
 import { compact, date, number, signed } from "#/lib/format";
 import {
@@ -17,7 +18,6 @@ import {
 } from "../fixtures/charts-data";
 import { KitSub } from "../kit-layout";
 import type { KitSection } from "../registry";
-import { Delta } from "../specimens/specimens";
 
 const day = 86_400_000;
 const stackGap = (gap: string) => ({ "--gap": gap }) as CSSProperties;

@@ -50,7 +50,7 @@
 
 /* The prototype's global `img, svg { max-width: 100% }` lets the sample sparkline shrink with its
    table cell on a phone (components.css, line 79). */
-.kit-display-table .ks-sparkline {
+.kit-display-table .sparkline {
 	display: block;
 	max-width: 100%;
 }

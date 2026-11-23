@@ -1,4 +1,5 @@
 import { type CSSProperties, useState } from "react";
+import { Sparkline } from "#/components/charts/sparkline";
 import { Icon } from "#/components/icon/icon";
 import { AppearList } from "#/components/ui/display/appear-list";
 import { Avatar, AvatarStack } from "#/components/ui/display/avatar";
@@ -36,7 +37,6 @@ import {
 import { sampleStream } from "../fixtures/display-status";
 import { KitSub } from "../kit-layout";
 import type { KitSection } from "../registry";
-import { Sparkline } from "../specimens/specimens";
 import "./display-sections.css";
 
 const stackGap = (gap: string) => ({ "--gap": gap }) as CSSProperties;

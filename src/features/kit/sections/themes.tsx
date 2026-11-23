@@ -1,3 +1,4 @@
+import { Sparkline } from "#/components/charts/sparkline";
 import { Icon } from "#/components/icon/icon";
 import { buttonVariants } from "#/components/ui/actions/button-variants";
 import { Badge } from "#/components/ui/display/badge";
@@ -7,7 +8,7 @@ import { cn } from "#/lib/cn";
 import { percent } from "#/lib/format";
 import { sampleRepo } from "../fixtures/sample-data";
 import type { KitSection } from "../registry";
-import { Chip, SearchField, Sparkline } from "../specimens/specimens";
+import { Chip, SearchField } from "../specimens/specimens";
 
 const topics = [
 	{ id: "ai", label: m.kit_sample_topic_ai },
