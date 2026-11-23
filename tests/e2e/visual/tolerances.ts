@@ -5,47 +5,24 @@
 // raise its value to hide icon differences: icon boxes are masked on both sides, so Lucide's
 // path drawing never counts. Only the icon grid, which compares the glyphs themselves, may
 // carry a higher value.
+//
+// Values live in one file per area under ./tolerances/. A new phase adds its own area file (or
+// appends to its own), imports it below in alphabetical order, and never edits another area's file.
 
-export type Tolerance = { maxRatio: number; reason: string };
+import { actionsTolerances } from "./tolerances/actions";
+import { chartsTolerances } from "./tolerances/charts";
+import { displayTolerances } from "./tolerances/display";
+import { foundationTolerances } from "./tolerances/foundation";
+import { overlaysTolerances } from "./tolerances/overlays";
 
-const standard =
-	"Anti-aliasing differences between two renders of the same design.";
+export type { Tolerance } from "./tolerances/standard";
 
 export const tolerances = {
-	"kit-themes": { maxRatio: 0.005, reason: standard },
-	"kit-colour": { maxRatio: 0.005, reason: standard },
-	"kit-type": { maxRatio: 0.005, reason: standard },
-	"kit-space": { maxRatio: 0.005, reason: standard },
-	"kit-motion": { maxRatio: 0.005, reason: standard },
-	"kit-display-badges": { maxRatio: 0.005, reason: standard },
-	"kit-display-cards": { maxRatio: 0.005, reason: standard },
-	"kit-display-table": { maxRatio: 0.005, reason: standard },
-	"kit-display-list": { maxRatio: 0.005, reason: standard },
-	"kit-display-data": { maxRatio: 0.005, reason: standard },
-	"kit-display-nav": { maxRatio: 0.005, reason: standard },
-	"kit-display-states": { maxRatio: 0.005, reason: standard },
-	"kit-display-progress": { maxRatio: 0.005, reason: standard },
-	"kit-icons": {
-		maxRatio: 0.015,
-		reason: "Lucide geometry differs from the prototype's hand-drawn paths.",
-	},
-	"kit-charts": { maxRatio: 0.01, reason: "anti-aliased SVG strokes" },
-	// Actions and form controls: one target per block of the prototype's components section.
-	"kit-actions-buttons": { maxRatio: 0.005, reason: standard },
-	"kit-actions-chips": { maxRatio: 0.005, reason: standard },
-	"kit-inputs-fields": { maxRatio: 0.005, reason: standard },
-	"kit-inputs-selection": { maxRatio: 0.005, reason: standard },
-	"kit-inputs-segments": { maxRatio: 0.005, reason: standard },
-	// Overlays and feedback: one target per open layer or feedback block.
-	"kit-overlays-menu": { maxRatio: 0.005, reason: standard },
-	"kit-overlays-popover": { maxRatio: 0.005, reason: standard },
-	"kit-overlays-tooltip": { maxRatio: 0.005, reason: standard },
-	"kit-overlays-dialog": { maxRatio: 0.005, reason: standard },
-	"kit-overlays-confirm": { maxRatio: 0.005, reason: standard },
-	"kit-overlays-sheet": { maxRatio: 0.005, reason: standard },
-	"kit-overlays-toasts": { maxRatio: 0.005, reason: standard },
-	"kit-overlays-toast-error": { maxRatio: 0.005, reason: standard },
-	"kit-overlays-banners": { maxRatio: 0.005, reason: standard },
-} as const satisfies Record<string, Tolerance>;
+	...actionsTolerances,
+	...chartsTolerances,
+	...displayTolerances,
+	...foundationTolerances,
+	...overlaysTolerances,
+};
 
 export type ToleranceTarget = keyof typeof tolerances;
