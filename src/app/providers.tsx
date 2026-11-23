@@ -2,6 +2,7 @@ import { type ReactNode, useEffect } from "react";
 import { ToastProvider } from "#/components/ui/feedback/toast";
 import { LayerHostProvider } from "#/components/ui/overlays/layer-host";
 import { TooltipProvider } from "#/components/ui/overlays/tooltip";
+import { PaletteRoot } from "#/features/palette/palette-root";
 import { RouteFocus } from "./focus/route-focus";
 import { ShortcutsProvider } from "./shortcuts/shortcuts-provider";
 
@@ -29,6 +30,7 @@ export function AppProviders({ children }: { children: ReactNode }) {
 				<ToastProvider>
 					{children}
 					<ShortcutsProvider />
+					<PaletteRoot />
 					<RouteFocus />
 					<HydrationMarker />
 				</ToastProvider>
