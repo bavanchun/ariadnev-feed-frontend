@@ -124,7 +124,8 @@ export function ErrorContent({
 					aria-label={`${snap}. ${message}`}
 				>
 					<figcaption className="sx-figure__head" aria-hidden="true">
-						<span>{snap}</span>
+						{/* The time is the browser's own, so it can differ from the server's by the time the page hydrates; React then keeps the served text instead of rebuilding the page. */}
+						<span suppressHydrationWarning>{snap}</span>
 						<span className="sx-broken__status">
 							<Icon name="x-circle" size={14} />
 							{m.common_sx_err_status()}

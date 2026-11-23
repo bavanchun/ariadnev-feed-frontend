@@ -36,7 +36,8 @@ export function ClockProvider({
 /** The current moment: the pinned one inside a pinned `ClockProvider`, otherwise the real time. */
 export function useNow(): Date {
 	const pinned = useContext(ClockContext);
-	// The first render keeps the time it started with, so server markup and hydration agree.
+	// The first render keeps the time it started with. The server's own moment is not known to the
+	// browser, so text that shows this time marks itself `suppressHydrationWarning`.
 	const [real, setReal] = useState(() => new Date());
 	useEffect(() => {
 		if (pinned) return;

@@ -36,3 +36,41 @@ for (const path of ["/", "/kit"]) {
 		).toEqual([]);
 	});
 }
+
+// The server draws the page at one moment and the browser hydrates it at another, a minute or
+// more later when a page is slow to arrive. Anything on the page that shows the time must not
+// make React throw the server markup away: it would rebuild every control on the page after the
+// visitor could already press one, and the press would be lost.
+test("/kit keeps its server markup when the browser's clock is minutes ahead of the server's", async ({
+	page,
+}) => {
+	const problems: string[] = [];
+	page.on("console", (message) => {
+		if (message.type() === "error") problems.push(message.text());
+	});
+	page.on("pageerror", (error) => problems.push(error.message));
+	await page.clock.setFixedTime(new Date(Date.now() + 10 * 60_000));
+
+	const response = await page.goto("/kit");
+	const served = /Snapshot of \/sample at (\d\d:\d\d)/.exec(
+		(await response?.text()) ?? "",
+	)?.[1];
+	expect(served).toBeTruthy();
+	await waitForHydration(page);
+	// The error sample shows when it was drawn. Once its own button belongs to React, that
+	// part of the page has been hydrated, with or without a mismatch to report.
+	await page.waitForFunction(() => {
+		const button = document.querySelector("[data-sample=error] button");
+		return (
+			button !== null &&
+			Object.keys(button).some((key) => key.startsWith("__reactProps"))
+		);
+	});
+	// React keeps the text it was served; a rebuilt part of the page would show the browser's time.
+	await expect(
+		page.locator("[data-sample=error] .sx-figure__head span").first(),
+	).toHaveText(`Snapshot of /sample at ${served}`);
+	expect(
+		problems.filter((text) => !/Failed to load resource/.test(text)),
+	).toEqual([]);
+});
