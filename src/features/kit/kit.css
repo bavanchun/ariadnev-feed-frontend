@@ -82,9 +82,6 @@
 
 /* components.css @media (pointer: coarse) */
 @media (pointer: coarse) {
-	.ks-input.ks-input {
-		min-height: var(--hit-min);
-	}
 	button.ks-chip::after,
 	a.ks-chip::after,
 	.ks-chip__remove::after {
@@ -96,159 +93,6 @@
 		height: max(100%, var(--hit-min));
 		transform: translate(-50%, -50%);
 	}
-}
-/* components.css .input, .textarea, .select */
-.ks-input {
-	display: block;
-	width: 100%;
-	min-width: 0;
-	/* min-height, not height: enlarged text (200%) grows the control instead of clipping. */
-	min-height: var(--control-h);
-	padding: 0 var(--sp-3);
-	border: 1px solid var(--line-2);
-	border-radius: var(--r-md);
-	background: var(--surface-2);
-	color: var(--fg);
-	font-family: var(--font-sans);
-	font-size: var(--fs-md);
-	line-height: var(--lh-ui);
-	transition:
-		border-color var(--dur-1) var(--ease-out),
-		background-color var(--dur-1) var(--ease-out);
-}
-/* components.css .input::placeholder, .textarea::placeholder */
-.ks-input::placeholder {
-	color: var(--fg-3);
-	opacity: 1;
-}
-/* components.css .input:hover, .textarea:hover, .select:hover */
-.ks-input:hover {
-	border-color: var(--line-3);
-}
-/* components.css .input.is-focus */
-.ks-input.is-focus {
-	border-color: var(--brand-line);
-	outline: 2px solid var(--focus);
-	outline-offset: 1px;
-}
-/* components.css .input:focus-visible, .textarea:focus-visible, .select:focus-visible */
-.ks-input:focus-visible {
-	border-color: var(--brand-line);
-	outline-offset: 1px;
-}
-/* components.css .input[aria-invalid="true"], .textarea[aria-invalid="true"], .select[aria-invalid="true"] */
-.ks-input[aria-invalid="true"] {
-	border-color: var(--neg);
-}
-/* components.css .input[aria-invalid="true"]:focus-visible, .textarea[aria-invalid="true"]:focus-visible */
-.ks-input[aria-invalid="true"]:focus-visible {
-	outline-color: var(--neg);
-}
-/* components.css .input:disabled, .textarea:disabled, .select:disabled */
-.ks-input:disabled {
-	opacity: 0.55;
-	cursor: not-allowed;
-	background: var(--surface-1);
-}
-/* components.css .input[readonly] */
-.ks-input[readonly] {
-	background: var(--surface-1);
-}
-/* components.css .input--sm */
-.ks-input--sm {
-	min-height: var(--control-h-sm);
-	font-size: var(--fs-sm);
-	border-radius: var(--r-sm);
-}
-/* components.css .input--lg */
-.ks-input--lg {
-	min-height: var(--control-h-lg);
-	font-size: var(--fs-base);
-}
-/* components.css .input--mono */
-.ks-input--mono {
-	font-family: var(--font-mono);
-	font-size: var(--fs-sm);
-}
-/* components.css .select-wrap, .input-wrap */
-.ks-input-wrap {
-	position: relative;
-	display: block;
-	min-width: 0;
-}
-/* components.css .input-wrap > .icon:first-child */
-.ks-input-wrap > .icon:first-child {
-	position: absolute;
-	left: 11px;
-	top: 50%;
-	transform: translateY(-50%);
-	color: var(--fg-3);
-	pointer-events: none;
-}
-/* components.css .input-wrap > .icon:first-child + .input */
-.ks-input-wrap > .icon:first-child + .ks-input {
-	padding-left: 36px;
-}
-/* components.css .input-wrap__end */
-.ks-input-wrap__end {
-	position: absolute;
-	right: 4px;
-	top: 50%;
-	transform: translateY(-50%);
-	display: flex;
-	align-items: center;
-	gap: 2px;
-}
-/* components.css .input-wrap--end > .input */
-.ks-input-wrap--end > .ks-input {
-	padding-right: 76px;
-}
-/* components.css .field */
-.ks-field {
-	display: grid;
-	gap: 6px;
-	min-width: 0;
-	align-content: start;
-}
-/* components.css .field__label */
-.ks-field__label {
-	font-size: var(--fs-sm);
-	font-weight: var(--fw-medium);
-	color: var(--fg);
-	line-height: var(--lh-snug);
-}
-/* components.css .field__optional */
-.ks-field__optional {
-	color: var(--fg-3);
-	font-weight: var(--fw-regular);
-}
-/* components.css .field__help */
-.ks-field__help {
-	font-size: var(--fs-xs);
-	color: var(--fg-3);
-	line-height: var(--lh-snug);
-}
-/* components.css .field__error */
-.ks-field__error {
-	display: flex;
-	align-items: flex-start;
-	gap: 6px;
-	font-size: var(--fs-xs);
-	color: var(--neg-text);
-	line-height: var(--lh-snug);
-}
-/* components.css .field__error .icon */
-.ks-field__error .icon {
-	width: 14px;
-	height: 14px;
-	margin-top: 1px;
-	flex: none;
-}
-/* components.css .field--inline */
-.ks-field--inline {
-	grid-template-columns: minmax(0, 1fr) auto;
-	align-items: center;
-	column-gap: var(--sp-4);
 }
 /* components.css .chip */
 .ks-chip {
@@ -960,7 +804,7 @@ button.ks-chip[aria-pressed="true"]:hover {
 	display: inline-flex;
 	padding: 8px 4px;
 }
-.kit-hit button.ks-chip::after {
+.kit-hit button.av-chip::after {
 	content: "";
 	position: absolute;
 	left: 50%;

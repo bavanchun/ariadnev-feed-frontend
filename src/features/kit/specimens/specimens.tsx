@@ -81,30 +81,3 @@ export function Banner({
 		</div>
 	);
 }
-
-/** A labelled search field with the leading icon, as the kit's form specimens draw it. */
-export function SearchField({
-	label,
-	placeholder,
-}: {
-	label: string;
-	placeholder: string;
-}) {
-	const id = useId();
-	return (
-		<div className="ks-field">
-			<label className="ks-field__label" htmlFor={id}>
-				{label}
-			</label>
-			<span className="ks-input-wrap">
-				<Icon name="search" size={16} />
-				<input
-					id={id}
-					className="ks-input"
-					type="search"
-					placeholder={placeholder}
-				/>
-			</span>
-		</div>
-	);
-}

@@ -30,6 +30,12 @@ export const tolerances = {
 		reason: "Lucide geometry differs from the prototype's hand-drawn paths.",
 	},
 	"kit-charts": { maxRatio: 0.01, reason: "anti-aliased SVG strokes" },
+	// Actions and form controls: one target per block of the prototype's components section.
+	"kit-actions-buttons": { maxRatio: 0.005, reason: standard },
+	"kit-actions-chips": { maxRatio: 0.005, reason: standard },
+	"kit-inputs-fields": { maxRatio: 0.005, reason: standard },
+	"kit-inputs-selection": { maxRatio: 0.005, reason: standard },
+	"kit-inputs-segments": { maxRatio: 0.005, reason: standard },
 } as const satisfies Record<string, Tolerance>;
 
 export type ToleranceTarget = keyof typeof tolerances;
