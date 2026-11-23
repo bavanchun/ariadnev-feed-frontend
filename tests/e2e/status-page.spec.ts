@@ -7,7 +7,6 @@ test("the status page answers 200 with the content already in the server HTML", 
 }) => {
 	const response = await request.get("/");
 	expect(response.status()).toBe(200);
-	expect(1, "temporary failing assertion to prove the sharded gate").toBe(2);
 
 	const html = await response.text();
 	expect(html).toContain('<html lang="vi"');
