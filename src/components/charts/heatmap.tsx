@@ -114,6 +114,10 @@ export function Heatmap({
 					viewBox={`0 0 ${layout.width} ${layout.height}`}
 					width={layout.width}
 					height={layout.height}
+					// The server draws at a default width, so the box would scale until the real width is
+					// measured; a fixed height keeps the plot's height the same on both sides.
+					preserveAspectRatio="xMinYMin meet"
+					style={{ height: layout.height }}
 					aria-hidden="true"
 					focusable="false"
 					onPointerMove={onPointerMove}
