@@ -23,7 +23,7 @@ Run them with the Node version in `.nvmrc`; pnpm switches to the version pinned 
 | `pnpm tsc --noEmit`              | Type check                                                             |
 | `pnpm vitest run`                | Unit tests                                                             |
 | `pnpm build`                     | Production build for Workers                                           |
-| `pnpm playwright test`           | End-to-end tests against the production build                          |
+| `pnpm playwright test`           | End-to-end, fidelity and axe tests (`E2E_PORT`, `PROTOTYPE_PORT`)      |
 | `pnpm api:generate`              | Regenerate the client from `openapi/v1.json`                           |
 | `pnpm api:sync`                  | Take the contract from the backend's `develop` branch, then regenerate |
 | `pnpm check:packages`            | Package names and licences against the shared policy lists             |
@@ -32,15 +32,17 @@ Run them with the Node version in `.nvmrc`; pnpm switches to the version pinned 
 
 | Path                        | What it is                                                                                                   |
 | --------------------------- | ------------------------------------------------------------------------------------------------------------ |
-| `src/routes/`               | File-based routes: the root route and the status page                                                        |
+| `src/routes/`               | File-based routes: the root route, the status page and `/kit`                                                |
+| `src/features/kit/`         | The `/kit` sections, fixtures (documentation only) and `kit.css`                                             |
+| `src/components/`           | `icon/` (Icon, names, owned marks and redrawn glyphs) and `ui/actions/button-variants.ts`                    |
 | `src/styles/`               | `tokens.css` (the only place for raw design values), `theme.css` (Tailwind mapping), `fonts.css`, `base.css` |
 | `src/lib/`                  | `cn.ts`, `theme/`, `motion/` (provider, tokens, cookies) and `format/` (numbers, dates)                      |
 | `src/i18n/messages/`        | Catalogues per area, `<area>/vi.json` and `en.json`; `src/i18n/paraglide/` is generated, never committed     |
 | `src/lib/api/generated/`    | Orval client and Zod schemas; generated, never edited by hand                                                |
 | `openapi/`                  | The committed contract `v1.json` and `SOURCE` (origin and SHA-256)                                           |
 | `prototypes/`               | Design prototypes; never imported from `src/`                                                                |
-| `scripts/`                  | `api-sync.sh`, `check-packages.sh`                                                                           |
-| `tests/unit/`, `tests/e2e/` | Vitest and Playwright                                                                                        |
+| `scripts/`                  | `api-sync.sh`, `check-packages.sh`, `serve-prototype.mjs`                                                    |
+| `tests/unit/`, `tests/e2e/` | Vitest and Playwright; `tests/e2e/support/` holds the comparison, geometry, axe and motion helpers           |
 | `.policy/`                  | Generated shared policy bundle; never edit it                                                                |
 
 ## Rules that bite most often

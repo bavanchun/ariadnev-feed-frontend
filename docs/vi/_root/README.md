@@ -1,7 +1,7 @@
 ---
 
 source: README.md
-source_sha256: 0671771e1c7d31e70b765f26e53716b87df75c8f13e64cce07f17b5de2da4faa
+source_sha256: 3e8c4a505839d2f57a42856ee08f6b94c1dee573d12e52417b8298043a06b973
 ---
 
 # Frontend AriadnevFeed
@@ -25,13 +25,13 @@ pnpm build                       # bản build production cho Workers
 pnpm preview                     # chạy bản build trong runtime Workers ở cổng 4173
 ```
 
-| Kiểm tra          | Lệnh                                                                                                                                                  |
-| ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Lint và định dạng | `pnpm biome ci`                                                                                                                                       |
-| Kiểu              | `pnpm tsc --noEmit`                                                                                                                                   |
-| Test đơn vị       | `pnpm vitest run`                                                                                                                                     |
-| Test end-to-end   | `pnpm playwright test` (build, chạy bản build ở cổng 4173, điều khiển Chromium; cài trình duyệt một lần bằng `pnpm exec playwright install chromium`) |
-| Gói               | `pnpm check:packages`                                                                                                                                 |
+| Kiểm tra          | Lệnh                                                                                                                                                                                                                   |
+| ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Lint và định dạng | `pnpm biome ci`                                                                                                                                                                                                        |
+| Kiểu              | `pnpm tsc --noEmit`                                                                                                                                                                                                    |
+| Test đơn vị       | `pnpm vitest run`                                                                                                                                                                                                      |
+| Test end-to-end   | `pnpm playwright test` (build, chạy bản build ở `E2E_PORT` (mặc định 4173) và prototype ở `PROTOTYPE_PORT` (mặc định 4174), điều khiển Chromium; cài trình duyệt một lần bằng `pnpm exec playwright install chromium`) |
+| Gói               | `pnpm check:packages`                                                                                                                                                                                                  |
 
 `pnpm install` chạy trình biên dịch Paraglide (script `prepare`) và ghi ra `src/i18n/paraglide/`. Thư mục đó do máy sinh, git bỏ qua, và được dựng lại ở mỗi lần cài và mỗi lần `vite build`.
 
@@ -61,10 +61,23 @@ Thiết kế đã duyệt là prototype trong `prototypes/depth-v2/`. Giá trị
 - **Token.** `src/styles/tokens.css` khai báo mọi custom property của `tokens.css` trong prototype với cùng tên, giá trị và phạm vi selector (tối trên `:root`, sáng dưới `data-theme="light"`, giảm chuyển động dưới `prefers-reduced-motion` và `data-motion="reduce"`). `tests/unit/tokens.test.ts` so hai file và đỏ khi có bất kỳ khác biệt nào, nên mọi thay đổi token bắt đầu từ prototype.
 - **Tailwind.** `src/styles/theme.css` bỏ theme mặc định của Tailwind và ánh xạ token vào các namespace của nó bằng `@theme inline`; không có bảng màu, bo góc hay bóng đổ có sẵn. Utility có tên trùng tên token (`font-sans`, `shadow-1`, `ease-out`, `blur-md`, `tracking-num`) được khai báo bằng `@utility`, vì đăng ký nó làm khoá theme sẽ sinh ra biến tự tham chiếu chính nó. Các bước spacing theo token: `p-4` là 16px và `p-8` là 40px. Breakpoint được đặt tên cho mọi độ rộng mà prototype đổi bố cục: `phone-s` 420, `phone` 480, `phone-l` 560, `sm` 640, `tablet-s` 720, `md` 768, `tablet` 900, `laptop-s` 1000, `lg` 1024, `laptop` 1100 và `xl` 1200 px. `min-tablet:` áp dụng từ 900px trở lên và `max-tablet:` dưới 900px (tức `max-width: 899px` của prototype); `tests/unit/breakpoints.test.ts` đỏ khi prototype truy vấn một độ rộng chưa có breakpoint.
 - **Không giá trị thô.** `tests/unit/no-raw-colours.test.ts` đỏ khi có màu hex hoặc hàm màu ở bất cứ đâu trong `src/` ngoài `tokens.css` và `fonts.css`. `tests/unit/no-arbitrary-values.test.ts` đỏ khi có giá trị tuỳ ý của Tailwind như `p-[13px]`; chỉ cho phép tham chiếu token (`w-[var(--sidebar-w)]`) hoặc `calc()` trên các tham chiếu token.
-- **Class.** `cn()` trong `src/lib/cn.ts` nối tên class và giải quyết xung đột cho các thang riêng. `src/styles/base.css` giữ trang, vòng focus, thanh cuộn, các utility vai trò chữ (`t-display`, `t-h1` đến `t-h4`, `t-lead`, `t-body`, `t-secondary`, `t-caption`, `t-mono`, `t-num`) và utility `hero-light`.
+- **Class.** `cn()` trong `src/lib/cn.ts` nối tên class và giải quyết xung đột cho các thang riêng. `src/styles/base.css` giữ trang, vòng focus, thanh cuộn, các utility vai trò chữ (`t-display`, `t-h1` đến `t-h4`, `t-lead`, `t-body`, `t-secondary`, `t-caption`, `t-mono`, `t-num`) và utility `hero-light`; `theme.css` thêm `t-ui`, `t-sm`, `t-label`, `t-repo` và `shadow-inset-highlight`.
 - **Font.** Plus Jakarta Sans, JetBrains Mono và Big Shoulders được tự host từ các gói Fontsource variable với tập con latin, latin-ext và vietnamese (`src/styles/fonts.css`). Trang preload file latin và vietnamese của Plus Jakarta Sans. Không có request nào tới Google Fonts hay host khác; test end-to-end kiểm điều này.
 - **Thiết lập giao diện và chuyển động.** Hai cookie, client đều đọc được: `av-theme` (`dark` hoặc `light`, mặc định `dark`) và `av-motion` (`auto` hoặc `reduce`, mặc định `auto`); cả hai sống một năm. Route gốc đọc chúng trên server và render `<html data-theme>` và, khi giảm chuyển động, `data-motion="reduce"`, nên lần vẽ đầu đã đúng theme. `setTheme(next, origin)` trong `src/lib/theme/` đổi thuộc tính và cookie, rồi mở theme mới thành một vòng tròn từ `origin` bằng View Transitions API; bỏ qua hiệu ứng này khi giảm chuyển động hoặc không có API. `setMotionPreference` trong `src/lib/motion/` làm tương tự cho chuyển động.
 - **Chuyển động.** `MotionProvider` bọc ứng dụng bằng `LazyMotion` (strict) và `MotionConfig` của Motion, giảm mọi animation khi `av-motion=reduce` và theo thiết lập hệ thống ở các trường hợp còn lại. Bộ tính năng là `domMax`, nạp sau lần vẽ đầu, vì animation bố cục và kéo thả không có trong `domAnimation`. Component dùng các phần tử `m.*`. `src/lib/motion/tokens.ts` giữ thời lượng và easing cho code; `tests/unit/motion-tokens.test.ts` giữ chúng bằng token CSS.
+
+### Kit giao diện và kiểm tra độ khớp
+
+`/kit` là kit sống: các phần nền tảng (themes, colour, type, space, motion, icons) dưới biểu ngữ "Nội dung mẫu", `noindex`, có trong mọi bản build. Mỗi phần là một file trong `src/features/kit/sections/`; fixture nằm trong `src/features/kit/fixtures/` và chỉ là tài liệu, không phải dữ liệu sản phẩm. Quy trình đầy đủ ở [docs/design-system.md](../design-system.md).
+
+```bash
+pnpm playwright test                                          # tất cả, hai máy chủ được khởi động giúp bạn
+pnpm playwright test tests/e2e/visual tests/e2e/a11y          # chỉ phép so độ khớp và axe
+pnpm playwright test --project=reduced-motion                 # các spec giảm chuyển động (gắn thẻ @motion)
+E2E_PORT=4110 PROTOTYPE_PORT=4111 pnpm playwright test        # cổng khác, khi 4173 hoặc 4174 đã bận
+```
+
+Mỗi phép so ghi ảnh prototype, sản phẩm và ảnh khác biệt vào báo cáo HTML (`playwright-report/`) và, để xem nhanh, vào `test-results/fidelity/`. Cả hai thư mục đều bị git bỏ qua.
 
 ## Các quyết định đã chốt khi dựng khung
 

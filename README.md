@@ -19,13 +19,13 @@ pnpm build                       # production build for Workers
 pnpm preview                     # serve the build in the Workers runtime on port 4173
 ```
 
-| Check            | Command                                                                                                                                                |
-| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Lint and format  | `pnpm biome ci`                                                                                                                                        |
-| Types            | `pnpm tsc --noEmit`                                                                                                                                    |
-| Unit tests       | `pnpm vitest run`                                                                                                                                      |
-| End-to-end tests | `pnpm playwright test` (builds, serves the build on port 4173, drives Chromium; install the browser once with `pnpm exec playwright install chromium`) |
-| Packages         | `pnpm check:packages`                                                                                                                                  |
+| Check            | Command                                                                                                                                                                                                                     |
+| ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Lint and format  | `pnpm biome ci`                                                                                                                                                                                                             |
+| Types            | `pnpm tsc --noEmit`                                                                                                                                                                                                         |
+| Unit tests       | `pnpm vitest run`                                                                                                                                                                                                           |
+| End-to-end tests | `pnpm playwright test` (builds, serves the build on `E2E_PORT` (default 4173) and the prototype on `PROTOTYPE_PORT` (default 4174), drives Chromium; install the browser once with `pnpm exec playwright install chromium`) |
+| Packages         | `pnpm check:packages`                                                                                                                                                                                                       |
 
 `pnpm install` runs the Paraglide compiler (the `prepare` script), which writes `src/i18n/paraglide/`. That folder is generated, ignored by git, and rebuilt on every install and every `vite build`.
 
@@ -55,10 +55,23 @@ The approved design is the prototype in `prototypes/depth-v2/`. Its values reach
 - **Tokens.** `src/styles/tokens.css` declares every custom property of the prototype's `tokens.css` with the same name, value and selector scope (dark on `:root`, light under `data-theme="light"`, reduced motion under `prefers-reduced-motion` and `data-motion="reduce"`). `tests/unit/tokens.test.ts` compares the two files and fails on any difference, so a change to a token starts in the prototype.
 - **Tailwind.** `src/styles/theme.css` removes Tailwind's default theme and maps the tokens into its namespaces with `@theme inline`; there is no stock palette, radius or shadow. A utility whose name equals a token name (`font-sans`, `shadow-1`, `ease-out`, `blur-md`, `tracking-num`) is declared with `@utility` instead, because registering it as a theme key would emit a variable that references itself. Spacing steps follow the tokens: `p-4` is 16px and `p-8` is 40px. Breakpoints are named for every width where the prototype changes layout: `phone-s` 420, `phone` 480, `phone-l` 560, `sm` 640, `tablet-s` 720, `md` 768, `tablet` 900, `laptop-s` 1000, `lg` 1024, `laptop` 1100 and `xl` 1200 px. `min-tablet:` applies from 900px up and `max-tablet:` below 900px (the prototype's `max-width: 899px`); `tests/unit/breakpoints.test.ts` fails when the prototype queries a width with no breakpoint.
 - **No raw values.** `tests/unit/no-raw-colours.test.ts` fails on a hex colour or a colour function anywhere in `src/` outside `tokens.css` and `fonts.css`. `tests/unit/no-arbitrary-values.test.ts` fails on a Tailwind arbitrary value such as `p-[13px]`; only a token reference (`w-[var(--sidebar-w)]`) or a `calc()` over token references is allowed.
-- **Classes.** `cn()` in `src/lib/cn.ts` joins class names and resolves conflicts for the custom scales. `src/styles/base.css` holds the page, focus ring, scrollbar and type-role utilities (`t-display`, `t-h1` to `t-h4`, `t-lead`, `t-body`, `t-secondary`, `t-caption`, `t-mono`, `t-num`) and the `hero-light` utility.
+- **Classes.** `cn()` in `src/lib/cn.ts` joins class names and resolves conflicts for the custom scales. `src/styles/base.css` holds the page, focus ring, scrollbar and type-role utilities (`t-display`, `t-h1` to `t-h4`, `t-lead`, `t-body`, `t-secondary`, `t-caption`, `t-mono`, `t-num`) and the `hero-light` utility; `theme.css` adds `t-ui`, `t-sm`, `t-label`, `t-repo` and `shadow-inset-highlight`.
 - **Fonts.** Plus Jakarta Sans, JetBrains Mono and Big Shoulders are self-hosted from the Fontsource variable packages with their latin, latin-ext and vietnamese subsets (`src/styles/fonts.css`). The page preloads the latin and vietnamese files of Plus Jakarta Sans. No request goes to Google Fonts or any other host; the end-to-end test checks it.
 - **Theme and motion settings.** Two cookies, both readable by the client: `av-theme` (`dark` or `light`, default `dark`) and `av-motion` (`auto` or `reduce`, default `auto`); both last one year. The root route reads them on the server and renders `<html data-theme>` and, for reduced motion, `data-motion="reduce"`, so the first paint has the right theme. `setTheme(next, origin)` in `src/lib/theme/` changes the attribute and the cookie and reveals the new theme as a circle from `origin` with the View Transitions API; it skips the reveal when motion is reduced or the API is missing. `setMotionPreference` in `src/lib/motion/` does the same for motion.
 - **Motion.** `MotionProvider` wraps the app in Motion's `LazyMotion` (strict) and `MotionConfig`, which reduces every animation under `av-motion=reduce` and follows the system setting otherwise. The feature set is `domMax`, loaded after the first paint, because layout animation and drag are not in `domAnimation`. Components use the `m.*` elements. `src/lib/motion/tokens.ts` holds the durations and easings for code; `tests/unit/motion-tokens.test.ts` keeps them equal to the CSS tokens.
+
+### UI kit and fidelity checks
+
+`/kit` is the living kit: foundation sections (themes, colour, type, space, motion, icons) under a "Sample content" banner, `noindex`, in every build. Each section is a file in `src/features/kit/sections/`; fixtures live in `src/features/kit/fixtures/` and are documentation, not product data. The full process is in [docs/design-system.md](docs/design-system.md).
+
+```bash
+pnpm playwright test                                          # everything, both servers started for you
+pnpm playwright test tests/e2e/visual tests/e2e/a11y          # fidelity comparisons and axe only
+pnpm playwright test --project=reduced-motion                 # the reduced-motion specs (tagged @motion)
+E2E_PORT=4110 PROTOTYPE_PORT=4111 pnpm playwright test        # other ports, when 4173 or 4174 is taken
+```
+
+Each comparison writes the prototype, product and diff images into the HTML report (`playwright-report/`) and, for a first look, into `test-results/fidelity/`. Both folders are ignored by git.
 
 ## Decisions taken while scaffolding
 
