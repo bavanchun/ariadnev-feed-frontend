@@ -1,0 +1,412 @@
+/*
+ * Floating layers: dialog, sheet, menu, popover, tooltip. Ported from the approved design's
+ * components.css section 8 (selectors .glass, .menu, .menu-item, .popover, .tooltip,
+ * dialog.dialog, .dialog__*, dialog.dialog.sheet); the lengths that file hard-codes are copied
+ * as they are, every colour, shadow, radius, duration and easing is a token.
+ *
+ * Base UI mounts a layer, then sets data-starting-style on it for one frame and data-ending-style
+ * while it leaves. The transitions below read those attributes, so the layer is unmounted only
+ * after the exit has played. Under reduced motion the duration tokens are 0.01 ms.
+ */
+
+/*
+ * The popup of a modal layer carries no look of its own: it only has to run one finite
+ * transition so Base UI knows when the exit is over (it watches the popup element's own
+ * animations). The transition is on a zero-width border's colour, which draws nothing. The
+ * visible panel is a child, so the glass blur is never inside a faded or transformed ancestor
+ * and stays steady while it moves, and toasts hosted in the popup stay positioned against the
+ * viewport (a transformed or filtered ancestor would become their containing block).
+ */
+
+.layer-glass {
+	background: var(--glass-bg);
+	-webkit-backdrop-filter: blur(var(--blur-md)) saturate(var(--glass-saturate));
+	backdrop-filter: blur(var(--blur-md)) saturate(var(--glass-saturate));
+	border: 1px solid var(--glass-line);
+}
+@supports not (
+		(backdrop-filter: blur(1px)) or
+		(-webkit-backdrop-filter: blur(1px))
+	) {
+	.layer-glass {
+		background: var(--surface-3);
+	}
+}
+
+/* ----- Positioners ----- */
+.layer-positioner {
+	z-index: var(--z-popover);
+}
+.layer-positioner--tooltip {
+	z-index: var(--z-tooltip);
+}
+
+/* ----- Menu, popover, tooltip: opacity and a 4 px rise away from the anchor ----- */
+.layer-pop {
+	--rise-x: 0px;
+	--rise-y: 0px;
+	opacity: 1;
+	transform: none;
+	transition:
+		opacity var(--dur-2) var(--ease-out),
+		transform var(--dur-2) var(--ease-out);
+	transform-origin: var(--transform-origin);
+}
+.layer-pop[data-side="bottom"] {
+	--rise-y: -4px;
+}
+.layer-pop[data-side="top"] {
+	--rise-y: 4px;
+}
+.layer-pop[data-side="right"] {
+	--rise-x: -4px;
+}
+.layer-pop[data-side="left"] {
+	--rise-x: 4px;
+}
+.layer-pop[data-starting-style] {
+	opacity: 0;
+	transform: translate(var(--rise-x), var(--rise-y));
+}
+.layer-pop[data-ending-style] {
+	opacity: 0;
+	transform: translate(var(--rise-x), var(--rise-y));
+	transition-duration: var(--dur-1);
+	transition-timing-function: var(--ease-in);
+}
+
+.menu {
+	min-width: 200px;
+	max-width: min(320px, calc(100vw - 24px));
+	max-height: min(440px, 70vh);
+	overflow: auto;
+	padding: 6px;
+	border-radius: var(--r-lg);
+	box-shadow: var(--shadow-3);
+	color: var(--fg);
+	outline: none;
+}
+.menu-item {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	width: 100%;
+	min-height: 34px;
+	padding: 6px 10px;
+	border: 0;
+	border-radius: var(--r-sm);
+	background: transparent;
+	color: var(--fg);
+	font-size: var(--fs-md);
+	font-weight: var(--fw-medium);
+	line-height: var(--lh-snug);
+	text-align: left;
+	text-decoration: none;
+	cursor: pointer;
+	outline: none;
+	user-select: none;
+	transition: background-color var(--dur-1) var(--ease-out);
+}
+.menu-item .icon {
+	color: var(--fg-3);
+	flex: none;
+}
+.menu-item:hover,
+.menu-item[data-highlighted] {
+	background: var(--overlay-press);
+}
+.menu-item:focus-visible {
+	box-shadow: inset 0 0 0 2px var(--focus);
+}
+.menu-item[data-disabled] {
+	opacity: 0.45;
+	cursor: default;
+}
+.menu-item[data-disabled]:hover {
+	background: transparent;
+}
+.menu-item--danger,
+.menu-item--danger .icon {
+	color: var(--neg-text);
+}
+.menu-item__label {
+	flex: 1;
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+.menu-item__end {
+	margin-left: auto;
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	color: var(--fg-3);
+}
+.menu-item__check {
+	visibility: hidden;
+	color: var(--brand-text);
+}
+.menu-item[data-checked] .menu-item__check {
+	visibility: visible;
+}
+.menu-sep {
+	height: 1px;
+	margin: 6px -6px;
+	background: var(--line-1);
+}
+.menu-heading {
+	padding: 8px 10px 4px;
+	color: var(--fg-3);
+	font-size: var(--fs-xs);
+	font-weight: var(--fw-medium);
+}
+
+.popover {
+	width: min(360px, calc(100vw - 24px));
+	max-height: min(540px, 75vh);
+	overflow: auto;
+	border-radius: var(--r-lg);
+	box-shadow: var(--shadow-3);
+	color: var(--fg);
+	outline: none;
+}
+
+.tooltip {
+	max-width: 260px;
+	padding: 6px 9px;
+	border-radius: var(--r-sm);
+	background: var(--inverse-bg);
+	color: var(--inverse-fg);
+	box-shadow: var(--shadow-2);
+	font-size: var(--fs-xs);
+	font-weight: var(--fw-medium);
+	line-height: var(--lh-snug);
+	pointer-events: none;
+}
+/* ----- Dialog ----- */
+.dialog-backdrop {
+	position: fixed;
+	inset: 0;
+	z-index: var(--z-dialog);
+	background: var(--backdrop);
+	-webkit-backdrop-filter: blur(3px);
+	backdrop-filter: blur(3px);
+	opacity: 1;
+	transition: opacity var(--dur-3) var(--ease-out);
+}
+.dialog-backdrop[data-starting-style] {
+	opacity: 0;
+}
+.dialog-backdrop[data-ending-style] {
+	opacity: 0;
+	transition-duration: var(--dur-2);
+	transition-timing-function: var(--ease-in);
+}
+
+/* The popup spans the viewport and lets clicks through to the backdrop behind it. It is the
+   element Base UI watches for the exit, so it fades and scales; the panel is centred in it, so
+   scaling the popup about its middle scales the panel about its own middle. */
+.dialog-popup {
+	position: fixed;
+	inset: 0;
+	z-index: var(--z-dialog);
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	pointer-events: none;
+	outline: none;
+	opacity: 1;
+	transform: none;
+	transition:
+		opacity var(--dur-3) var(--ease-out),
+		transform var(--dur-3) var(--ease-out);
+}
+.dialog-popup[data-starting-style] {
+	opacity: 0;
+	transform: scale(0.98);
+}
+.dialog-popup[data-ending-style] {
+	opacity: 0;
+	transform: scale(0.98);
+	transition-duration: var(--dur-2);
+	transition-timing-function: var(--ease-in);
+}
+
+.dialog {
+	pointer-events: auto;
+	display: flex;
+	flex-direction: column;
+	width: min(520px, calc(100vw - 32px));
+	max-height: min(86dvh, 780px);
+	padding: 0;
+	border-radius: var(--r-xl);
+	box-shadow: var(--shadow-4);
+	color: var(--fg);
+	overflow: hidden;
+	-webkit-backdrop-filter: blur(var(--blur-lg)) saturate(var(--glass-saturate));
+	backdrop-filter: blur(var(--blur-lg)) saturate(var(--glass-saturate));
+}
+.dialog--sm {
+	width: min(400px, calc(100vw - 32px));
+}
+.dialog--lg {
+	width: min(720px, calc(100vw - 32px));
+}
+.dialog--xl {
+	width: min(960px, calc(100vw - 32px));
+}
+.dialog__header {
+	display: flex;
+	align-items: flex-start;
+	justify-content: space-between;
+	gap: var(--sp-3);
+	padding: var(--sp-5) var(--sp-5) var(--sp-2);
+}
+.dialog__title {
+	margin: 0;
+	font-size: var(--fs-xl);
+	font-weight: var(--fw-semibold);
+	line-height: var(--lh-heading);
+	letter-spacing: -0.01em;
+}
+.dialog__close {
+	margin: -6px -8px 0 0;
+}
+.dialog__body {
+	flex: 1;
+	min-height: 0;
+	overflow: auto;
+	padding: var(--sp-2) var(--sp-5) var(--sp-5);
+	color: var(--fg-2);
+	line-height: var(--lh-body);
+}
+.dialog__description {
+	margin: 0;
+}
+.dialog__footer {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: flex-end;
+	gap: var(--sp-2);
+	padding: var(--sp-3) var(--sp-5);
+	border-top: 1px solid var(--line-1);
+}
+
+/* ----- Sheet: from the bottom edge on phones, from the right edge from 768 px ----- */
+.sheet-viewport {
+	position: fixed;
+	inset: 0;
+	z-index: var(--z-dialog);
+	display: flex;
+	align-items: flex-end;
+	justify-content: stretch;
+	pointer-events: none;
+}
+/* The sheet popup is the panel itself, so it is the element that slides and the one Base UI
+   watches for the exit. Layers opened from inside the sheet are hosted in the viewport, which
+   does not move, so their fixed positions stay against the screen. */
+.sheet-popup {
+	pointer-events: auto;
+	display: flex;
+	flex-direction: column;
+	width: 100%;
+	max-width: 100%;
+	max-height: 88dvh;
+	min-height: 0;
+	outline: none;
+	border-radius: var(--r-xl) var(--r-xl) 0 0;
+	border-bottom: 0;
+	padding-bottom: var(--safe-bottom);
+	box-shadow: var(--shadow-4);
+	color: var(--fg);
+	overflow: hidden;
+	-webkit-backdrop-filter: blur(var(--blur-lg)) saturate(var(--glass-saturate));
+	backdrop-filter: blur(var(--blur-lg)) saturate(var(--glass-saturate));
+	transform: translateY(var(--drawer-swipe-movement-y, 0px));
+	transition: transform var(--dur-3) var(--ease-out);
+	touch-action: none;
+}
+.sheet-popup[data-swiping] {
+	transition: none;
+}
+.sheet-popup[data-starting-style],
+.sheet-popup[data-ending-style] {
+	transform: translateY(100%);
+}
+.sheet-popup[data-ending-style] {
+	transition-duration: var(--dur-2);
+	transition-timing-function: var(--ease-in);
+}
+.sheet-popup .dialog__header {
+	position: relative;
+	padding-top: var(--sp-6);
+}
+.sheet-popup .dialog__header::before {
+	content: "";
+	position: absolute;
+	top: 8px;
+	left: 50%;
+	width: 36px;
+	height: 4px;
+	margin-left: -18px;
+	border-radius: var(--r-full);
+	background: var(--line-3);
+}
+@media (min-width: 768px) {
+	.sheet-viewport:not(.sheet-viewport--bottom) {
+		align-items: stretch;
+		justify-content: flex-end;
+	}
+	.sheet-popup:not(.sheet-popup--bottom) {
+		width: min(440px, 100vw);
+		max-height: 100dvh;
+		border-radius: var(--r-xl) 0 0 var(--r-xl);
+		border-bottom: 1px solid var(--glass-line);
+		border-right: 0;
+		padding-bottom: 0;
+		transform: translateX(var(--drawer-swipe-movement-x, 0px));
+	}
+	.sheet-popup:not(.sheet-popup--bottom)[data-starting-style],
+	.sheet-popup:not(.sheet-popup--bottom)[data-ending-style] {
+		transform: translateX(100%);
+	}
+	.sheet-popup:not(.sheet-popup--bottom) .dialog__header::before {
+		display: none;
+	}
+	.sheet-popup:not(.sheet-popup--bottom) .dialog__header {
+		padding-top: var(--sp-5);
+	}
+}
+
+/* A key hint at the end of a menu item (components.css .kbd and .kbd-combo). */
+.menu-kbd {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	color: var(--fg-3);
+	font-size: var(--fs-xs);
+}
+.menu-kbd kbd {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 2px;
+	min-width: 20px;
+	height: 20px;
+	padding: 0 5px;
+	border: 1px solid var(--line-2);
+	border-radius: var(--r-check);
+	background: var(--surface-2);
+	color: var(--fg-2);
+	font-family: var(--font-mono);
+	font-size: var(--fs-kbd);
+	font-weight: var(--fw-medium);
+	line-height: 1;
+	white-space: nowrap;
+}
+.menu-kbd .icon {
+	width: 11px;
+	height: 11px;
+	color: inherit;
+}
