@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { Icon } from "#/components/icon/icon";
 import { buttonVariants } from "#/components/ui/actions/button-variants";
 import "#/features/kit/kit.css";
+import { Page, PageHeader } from "#/app/shell/page-header";
 import { getKitTokens } from "#/features/kit/colour-tokens";
 import { KitSectionFrame } from "#/features/kit/kit-layout";
 import { kitSections } from "#/features/kit/registry";
@@ -9,10 +10,9 @@ import { Banner } from "#/features/kit/specimens/specimens";
 import { m } from "#/i18n/paraglide/messages.js";
 import { setTheme, type Theme } from "#/lib/theme";
 
-export const Route = createFileRoute("/kit")({
+export const Route = createFileRoute("/_app/kit")({
 	head: () => ({
 		meta: [
-			{ title: m.kit_title_kit() },
 			// A documentation page: it holds sample content and is not for search results.
 			{ name: "robots", content: "noindex" },
 		],
@@ -40,13 +40,11 @@ function KitPage() {
 
 	return (
 		<div className="kit-frame">
-			<main className="ks-page ks-page--wide kit">
-				<header className="ks-page-header">
-					<div className="ks-page-header__text">
-						<h1 className="t-h1">{m.kit_title_kit()}</h1>
-						<p className="t-lead">{m.kit_lead()}</p>
-					</div>
-					<div className="ks-page-header__actions">
+			<Page width="wide" className="kit">
+				<PageHeader
+					title={m.kit_title_kit()}
+					description={m.kit_lead()}
+					actions={
 						<button
 							type="button"
 							className={buttonVariants({ variant: "secondary" })}
@@ -55,8 +53,8 @@ function KitPage() {
 							<Icon name="sun" size={16} />
 							<span>{m.kit_toggle_theme()}</span>
 						</button>
-					</div>
-				</header>
+					}
+				/>
 				<div className="kit-banner">
 					<Banner
 						tone="info"
@@ -82,7 +80,7 @@ function KitPage() {
 				{kitSections.map((section) => (
 					<KitSectionFrame key={section.id} section={section} />
 				))}
-			</main>
+			</Page>
 		</div>
 	);
 }

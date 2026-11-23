@@ -83,23 +83,23 @@ const noStaticBlur =
  * moves nothing, and given room below the trigger row for the menu to fit in the region.
  */
 const demoAtTop = {
-	product: `.kit-frame .ks-page-header, .kit-banner, .kit-nav, .kit-section:not(#kit-overlays-layers), .kit-section__head { display: none !important; }
+	product: `.kit-frame .page-header, .kit-banner, .kit-nav, .kit-section:not(#kit-overlays-layers), .kit-section__head, .kit-sub:has(.kit-static-menu) .kit-sub__head { display: none !important; }
 ${layerDemo} { min-height: 560px; }
 ${noStaticBlur}`,
-	prototype: `.page-header, .kit-nav, .kit-section:not(#kit-components), #kit-components .kit-section__head, #kit-components .kit-sub:not(:has(.kit-static-menu)) .kit-sub__head, #kit-components .kit-sub:not(:has(.kit-static-menu)) { display: none !important; }
+	prototype: `.page-header, .kit-nav, .kit-section:not(#kit-components), #kit-components .kit-section__head, #kit-components .kit-sub:not(:has(.kit-static-menu)) .kit-sub__head, #kit-components .kit-sub:not(:has(.kit-static-menu)), #kit-components .kit-sub:has(.kit-static-menu) .kit-sub__head { display: none !important; }
 ${layerDemo} { min-height: 560px; }
 ${noStaticBlur}`,
 };
 
 /**
- * Hides the page behind a modal layer on each side: the product's kit frame, the prototype's root.
+ * Hides the page behind a modal layer on each side: the product's app shell and kit frame, the prototype's root.
  * The page is also held to the viewport's height, since a full-page screenshot lays a fixed layer
  * out against the page's height and a tall page behind it would move the layer.
  */
 const viewportOnly =
 	"html, body { height: 100% !important; overflow: hidden !important; }";
 const hideBehind = {
-	product: `.kit-frame { display: none !important; }\n${viewportOnly}`,
+	product: `.app, .kit-frame { display: none !important; }\n${viewportOnly}`,
 	prototype: `#av-root { display: none !important; }\n${viewportOnly}`,
 };
 

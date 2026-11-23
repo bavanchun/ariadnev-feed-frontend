@@ -4,9 +4,10 @@
  *
  * Each family ships three subsets (latin, latin-ext and vietnamese) as variable woff2 files
  * from the Fontsource packages. The unicode-range on each face makes the browser download a
- * subset only when the page holds a character from it, so a Vietnamese page fetches the
- * vietnamese file and an English page does not. Faces are declared with the latin subset
- * last, which wins on the few shared code points.
+ * subset only when the page shows a character from it. The root route preloads the latin
+ * subset on every page and the vietnamese subset only on Vietnamese pages, so an English page
+ * fetches the vietnamese file only when a Vietnamese character is shown on it. Faces are
+ * declared with the latin subset last, which wins on the few shared code points.
  *
  * Plus Jakarta Sans covers weights 400 to 800, JetBrains Mono 400 to 700 and Big Shoulders
  * 600 to 900; Big Shoulders also carries its optical-size axis (10 to 72), which the browser

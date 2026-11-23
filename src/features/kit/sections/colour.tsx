@@ -94,7 +94,7 @@ const surfaces = [
 	"--surface-4",
 ];
 
-const kitRoute = getRouteApi("/kit");
+const kitRoute = getRouteApi("/_app/kit");
 
 function Verdict({ ratio, kind }: { ratio: number; kind: Kind }) {
 	if (kind === "exempt") return <Badge>{m.kit_color_exempt()}</Badge>;

@@ -10,47 +10,6 @@
 @reference "../../styles/theme.css";
 
 /* ===== prototypes/depth-v2/components.css ===== */
-/* components.css .page */
-.ks-page {
-	width: 100%;
-	max-width: var(--content-max);
-	margin-inline: auto;
-	padding: var(--sp-7) var(--gutter-r) var(--sp-11) var(--gutter-l);
-	min-width: 0;
-}
-/* components.css .page--wide */
-.ks-page--wide {
-	max-width: var(--content-wide);
-}
-/* components.css .page--narrow */
-.ks-page--narrow {
-	max-width: calc(var(--content-narrow) + 2 * var(--gutter));
-}
-/* components.css .page-header */
-.ks-page-header {
-	display: flex;
-	flex-wrap: wrap;
-	align-items: flex-end;
-	justify-content: space-between;
-	gap: var(--sp-4) var(--sp-6);
-	margin-bottom: var(--sp-7);
-	min-width: 0;
-}
-/* components.css .page-header > * */
-.ks-page-header > * {
-	min-width: 0;
-}
-/* components.css .page-header__text */
-.ks-page-header__text {
-	display: grid;
-	gap: var(--sp-2);
-}
-/* components.css .page-header__actions */
-.ks-page-header__actions {
-	display: flex;
-	flex-wrap: wrap;
-	gap: var(--sp-2);
-}
 /* components.css .stack */
 .ks-stack {
 	display: flex;
@@ -1021,12 +980,4 @@ button.ks-chip[aria-pressed="true"]:hover {
 }
 .kit-banner {
 	margin-bottom: var(--sp-7);
-}
-.kit-frame {
-	@variant md {
-		padding-left: var(--rail-w);
-	}
-	@variant laptop {
-		padding-left: var(--sidebar-w);
-	}
 }

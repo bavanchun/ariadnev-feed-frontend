@@ -1,5 +1,9 @@
 import { createRouter } from "@tanstack/react-router";
 import { setupRouterSsrQueryIntegration } from "@tanstack/react-router-ssr-query";
+import { NotFoundScreen } from "#/app/system-screens/not-found-screen";
+import { PendingScreen } from "#/app/system-screens/pending-screen";
+import { RouteError } from "#/app/system-screens/route-error";
+import { routeViewTransition } from "#/app/transitions/view-transition";
 import { rootQueryOptions } from "#/lib/query/availability";
 import { createQueryClient } from "#/lib/query/query-client";
 import { sessionQueryOptions } from "#/lib/query/session";
@@ -14,6 +18,15 @@ export function getRouter() {
 		scrollRestoration: true,
 		defaultPreload: "intent",
 		defaultPreloadStaleTime: 0,
+		// A client navigation to another path runs a view transition; the option function says
+		// when not to (first load, reduced motion, no API).
+		defaultViewTransition: routeViewTransition,
+		// A route that is still loading after 300 ms shows its skeleton; faster loads never flash it.
+		defaultPendingMs: 300,
+		defaultPendingMinMs: 0,
+		defaultPendingComponent: PendingScreen,
+		defaultNotFoundComponent: () => <NotFoundScreen />,
+		defaultErrorComponent: RouteError,
 	});
 
 	setupRouterSsrQueryIntegration({ router, queryClient });
