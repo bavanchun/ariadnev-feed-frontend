@@ -1,0 +1,184 @@
+import { expect, type Page, test } from "@playwright/test";
+import { expectNoRunningMotion, expectSpecMotion } from "../support/motion";
+
+async function open(
+	page: Page,
+	baseURL: string | undefined,
+	locale: "vi" | "en",
+) {
+	await page
+		.context()
+		.addCookies([
+			{ name: "PARAGLIDE_LOCALE", value: locale, url: baseURL as string },
+		]);
+	await page.goto("/kit");
+	await page.locator("#kit-display-content").waitFor();
+	await page.evaluate(() => document.fonts.ready);
+}
+
+test("the pager shows Previous and Next as links from the API", async ({
+	page,
+	baseURL,
+}) => {
+	await open(page, baseURL, "vi");
+	const pager = page.locator("nav.cursor-pager").first();
+	await expect(pager.locator('a[rel="next"]')).toHaveAttribute("href", /.+/);
+	await expect(pager.locator('a[rel="prev"]')).toHaveAttribute("href", /.+/);
+});
+
+test("load more appends rows and announces how many arrived", async ({
+	page,
+	baseURL,
+}) => {
+	await open(page, baseURL, "en");
+	const section = page.locator(".kit-display-measure", {
+		has: page.locator("ul.list"),
+	});
+	await expect(section.locator("li")).toHaveCount(3);
+	await section.getByRole("button", { name: "Load more" }).click();
+	await expect(section.locator("li")).toHaveCount(5);
+	await expect(section.getByRole("status")).toHaveText("2 more items loaded");
+});
+
+test("a sortable column heading carries aria-sort and flips on activation", async ({
+	page,
+	baseURL,
+}) => {
+	await open(page, baseURL, "en");
+	const week = page.locator(".kit-sub:has(.th-sort) th", { hasText: "Week" });
+	await expect(week).toHaveAttribute("aria-sort", "descending");
+	await week.getByRole("button").click();
+	await expect(week).toHaveAttribute("aria-sort", "ascending");
+	await expect(
+		page.locator(".kit-sub:has(.th-sort) th", { hasText: /^Day$/ }),
+	).toHaveAttribute("aria-sort", "none");
+});
+
+test("a count-up never runs on the first paint", async ({ page, baseURL }) => {
+	await page
+		.context()
+		.addCookies([
+			{ name: "PARAGLIDE_LOCALE", value: "en", url: baseURL as string },
+		]);
+	await page.goto("/kit", { waitUntil: "domcontentloaded" });
+	const value = page.locator(".kit-stats .stat__value").first();
+	const first = await value.innerText();
+	await page.waitForTimeout(700);
+	expect(first).toBe("38,412");
+	expect(await value.innerText()).toBe(first);
+});
+
+for (const [locale, up, down, flat] of [
+	["vi", "tăng 12,4%", "giảm 0,6%", "không đổi"],
+	["en", "up 12.4%", "down 0.6%", "no change"],
+] as const) {
+	test(`a delta has a text alternative in ${locale}`, async ({
+		page,
+		baseURL,
+	}) => {
+		await open(page, baseURL, locale);
+		const spoken = page.locator(".kit-stats .delta .sr-only");
+		await expect(spoken).toHaveText([up, down, flat]);
+	});
+}
+
+test("the skeleton swap causes no layout shift", async ({ page, baseURL }) => {
+	await open(page, baseURL, "en");
+	const swap = page.locator(".kit-display-swap");
+	await swap.scrollIntoViewIfNeeded();
+	const replay = page
+		.locator(".kit-demo:has(.kit-display-swap)")
+		.getByRole("button", { name: "Toggle state" });
+	const before = {
+		swap: await swap.boundingBox(),
+		replay: await replay.boundingBox(),
+	};
+	await replay.click();
+	await expect(swap).toContainText("Loaded");
+	await page.waitForTimeout(400);
+	expect(await swap.boundingBox()).toEqual(before.swap);
+	expect(await replay.boundingBox()).toEqual(before.replay);
+});
+
+test("an unavailable state names the feature and shows no sample content", async ({
+	page,
+	baseURL,
+}) => {
+	await open(page, baseURL, "en");
+	const card = page.locator(".kit-display-unavailable-page");
+	await expect(card.getByRole("heading")).toHaveText(
+		"Collections are not available yet",
+	);
+	await expect(card).toContainText("It is not available yet");
+	await expect(card.locator("img, svg:not([data-icon])")).toHaveCount(0);
+});
+
+test("pressing a card scales it and every animation follows the motion spec", async ({
+	page,
+	baseURL,
+}) => {
+	await open(page, baseURL, "en");
+	const card = page.locator(".card--interactive").first();
+	await card.scrollIntoViewIfNeeded();
+	await expectSpecMotion(card, async () => {
+		await card.hover();
+		// Each transition finishes before the next starts: a transition reversed part-way
+		// plays for a shortened time, which is the browser's rule and not a duration of ours.
+		await page.waitForTimeout(250);
+		await page.mouse.down();
+		await expect(card).toHaveCSS("transform", /matrix\(0\.985/);
+		await page.waitForTimeout(250);
+		await page.mouse.up();
+	});
+});
+
+test("appended items follow the motion spec", async ({ page, baseURL }) => {
+	await open(page, baseURL, "en");
+	const section = page.locator(".kit-display-measure", {
+		has: page.locator("ul.list"),
+	});
+	await section.scrollIntoViewIfNeeded();
+	await expectSpecMotion(section, async () => {
+		await section.getByRole("button", { name: "Load more" }).click();
+	});
+});
+
+test("the skeleton swap follows the motion spec", async ({ page, baseURL }) => {
+	await open(page, baseURL, "en");
+	const demo = page.locator(".kit-demo:has(.kit-display-swap)");
+	await demo.scrollIntoViewIfNeeded();
+	await expectSpecMotion(
+		demo,
+		async () => {
+			await demo.getByRole("button", { name: "Toggle state" }).click();
+		},
+		{ loops: ["av-shimmer"] },
+	);
+});
+
+test("@motion appended items and the swap do not animate under reduced motion", async ({
+	page,
+	baseURL,
+}) => {
+	await open(page, baseURL, "en");
+	const section = page.locator(".kit-display-measure", {
+		has: page.locator("ul.list"),
+	});
+	await section.getByRole("button", { name: "Load more" }).click();
+	await page
+		.locator(".kit-demo:has(.kit-display-swap)")
+		.getByRole("button", { name: "Toggle state" })
+		.click();
+	await page.waitForTimeout(300);
+	await expectNoRunningMotion(page);
+});
+
+test("@motion the skeleton shimmer and indeterminate bar stand still under reduced motion", async ({
+	page,
+	baseURL,
+}) => {
+	await open(page, baseURL, "en");
+	await page.locator("#kit-display-status").waitFor();
+	await expect(page.locator(".skeleton").first()).toBeVisible();
+	await expectNoRunningMotion(page);
+});

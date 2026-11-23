@@ -55,7 +55,10 @@ const prepare = {
 			.locator('#kit-charts .chart[data-entrance="pending"]')
 			.waitFor({ state: "detached" });
 		await page.evaluate(() => {
-			for (const animation of document.getAnimations()) animation.finish();
+			// Only the charts: other kit sections hold looping animations that cannot finish.
+			const section = document.querySelector("#kit-charts");
+			for (const animation of section?.getAnimations({ subtree: true }) ?? [])
+				animation.finish();
 		});
 		await frames(page);
 	},

@@ -45,7 +45,7 @@ export async function expectNoRunningMotion(page: Page): Promise<void> {
 
 /** Properties an animation may change: transform, opacity, clip-path, colours and shadows. */
 const allowedProperty =
-	/^(transform|translate|scale|rotate|opacity|clip-path|clipPath|color|background-color|backgroundColor|border-color|borderColor|border-(top|right|bottom|left)-color|outline-color|fill|stroke|text-decoration-color|box-shadow|boxShadow|filter|offset|easing|composite|computedOffset)$/;
+	/^(transform|translate|scale|rotate|opacity|clip-path|clipPath|color|background-color|backgroundColor|border-color|borderColor|border-(top|right|bottom|left)-color|border(Top|Right|Bottom|Left)Color|outline-color|fill|stroke|text-decoration-color|box-shadow|boxShadow|filter|offset|easing|composite|computedOffset)$/;
 
 type Seen = { property: string; duration: number; loop: boolean };
 

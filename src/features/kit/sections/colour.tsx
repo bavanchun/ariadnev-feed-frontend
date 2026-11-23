@@ -6,13 +6,16 @@ import {
 	useState,
 } from "react";
 import { Icon } from "#/components/icon/icon";
+import { Avatar } from "#/components/ui/display/avatar";
+import { Badge } from "#/components/ui/display/badge";
+import { Delta } from "#/components/ui/display/delta";
 import { m } from "#/i18n/paraglide/messages.js";
 import { number, signed } from "#/lib/format";
 import { contrastRatio, parseColour, type Rgba, toHex } from "../colour-maths";
 import { sampleUsers } from "../fixtures/sample-data";
 import { KitSub } from "../kit-layout";
 import type { KitSection } from "../registry";
-import { Avatar, Badge, Chip, Delta } from "../specimens/specimens";
+import { Chip } from "../specimens/specimens";
 
 type Kind = "text" | "graphic" | "exempt";
 type TokenRow = [token: string, role: () => string, kind?: Kind];

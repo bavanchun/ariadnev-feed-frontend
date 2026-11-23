@@ -1,0 +1,85 @@
+/*
+ * Colour policy scopes. Put `c-0` to `c-5` on any element to set the six `--cc*` properties
+ * from one data hue; `c-0` is the neutral category (languages, topics, people, sources without
+ * a hue). `is-up`, `is-down` and `is-flat` do the same for change and also take the text
+ * colour: lime for an increase, rose for a decrease, neutral when nothing moved.
+ * Every value is a token.
+ */
+
+@layer components {
+	.c-0 {
+		--cc: var(--data-0);
+		--cc-text: var(--data-0-text);
+		--cc-soft: var(--data-0-soft);
+		--cc-line: var(--data-0-line);
+		--cc-tint: var(--tint-0);
+		--cc-fill: var(--fill-0);
+	}
+	.c-1 {
+		--cc: var(--data-1);
+		--cc-text: var(--data-1-text);
+		--cc-soft: var(--data-1-soft);
+		--cc-line: var(--data-1-line);
+		--cc-tint: var(--tint-1);
+		--cc-fill: var(--fill-1);
+	}
+	.c-2 {
+		--cc: var(--data-2);
+		--cc-text: var(--data-2-text);
+		--cc-soft: var(--data-2-soft);
+		--cc-line: var(--data-2-line);
+		--cc-tint: var(--tint-2);
+		--cc-fill: var(--fill-2);
+	}
+	.c-3 {
+		--cc: var(--data-3);
+		--cc-text: var(--data-3-text);
+		--cc-soft: var(--data-3-soft);
+		--cc-line: var(--data-3-line);
+		--cc-tint: var(--tint-3);
+		--cc-fill: var(--fill-3);
+	}
+	.c-4 {
+		--cc: var(--data-4);
+		--cc-text: var(--data-4-text);
+		--cc-soft: var(--data-4-soft);
+		--cc-line: var(--data-4-line);
+		--cc-tint: var(--tint-4);
+		--cc-fill: var(--fill-4);
+	}
+	.c-5 {
+		--cc: var(--data-5);
+		--cc-text: var(--data-5-text);
+		--cc-soft: var(--data-5-soft);
+		--cc-line: var(--data-5-line);
+		--cc-tint: var(--tint-5);
+		--cc-fill: var(--fill-5);
+	}
+	.is-up {
+		--cc: var(--pos);
+		--cc-text: var(--pos-text);
+		--cc-soft: var(--pos-soft);
+		--cc-line: var(--data-2-line);
+		--cc-tint: var(--tint-2);
+		--cc-fill: var(--fill-2);
+		color: var(--cc-text);
+	}
+	.is-down {
+		--cc: var(--neg);
+		--cc-text: var(--neg-text);
+		--cc-soft: var(--neg-soft);
+		--cc-line: var(--data-4-line);
+		--cc-tint: var(--tint-4);
+		--cc-fill: var(--fill-4);
+		color: var(--cc-text);
+	}
+	.is-flat {
+		--cc: var(--data-0);
+		--cc-text: var(--fg-3);
+		--cc-soft: var(--data-0-soft);
+		--cc-line: var(--data-0-line);
+		--cc-tint: var(--tint-0);
+		--cc-fill: var(--fill-0);
+		color: var(--cc-text);
+	}
+}
