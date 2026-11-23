@@ -1,0 +1,393 @@
+/*
+ * Design tokens: the single source of every raw design value in the web app.
+ *
+ * Every other stylesheet and every component reads these custom properties; no colour
+ * literal exists anywhere else (a unit test enforces that), and a second unit test
+ * compares this file with the approved prototype, property by property, so the product
+ * cannot drift from the design without a failing check.
+ *
+ * Themes
+ *   Dark is the default and sits on bare :root. The server always renders data-theme on
+ *   <html> (the stored choice, else dark), so there is no system-preference block. Light
+ *   applies under data-theme="light". Both attributes also work on any wrapper element, so
+ *   one screen can show the two themes side by side. Colour-derived tokens are recomputed
+ *   on every themed element (the ":root, [data-theme]" block), so wrappers mix correctly.
+ *
+ * Motion
+ *   Durations collapse to near zero under prefers-reduced-motion and under
+ *   data-motion="reduce" on <html> (the in-app setting, stored in a cookie).
+ *
+ * Colour roles
+ *   data-1..5 are cyan, lime, amber, rose and violet; data-0 is the neutral category.
+ *   Lime and rose mean change (up, down) and success or danger only; amber means warning;
+ *   categories use 0, 1 and 5. Chart series run 1, 3, 5, then neutral 0 drawn dashed.
+ */
+
+/* ---------- Theme-independent tokens ---------- */
+:root {
+	/* Type families. Plus Jakarta Sans, JetBrains Mono and Big Shoulders are self-hosted
+     (fonts.css); the fallbacks hold the layout until each face arrives. */
+	--font-sans:
+		"Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI",
+		Roboto, "Helvetica Neue", Arial, sans-serif;
+	--font-mono:
+		"JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas,
+		"Liberation Mono", monospace;
+	/* Display face: landing headlines and the 403, 404 and error screens only. The condensed
+     fallbacks keep the headline width steady until the face arrives. */
+	--font-display:
+		"Big Shoulders", "Arial Narrow", "Roboto Condensed",
+		"Liberation Sans Narrow", var(--font-sans);
+
+	/* Type scale: fixed rem steps, roughly a 1.2 ratio through the interface range. */
+	--fs-kbd: 0.6875rem; /* 11px: keyboard keys only */
+	--fs-xs: 0.75rem; /* 12px: captions, helper text, table headers */
+	--fs-sm: 0.8125rem; /* 13px: meta text, small controls */
+	--fs-md: 0.875rem; /* 14px: default interface text */
+	--fs-base: 0.9375rem; /* 15px: reading text */
+	--fs-lg: 1.0625rem; /* 17px: lead text, h4 */
+	--fs-xl: 1.25rem; /* 20px: h3 */
+	--fs-2xl: 1.5rem; /* 24px: h2 */
+	--fs-3xl: 1.875rem; /* 30px: h1 */
+	--fs-4xl: 2.375rem; /* 38px: small display */
+	--fs-5xl: 3rem; /* 48px: display */
+	--fs-6xl: 3.75rem; /* 60px: landing display */
+
+	--fw-regular: 400;
+	--fw-medium: 500;
+	--fw-semibold: 600;
+	--fw-bold: 700;
+	--fw-heavy: 800;
+
+	/* Leading stays generous because Vietnamese stacks diacritics above capital letters. */
+	--lh-display: 1.2;
+	--lh-heading: 1.3;
+	--lh-snug: 1.4;
+	--lh-body: 1.6;
+	--lh-ui: 1.45;
+
+	--tracking-display: -0.03em;
+	--tracking-heading: -0.015em;
+	--tracking-body: 0;
+	--tracking-num: -0.01em;
+
+	/* Spacing on a 4px base. */
+	--sp-0: 0;
+	--sp-px: 1px;
+	--sp-1: 4px;
+	--sp-2: 8px;
+	--sp-3: 12px;
+	--sp-4: 16px;
+	--sp-5: 20px;
+	--sp-6: 24px;
+	--sp-7: 32px;
+	--sp-8: 40px;
+	--sp-9: 48px;
+	--sp-10: 64px;
+	--sp-11: 80px;
+	--sp-12: 96px;
+
+	/* Radius. The smallest steps serve tiny marks: hairline rules and indeterminate bars
+     (hair), legend keys (mark), inline swatches (xs), tick marks (tick), checkboxes and
+     keyboard keys (check). */
+	--r-hair: 1px;
+	--r-mark: 2px;
+	--r-xs: 4px;
+	--r-tick: 3px;
+	--r-check: 5px;
+	--r-sm: 6px;
+	--r-md: 8px;
+	--r-lg: 12px;
+	--r-xl: 16px;
+	--r-2xl: 22px;
+	--r-full: 999px;
+
+	/* Blur, for glass layers only: top bar, menus, popovers, palette, dialogs. */
+	--blur-sm: 8px;
+	--blur-md: 18px;
+	--blur-lg: 28px;
+	--glass-saturate: 1.5;
+
+	/* Stacking order. */
+	--z-base: 0;
+	--z-raised: 10;
+	--z-sticky: 100;
+	--z-sidebar: 110;
+	--z-tabbar: 120;
+	--z-overlay: 200;
+	--z-dialog: 300;
+	--z-popover: 400;
+	--z-palette: 500;
+	--z-toast: 600;
+	--z-tooltip: 700;
+
+	/* Motion. Animate transform and opacity; colours may cross-fade. */
+	--dur-1: 120ms; /* hover, press, small state changes */
+	--dur-2: 200ms; /* menus, toggles, tooltips */
+	--dur-3: 320ms; /* route changes, dialogs, sheets */
+	--dur-4: 520ms; /* theme reveal, count-up, chart entrance */
+	--ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+	--ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+	--ease-in: cubic-bezier(0.4, 0, 1, 1);
+	--ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1); /* small toggles only */
+
+	/* Layout. */
+	--topbar-h: 56px;
+	--sidebar-w: 248px;
+	--rail-w: 68px;
+	--tabbar-h: 60px;
+	--content-max: 1240px;
+	--content-wide: 1440px;
+	--content-narrow: 720px;
+	--prose-max: 34em; /* about 75 characters of Plus Jakarta Sans */
+	--control-h-sm: 30px;
+	--control-h: 36px;
+	--control-h-lg: 44px;
+	--hit-min: 40px;
+	--gutter: 16px;
+	--gutter-l: max(var(--gutter), env(safe-area-inset-left, 0px));
+	--gutter-r: max(var(--gutter), env(safe-area-inset-right, 0px));
+	--safe-top: env(safe-area-inset-top, 0px);
+	--safe-bottom: env(safe-area-inset-bottom, 0px);
+	--bento-row: 88px;
+	--bento-gap: 12px;
+}
+
+@media (min-width: 768px) {
+	:root {
+		--gutter: 24px;
+	}
+}
+@media (min-width: 1200px) {
+	:root {
+		--gutter: 32px;
+	}
+}
+
+/* ---------- Dark theme (default) ---------- */
+:root,
+[data-theme="dark"] {
+	color-scheme: dark;
+
+	/* Neutrals: a true black page and flat opaque surfaces with no hue tint. */
+	--bg: #000000;
+	--surface-1: #0b0c0e;
+	--surface-2: #111215;
+	--surface-3: #17181c;
+	--surface-4: #1e1f24;
+	--line-1: rgba(255, 255, 255, 0.07);
+	--line-2: rgba(255, 255, 255, 0.1);
+	--line-3: rgba(255, 255, 255, 0.16);
+	--line-strong: rgba(255, 255, 255, 0.26);
+	--overlay-hover: rgba(255, 255, 255, 0.04);
+	--overlay-press: rgba(255, 255, 255, 0.07);
+
+	/* Text tiers. fg-3 keeps 4.5:1 contrast on every surface tier. */
+	--fg: #f2f4f7;
+	--fg-2: #b4b9c3;
+	--fg-3: #8a909b;
+	--fg-disabled: #5a5f69;
+	--inverse-bg: #f2f4f7;
+	--inverse-fg: #0c0e12;
+
+	/* Brand cyan. */
+	--brand: #3be8ff;
+	--brand-hover: #79efff;
+	--brand-active: #1ed3eb;
+	--brand-text: #3be8ff;
+	--on-brand: #00151a;
+	--brand-soft: rgba(59, 232, 255, 0.12);
+	--brand-line: rgba(59, 232, 255, 0.38);
+	--focus: #3be8ff;
+
+	/* Data palette at matched lightness. Lime and rose mean change only (see Colour roles). */
+	--data-1: #3be8ff;
+	--data-2: #a3e635;
+	--data-3: #fbbf24;
+	--data-4: #fb7185;
+	--data-5: #a78bfa;
+	--data-1-text: #3be8ff;
+	--data-2-text: #a3e635;
+	--data-3-text: #fbbf24;
+	--data-4-text: #fb7185;
+	--data-5-text: #a78bfa;
+	/* Solid fills for highlighted bento tiles, read with the --on-fill ink. */
+	--fill-1: #3be8ff;
+	--fill-2: #a3e635;
+	--fill-3: #fbbf24;
+	--fill-4: #fb7185;
+	--fill-5: #a78bfa;
+	--fill-0: #cdd2da;
+	--on-fill: #05080a;
+
+	/* Semantic colours. */
+	--pos: #a3e635;
+	--pos-text: #a3e635;
+	--neg: #fb7185;
+	--neg-text: #fb7185;
+	--warn: #fbbf24;
+	--warn-text: #fbbf24;
+	--info: #3be8ff;
+	--info-text: #3be8ff;
+	--danger: #fb7185;
+	--danger-hover: #fd94a4;
+	--on-danger: #1a0408;
+
+	/* Elevation: neutral offset shadows plus a faint inner highlight along the top edge. */
+	--highlight: rgba(255, 255, 255, 0.045);
+	--shadow-1: 0 1px 2px rgba(0, 0, 0, 0.6);
+	--shadow-2: 0 4px 12px -2px rgba(0, 0, 0, 0.6), 0 1px 3px rgba(0, 0, 0, 0.5);
+	--shadow-3:
+		0 16px 40px -12px rgba(0, 0, 0, 0.75), 0 4px 12px -4px rgba(0, 0, 0, 0.55);
+	--shadow-4:
+		0 32px 80px -24px rgba(0, 0, 0, 0.85), 0 8px 24px -8px rgba(0, 0, 0, 0.6);
+
+	/* Glass, for the sticky bar, menus, popovers, palette and dialogs only. */
+	--glass-bg: rgba(14, 15, 18, 0.74);
+	--glass-line: rgba(255, 255, 255, 0.09);
+	--backdrop: rgba(0, 0, 0, 0.62);
+
+	/* The one light source: a large, faint radial on hero areas. */
+	--light-color: rgba(59, 232, 255, 0.055);
+
+	/* Browser surfaces and utility tones. */
+	--selection-bg: rgba(59, 232, 255, 0.3);
+	--selection-fg: #ffffff;
+	--scrollbar-thumb: rgba(255, 255, 255, 0.14);
+	--scrollbar-thumb-hover: rgba(255, 255, 255, 0.26);
+	--skeleton-base: #131418;
+	--skeleton-shine: rgba(255, 255, 255, 0.05);
+	--chart-grid: rgba(255, 255, 255, 0.07);
+	--chart-axis: rgba(255, 255, 255, 0.18);
+	--knob: #f7f9fb;
+}
+
+/* ---------- Light theme ---------- */
+:root[data-theme="light"],
+[data-theme="light"] {
+	color-scheme: light;
+	--bg: #f4f5f7;
+	--surface-1: #ffffff;
+	--surface-2: #f9fafb;
+	--surface-3: #f0f1f4;
+	--surface-4: #e7e9ed;
+	--line-1: rgba(14, 17, 24, 0.08);
+	--line-2: rgba(14, 17, 24, 0.12);
+	--line-3: rgba(14, 17, 24, 0.18);
+	--line-strong: rgba(14, 17, 24, 0.3);
+	--overlay-hover: rgba(14, 17, 24, 0.04);
+	--overlay-press: rgba(14, 17, 24, 0.07);
+	--fg: #0c0e12;
+	--fg-2: #3c424d;
+	--fg-3: #5a616d;
+	--fg-disabled: #a2a7af;
+	--inverse-bg: #16181d;
+	--inverse-fg: #f2f4f7;
+	--brand: #0a7c96;
+	--brand-hover: #086a80;
+	--brand-active: #075a6d;
+	--brand-text: #0b6a84;
+	--on-brand: #ffffff;
+	--brand-soft: rgba(8, 145, 178, 0.1);
+	--brand-line: rgba(8, 145, 178, 0.42);
+	--focus: #0891b2;
+	--data-1: #0891b2;
+	--data-2: #4d7c0f;
+	--data-3: #c2670a;
+	--data-4: #e11d48;
+	--data-5: #7c3aed;
+	--data-1-text: #0b6a84;
+	--data-2-text: #3f6b0c;
+	--data-3-text: #9a4708;
+	--data-4-text: #be123c;
+	--data-5-text: #6d28d9;
+	--fill-1: #3be8ff;
+	--fill-2: #a3e635;
+	--fill-3: #fbbf24;
+	--fill-4: #fb7185;
+	--fill-5: #a78bfa;
+	--fill-0: #cdd2da;
+	--on-fill: #05080a;
+	--pos: #4d7c0f;
+	--pos-text: #3f6b0c;
+	--neg: #e11d48;
+	--neg-text: #be123c;
+	--warn: #c2670a;
+	--warn-text: #9a4708;
+	--info: #0891b2;
+	--info-text: #0b6a84;
+	--danger: #e11d48;
+	--danger-hover: #be123c;
+	--on-danger: #ffffff;
+	--highlight: rgba(255, 255, 255, 0.7);
+	--shadow-1: 0 1px 2px rgba(16, 20, 28, 0.07);
+	--shadow-2:
+		0 4px 12px -2px rgba(16, 20, 28, 0.09), 0 1px 3px rgba(16, 20, 28, 0.07);
+	--shadow-3:
+		0 16px 40px -12px rgba(16, 20, 28, 0.2),
+		0 4px 12px -4px rgba(16, 20, 28, 0.08);
+	--shadow-4:
+		0 32px 80px -24px rgba(16, 20, 28, 0.3),
+		0 8px 24px -8px rgba(16, 20, 28, 0.1);
+	--glass-bg: rgba(255, 255, 255, 0.78);
+	--glass-line: rgba(14, 17, 24, 0.1);
+	--backdrop: rgba(12, 14, 18, 0.34);
+	--light-color: rgba(8, 145, 178, 0.06);
+	--selection-bg: rgba(8, 145, 178, 0.22);
+	--selection-fg: #0c0e12;
+	--scrollbar-thumb: rgba(14, 17, 24, 0.18);
+	--scrollbar-thumb-hover: rgba(14, 17, 24, 0.32);
+	--skeleton-base: #eceef1;
+	--skeleton-shine: rgba(255, 255, 255, 0.75);
+	--chart-grid: rgba(14, 17, 24, 0.07);
+	--chart-axis: rgba(14, 17, 24, 0.2);
+	--knob: #ffffff;
+}
+
+/* ---------- Derived tokens, recomputed on every themed element ---------- */
+:root,
+[data-theme] {
+	/* Neutral category (0): languages, topics and sources without a hue. */
+	--data-0: var(--fg-3);
+	--data-0-text: var(--fg-2);
+	--data-0-soft: color-mix(in oklab, var(--data-0) 14%, transparent);
+	--data-0-line: color-mix(in oklab, var(--data-0) 40%, transparent);
+	--tint-0: color-mix(in oklab, var(--data-0) 8%, var(--surface-1));
+	--data-1-soft: color-mix(in oklab, var(--data-1) 14%, transparent);
+	--data-2-soft: color-mix(in oklab, var(--data-2) 14%, transparent);
+	--data-3-soft: color-mix(in oklab, var(--data-3) 14%, transparent);
+	--data-4-soft: color-mix(in oklab, var(--data-4) 14%, transparent);
+	--data-5-soft: color-mix(in oklab, var(--data-5) 14%, transparent);
+	--data-1-line: color-mix(in oklab, var(--data-1) 40%, transparent);
+	--data-2-line: color-mix(in oklab, var(--data-2) 40%, transparent);
+	--data-3-line: color-mix(in oklab, var(--data-3) 40%, transparent);
+	--data-4-line: color-mix(in oklab, var(--data-4) 40%, transparent);
+	--data-5-line: color-mix(in oklab, var(--data-5) 40%, transparent);
+	/* Solid tinted surfaces are opaque, so text contrast on them stays predictable. */
+	--tint-1: color-mix(in oklab, var(--data-1) 11%, var(--surface-1));
+	--tint-2: color-mix(in oklab, var(--data-2) 11%, var(--surface-1));
+	--tint-3: color-mix(in oklab, var(--data-3) 11%, var(--surface-1));
+	--tint-4: color-mix(in oklab, var(--data-4) 11%, var(--surface-1));
+	--tint-5: color-mix(in oklab, var(--data-5) 11%, var(--surface-1));
+	--pos-soft: color-mix(in oklab, var(--pos) 14%, transparent);
+	--neg-soft: color-mix(in oklab, var(--neg) 14%, transparent);
+	--warn-soft: color-mix(in oklab, var(--warn) 14%, transparent);
+	--info-soft: color-mix(in oklab, var(--info) 12%, transparent);
+	--on-fill-2: color-mix(in oklab, var(--on-fill) 74%, transparent);
+}
+
+/* ---------- Reduced motion ---------- */
+@media (prefers-reduced-motion: reduce) {
+	:root {
+		--dur-1: 0.01ms;
+		--dur-2: 0.01ms;
+		--dur-3: 0.01ms;
+		--dur-4: 0.01ms;
+	}
+}
+:root[data-motion="reduce"] {
+	--dur-1: 0.01ms;
+	--dur-2: 0.01ms;
+	--dur-3: 0.01ms;
+	--dur-4: 0.01ms;
+}

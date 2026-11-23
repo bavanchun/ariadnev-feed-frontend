@@ -1,12 +1,12 @@
 ---
 
 source: README.md
-source_sha256: 3a68eb91e325c261004d99b8cb86e7c121dc3f4f9e2c353aa909e8894d5a9f94
+source_sha256: 0671771e1c7d31e70b765f26e53716b87df75c8f13e64cce07f17b5de2da4faa
 ---
 
 # Frontend AriadnevFeed
 
-Ứng dụng web của AriadnevFeed (`feed.ariadnev.com`): TanStack Start render phía server, triển khai trên Cloudflare Workers. Giai đoạn này có chuỗi công cụ, client sinh từ hợp đồng API, message tiếng Việt và tiếng Anh, và một trang trạng thái hiển thị tên ứng dụng, phiên bản build và ngôn ngữ hiện tại, kèm nút đổi ngôn ngữ. Thiết kế, component và tính năng đến ở các giai đoạn sau.
+Ứng dụng web của AriadnevFeed (`feed.ariadnev.com`): TanStack Start render phía server, triển khai trên Cloudflare Workers. Giai đoạn này có chuỗi công cụ, client sinh từ hợp đồng API, message tiếng Việt và tiếng Anh, design token, font tự host, thiết lập giao diện và chuyển động, và một trang trạng thái hiển thị tên ứng dụng, phiên bản build và ngôn ngữ hiện tại, kèm nút đổi ngôn ngữ. Component và tính năng đến ở các giai đoạn sau.
 
 Luật của repo này nằm ở `AGENTS.md` và `.policy/core.md`. Repo workspace giữ bộ luật đầy đủ.
 
@@ -48,9 +48,23 @@ Trình duyệt không bao giờ gọi backend. Server function và lớp bọc m
 
 ## Ngôn ngữ
 
-Message nằm ở `src/i18n/messages/vi.json` và `en.json`, được Paraglide biên dịch thành hàm có kiểu (`m.status_running()`); thiếu khoá là lỗi kiểu. Tiếng Việt là locale gốc. Máy chủ chọn locale từ cookie `PARAGLIDE_LOCALE`, rồi từ header `Accept-Language`, rồi mới về tiếng Việt. URL không có tiền tố locale. Trang trạng thái đổi ngôn ngữ bằng cách đặt cookie rồi tải lại.
+Message nằm trong một thư mục cho mỗi mảng, `src/i18n/messages/<mảng>/vi.json` và `en.json`, và được Paraglide biên dịch thành hàm có kiểu (`m.common_status_running()`); thiếu khoá là lỗi kiểu. Các mảng là `common`, `kit`, `ui-inputs`, `ui-overlays`, `ui-display`, `charts`, `palette`, `landing`, `auth`, `core`, `home`, `account`, `admin` và `pwa`, và mọi file đều được liệt kê trong `project.inlang/settings.json`. Khoá viết snake_case và bắt đầu bằng tên mảng (`common_`, `ui_inputs_`, ...). Một khoá chỉ được định nghĩa trong một file, và hai ngôn ngữ phải định nghĩa cùng các khoá; `tests/unit/messages.test.ts` kiểm cả hai điều. Tiếng Việt là locale gốc. Server chọn locale từ cookie `PARAGLIDE_LOCALE`, rồi tới header `Accept-Language`, rồi lùi về tiếng Việt. URL không có tiền tố locale. Trang trạng thái đổi ngôn ngữ bằng cách đặt cookie rồi tải lại.
+
+Số, phần trăm, số có dấu, thời gian tương đối và ngày đi qua `src/lib/format/`, dùng locale hiện tại, múi giờ `Asia/Ho_Chi_Minh` và dấu trừ thật (U+2212). Đừng gọi `Intl` trực tiếp trong component.
 
 `src/server.ts` bọc handler của TanStack Start trong middleware Paraglide, và `wrangler.jsonc` trỏ `main` vào nó. Nếu trỏ `main` vào server entry riêng của framework thì middleware bị bỏ qua và mọi request đều render bằng locale gốc.
+
+## Nền tảng thiết kế
+
+Thiết kế đã duyệt là prototype trong `prototypes/depth-v2/`. Giá trị của nó đến sản phẩm qua các lớp sau, và không nơi nào khác được giữ giá trị thiết kế thô.
+
+- **Token.** `src/styles/tokens.css` khai báo mọi custom property của `tokens.css` trong prototype với cùng tên, giá trị và phạm vi selector (tối trên `:root`, sáng dưới `data-theme="light"`, giảm chuyển động dưới `prefers-reduced-motion` và `data-motion="reduce"`). `tests/unit/tokens.test.ts` so hai file và đỏ khi có bất kỳ khác biệt nào, nên mọi thay đổi token bắt đầu từ prototype.
+- **Tailwind.** `src/styles/theme.css` bỏ theme mặc định của Tailwind và ánh xạ token vào các namespace của nó bằng `@theme inline`; không có bảng màu, bo góc hay bóng đổ có sẵn. Utility có tên trùng tên token (`font-sans`, `shadow-1`, `ease-out`, `blur-md`, `tracking-num`) được khai báo bằng `@utility`, vì đăng ký nó làm khoá theme sẽ sinh ra biến tự tham chiếu chính nó. Các bước spacing theo token: `p-4` là 16px và `p-8` là 40px. Breakpoint được đặt tên cho mọi độ rộng mà prototype đổi bố cục: `phone-s` 420, `phone` 480, `phone-l` 560, `sm` 640, `tablet-s` 720, `md` 768, `tablet` 900, `laptop-s` 1000, `lg` 1024, `laptop` 1100 và `xl` 1200 px. `min-tablet:` áp dụng từ 900px trở lên và `max-tablet:` dưới 900px (tức `max-width: 899px` của prototype); `tests/unit/breakpoints.test.ts` đỏ khi prototype truy vấn một độ rộng chưa có breakpoint.
+- **Không giá trị thô.** `tests/unit/no-raw-colours.test.ts` đỏ khi có màu hex hoặc hàm màu ở bất cứ đâu trong `src/` ngoài `tokens.css` và `fonts.css`. `tests/unit/no-arbitrary-values.test.ts` đỏ khi có giá trị tuỳ ý của Tailwind như `p-[13px]`; chỉ cho phép tham chiếu token (`w-[var(--sidebar-w)]`) hoặc `calc()` trên các tham chiếu token.
+- **Class.** `cn()` trong `src/lib/cn.ts` nối tên class và giải quyết xung đột cho các thang riêng. `src/styles/base.css` giữ trang, vòng focus, thanh cuộn, các utility vai trò chữ (`t-display`, `t-h1` đến `t-h4`, `t-lead`, `t-body`, `t-secondary`, `t-caption`, `t-mono`, `t-num`) và utility `hero-light`.
+- **Font.** Plus Jakarta Sans, JetBrains Mono và Big Shoulders được tự host từ các gói Fontsource variable với tập con latin, latin-ext và vietnamese (`src/styles/fonts.css`). Trang preload file latin và vietnamese của Plus Jakarta Sans. Không có request nào tới Google Fonts hay host khác; test end-to-end kiểm điều này.
+- **Thiết lập giao diện và chuyển động.** Hai cookie, client đều đọc được: `av-theme` (`dark` hoặc `light`, mặc định `dark`) và `av-motion` (`auto` hoặc `reduce`, mặc định `auto`); cả hai sống một năm. Route gốc đọc chúng trên server và render `<html data-theme>` và, khi giảm chuyển động, `data-motion="reduce"`, nên lần vẽ đầu đã đúng theme. `setTheme(next, origin)` trong `src/lib/theme/` đổi thuộc tính và cookie, rồi mở theme mới thành một vòng tròn từ `origin` bằng View Transitions API; bỏ qua hiệu ứng này khi giảm chuyển động hoặc không có API. `setMotionPreference` trong `src/lib/motion/` làm tương tự cho chuyển động.
+- **Chuyển động.** `MotionProvider` bọc ứng dụng bằng `LazyMotion` (strict) và `MotionConfig` của Motion, giảm mọi animation khi `av-motion=reduce` và theo thiết lập hệ thống ở các trường hợp còn lại. Bộ tính năng là `domMax`, nạp sau lần vẽ đầu, vì animation bố cục và kéo thả không có trong `domAnimation`. Component dùng các phần tử `m.*`. `src/lib/motion/tokens.ts` giữ thời lượng và easing cho code; `tests/unit/motion-tokens.test.ts` giữ chúng bằng token CSS.
 
 ## Các quyết định đã chốt khi dựng khung
 
@@ -59,6 +73,8 @@ Message nằm ở `src/i18n/messages/vi.json` và `en.json`, được Paraglide 
 - **Ranh giới prototype là một luật Biome.** `noRestrictedImports` với mẫu `**/prototypes` và `**/prototypes/**` làm hỏng khi `src/` import `prototypes/` theo kiểu tĩnh, kiểu chỉ có hiệu ứng phụ hoặc kiểu động.
 - **`pnpm-workspace.yaml` chỉ cho phép script build của `esbuild` và `workerd`.** Nếu pnpm báo một gói khác đòi chạy script build, hãy dừng và báo; đừng thêm vào.
 - **Hai phiên bản ghim khác kế hoạch.** `@tanstack/react-router` là 1.170.46 vì `@tanstack/react-start` 1.169.7 phụ thuộc đúng phiên bản đó và router không có bản 1.169.7. `orval` là 8.48.0 vì 8.49.0 chưa đủ một ngày tuổi và tuổi phát hành tối thiểu của pnpm từ chối nó; nâng bằng một dòng khi nó qua cổng.
+- **Biome phân tích được at-rule của Tailwind.** `biome.json` đặt `css.parser.tailwindDirectives`; thiếu nó, `@theme` và `@utility` là lỗi cú pháp. Không luật nào bị nới.
+- **`tslib` (0BSD) đi kèm `motion`.** Giấy phép này chưa nằm ở tầng library của danh sách cho phép dùng chung, nên `pnpm check:packages` báo nó cho đến khi policy duyệt.
 - **Plugin định dạng message của Paraglide là phụ thuộc đã ghim.** Mẫu dự án mặc định tải nó từ CDN lúc biên dịch. `@inlang/plugin-message-format` 4.5.0 được cài từ npm và tham chiếu bằng đường dẫn trong `project.inlang/settings.json`, nên biên dịch không cần mạng và chỉ chạy code đã khoá.
 
 ## CI

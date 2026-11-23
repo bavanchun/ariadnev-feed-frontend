@@ -1,0 +1,11 @@
+{
+  "$schema": "https://inlang.com/schema/inlang-message-format",
+  "common_app_name": "AriadnevFeed",
+  "common_status_heading": "Trạng thái ứng dụng",
+  "common_status_running": "Ứng dụng đang chạy.",
+  "common_build_version_label": "Phiên bản build",
+  "common_current_locale_label": "Ngôn ngữ hiện tại",
+  "common_switch_locale_prompt": "Đổi ngôn ngữ",
+  "common_locale_name_vi": "Tiếng Việt",
+  "common_locale_name_en": "English"
+}
