@@ -6,5 +6,9 @@
   "observability": {
     "enabled": true
   },
-  "upload_source_maps": true
+  "upload_source_maps": true,
+  "durable_objects": {
+    "bindings": [{ "name": "SESSION", "class_name": "SessionObject" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["SessionObject"] }]
 }

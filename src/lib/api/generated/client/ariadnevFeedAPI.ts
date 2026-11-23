@@ -10,6 +10,7 @@ import type {
   Resource
 } from '../model';
 
+import { apiFetch } from '../../client.ts';
 
 export type getRootResponse200ApplicationPrsHalFormsJson = {
   data: Resource
@@ -59,21 +60,14 @@ export const getGetRootUrl = () => {
  */
 export const getRoot = async ( options?: RequestInit): Promise<getRootResponse> => {
 
-  const res = await fetch(getGetRootUrl(),
+  return apiFetch<getRootResponse>(getGetRootUrl(),
   {
     ...options,
     method: 'GET'
 
 
   }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: getRootResponse['data'] = body ? JSON.parse(body) : {}
-  return { data, status: res.status, headers: res.headers } as getRootResponse
-}
+);}
 
 
 

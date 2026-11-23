@@ -1,12 +1,12 @@
 ---
 
 source: AGENTS.md
-source_sha256: 99068d157a340375c97cf4555a7659b3a7fdc0e5f184dbd1c0f28641faf33781
+source_sha256: 1befe9db7498a2da48320fd3a8e8c0c879302dd1a3ee18ce709289611ca20d97
 ---
 
 # Frontend AriadnevFeed
 
-Ứng dụng web của AriadnevFeed, một feed công khai song ngữ Việt/Anh dành cho dev tại `feed.ariadnev.com`. Đây là ứng dụng TanStack Start render phía server, triển khai trên Cloudflare Workers. Ở giai đoạn này repo chỉ có chuỗi công cụ, client API sinh từ hợp đồng, design token, font, thiết lập giao diện và chuyển động, và một trang trạng thái; component và tính năng đến sau. AI agent viết code; chủ dự án review.
+Ứng dụng web của AriadnevFeed, một feed công khai song ngữ Việt/Anh dành cho dev tại `feed.ariadnev.com`. Đây là ứng dụng TanStack Start render phía server, triển khai trên Cloudflare Workers. Ở giai đoạn này repo chỉ có chuỗi công cụ, client API sinh từ hợp đồng, phần phía server (lớp dữ liệu, kho phiên, lớp bảo vệ request), design token, font, thiết lập giao diện và chuyển động, và một trang trạng thái; component và tính năng đến sau. AI agent viết code; chủ dự án review.
 
 Repo này là một trong bốn repo (workspace, backend, frontend, infra). Bộ luật nằm ở repo workspace, thư mục `docs/rules/`; các luật lõi dùng chung được chép vào đây thành `.policy/core.md`.
 
@@ -36,26 +36,32 @@ Chạy bằng phiên bản Node trong `.nvmrc`; pnpm tự chuyển sang phiên b
 
 ## Cấu trúc
 
-| Đường dẫn                   | Là gì                                                                                                        |
-| --------------------------- | ------------------------------------------------------------------------------------------------------------ |
-| `src/routes/`               | Route theo file: route gốc, trang trạng thái và `/kit`                                                       |
-| `src/features/kit/`         | Các phần của `/kit`, fixture (chỉ là tài liệu) và `kit.css`                                                  |
-| `src/components/`           | `icon/` (Icon, tên, dấu riêng và glyph vẽ lại) và `ui/actions/button-variants.ts`                            |
-| `src/styles/`               | `tokens.css` (nơi duy nhất giữ giá trị thiết kế thô), `theme.css` (ánh xạ Tailwind), `fonts.css`, `base.css` |
-| `src/lib/`                  | `cn.ts`, `theme/`, `motion/` (provider, token, cookie) và `format/` (số, ngày)                               |
-| `src/i18n/messages/`        | Bộ message theo mảng, `<mảng>/vi.json` và `en.json`; `src/i18n/paraglide/` do máy sinh, không commit         |
-| `src/lib/api/generated/`    | Client Orval và schema Zod; do máy sinh, không sửa tay                                                       |
-| `openapi/`                  | Hợp đồng `v1.json` đã commit và `SOURCE` (nguồn gốc và SHA-256)                                              |
-| `prototypes/`               | Prototype thiết kế; không bao giờ import từ `src/`                                                           |
-| `scripts/`                  | `api-sync.sh`, `check-packages.sh`, `serve-prototype.mjs`                                                    |
-| `tests/unit/`, `tests/e2e/` | Vitest và Playwright; `tests/e2e/support/` chứa các helper so sánh, hình học, axe và chuyển động             |
-| `.policy/`                  | Gói policy dùng chung do máy sinh; không sửa                                                                 |
+| Đường dẫn                   | Là gì                                                                                                                |
+| --------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| `src/routes/`               | Route theo file: route gốc, trang trạng thái và `/kit`                                                               |
+| `src/features/kit/`         | Các phần của `/kit`, fixture (chỉ là tài liệu) và `kit.css`                                                          |
+| `src/components/`           | `icon/` (Icon, tên, dấu riêng và glyph vẽ lại) và `ui/actions/button-variants.ts`                                    |
+| `src/styles/`               | `tokens.css` (nơi duy nhất giữ giá trị thiết kế thô), `theme.css` (ánh xạ Tailwind), `fonts.css`, `base.css`         |
+| `src/lib/`                  | `cn.ts`, `theme/`, `motion/` (provider, token, cookie) và `format/` (số, ngày)                                       |
+| `src/lib/api/`              | `client.ts` chỉ chạy ở server (hàm request phía sau Orval), `hal.ts`, `problem.ts`, `features.ts`, `availability.ts` |
+| `src/lib/query/`            | Mặc định của `QueryClient`, server function availability và session, `useFeature`, `useSession`                      |
+| `src/server/`               | Chỉ chạy ở server: env, request middleware, CSRF, security header, kho phiên và Durable Object của nó                |
+| `src/i18n/messages/`        | Bộ message theo mảng, `<mảng>/vi.json` và `en.json`; `src/i18n/paraglide/` do máy sinh, không commit                 |
+| `src/lib/api/generated/`    | Client Orval và schema Zod; do máy sinh, không sửa tay                                                               |
+| `openapi/`                  | Hợp đồng `v1.json` đã commit và `SOURCE` (nguồn gốc và SHA-256)                                                      |
+| `prototypes/`               | Prototype thiết kế; không bao giờ import từ `src/`                                                                   |
+| `scripts/`                  | `api-sync.sh`, `check-packages.sh`, `serve-prototype.mjs`                                                            |
+| `tests/unit/`, `tests/e2e/` | Vitest và Playwright; `tests/e2e/support/` chứa các helper so sánh, hình học, axe và chuyển động                     |
+| `.policy/`                  | Gói policy dùng chung do máy sinh; không sửa                                                                         |
 
 ## Những luật hay vấp nhất
 
 - Mọi chuỗi hiển thị cho người dùng lấy từ bộ message, đủ hai ngôn ngữ. Không ghi cứng chữ trong route.
 - Mọi giá trị thiết kế lấy từ token. Không có màu thô trong `src/` ngoài `src/styles/tokens.css`, và không có giá trị tuỳ ý của Tailwind như `p-[13px]`; `w-[var(--sidebar-w)]` được phép. `tests/unit/tokens.test.ts` giữ `tokens.css` bằng `tokens.css` của prototype, nên token đổi ở prototype trước. Bảng màu, bo góc và bóng đổ có sẵn của Tailwind không tồn tại ở đây.
 - Khoá message viết snake_case, bắt đầu bằng tên mảng (`common_`, `ui_inputs_`, ...) và chỉ nằm trong các file của mảng đó. Hai ngôn ngữ định nghĩa cùng các khoá.
+- Trình duyệt không bao giờ gọi backend và không bao giờ thấy token. Gọi API từ server function qua client được sinh, trả view model, và không bao giờ import `src/server/**` hay `src/lib/api/client.ts` từ code client (build sẽ thất bại nếu làm vậy). Tên biến môi trường, các chế độ và cookie phiên nằm ở [README](README.md#phía-server-dữ-liệu-phiên-và-các-lớp-bảo-vệ-request).
+- Màn hình hỏi `useFeature(feature)` xem API có cung cấp tính năng không, và hiển thị trạng thái không khả dụng đã thiết kế khi không; tính năng mới chỉ thêm một quan hệ vào `src/lib/api/features.ts`.
+- Mọi request thay đổi trạng thái cần header `X-CSRF-Token` của phiên. Phiên chỉ do đăng nhập tạo ra.
 - Định dạng số và ngày bằng `src/lib/format/`, không dùng `Intl` trong component. Làm animation bằng các phần tử `m.*` từ `motion/react-m` bên trong `MotionProvider`, và đọc thời lượng, easing từ `src/lib/motion/tokens.ts`.
 - Client trong `src/lib/api/generated/` được sinh lại, không sửa tay. Job CI `contract` đỏ khi có bất kỳ khác biệt nào.
 - Không file nào trong `src/` import từ `prototypes/`; Biome làm hỏng build khi có.

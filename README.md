@@ -1,6 +1,6 @@
 # AriadnevFeed frontend
 
-The web app of AriadnevFeed (`feed.ariadnev.com`): TanStack Start rendered on the server and deployed on Cloudflare Workers. This stage ships the toolchain, a client generated from the API contract, Vietnamese and English messages, the design tokens, self-hosted fonts, theme and motion settings, and one status page that shows the app name, the build version and the current language, with a language switch. Components and features come in later stages.
+The web app of AriadnevFeed (`feed.ariadnev.com`): TanStack Start rendered on the server and deployed on Cloudflare Workers. This stage ships the toolchain, a client generated from the API contract, Vietnamese and English messages, the design tokens, self-hosted fonts, theme and motion settings, and the server side that every feature will use (data layer, session store, request protections), and one status page that shows the app name, the build version and the current language, with a language switch. Components and features come in later stages.
 
 The rules for this repo are in `AGENTS.md` and `.policy/core.md`. The workspace repo holds the full rulebook.
 
@@ -38,7 +38,42 @@ pnpm preview                     # serve the build in the Workers runtime on por
 - Until the first sync the contract is the seed from the shared policy bundle (`.policy/contracts/openapi-seed-v1.json`), which describes only `GET /v1`.
 - The `contract` CI job checks the recorded hash and regenerates the client; any difference fails it.
 
-The browser never calls the backend. Server functions and a thin wrapper around the client are added when a page first needs data.
+The browser never calls the backend. Server functions call it through the wrapper described in [Server side](#server-side-data-session-and-request-protections).
+
+## Server side: data, session and request protections
+
+The browser talks to server functions only. The server functions call the backend, and no token ever reaches the browser.
+
+### Configuration
+
+Every name below is read from the Worker's environment. No value is committed: `wrangler.jsonc` holds the binding and its migration, and nothing else. Locally, copy `.dev.vars.example` to `.dev.vars` (git ignores it) and fill it in; in production the variables and the secret are set on the Worker.
+
+| Name                 | Kind                   | What it is                                                                                                            |
+| -------------------- | ---------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| `API_BASE_URL`       | variable               | Base URL of the backend API. Unset means the app runs in "API not configured" mode.                                   |
+| `PUBLIC_ORIGIN`      | variable               | The origin the app is served from. The request check compares `Origin` with it; unset means the request's own origin. |
+| `OIDC_ISSUER`        | variable               | Issuer of the sign-in provider (the API), for sign-in availability.                                                   |
+| `OIDC_CLIENT_ID`     | variable               | Client id of the web app at the issuer.                                                                               |
+| `OIDC_CLIENT_SECRET` | secret                 | Client secret. Its value lives in the vault entry `ARIADNEV_WEB_CLIENT_SECRET`; it is never printed or committed.     |
+| `SESSION`            | Durable Object binding | The session store (class `SessionObject`, SQLite storage), declared in `wrangler.jsonc`.                              |
+
+To run against a local backend (`aspire run` in the backend repo), set `API_BASE_URL=http://localhost:18081`, `PUBLIC_ORIGIN=http://localhost:3000`, `OIDC_ISSUER=http://localhost:18081/v1/` and `OIDC_CLIENT_ID=ariadnev-feed-web` in `.dev.vars`, and take the secret from the vault. Without `API_BASE_URL` the app still runs: every feature reports `unavailable`, no request leaves the app, and nobody is signed in.
+
+### The API client
+
+`orval.config.ts` sends every generated request through `apiFetch` in `src/lib/api/client.ts`. It prefixes `API_BASE_URL`, asks for `application/prs.hal-forms+json`, applies an 8 second timeout, keeps the `Authorization` and `If-None-Match` headers a caller sets (`withAccessToken(token)` builds the first), returns a `304`, turns every other non-2xx answer into an `ApiProblem` (the Problem Details fields plus `status`) and every network failure into `ApiUnreachable`. The module imports `@tanstack/react-start/server-only`, so importing it from client code fails `pnpm build`. `src/lib/api/hal.ts` reads links, embedded resources, templates and the opaque `cursor` inside `next` and `prev` hrefs.
+
+### Feature availability
+
+A feature is on when the root resource (`GET /v1`) carries its link relation; `src/lib/api/features.ts` lists the features and relations, and marks the ones whose names are only expected. Sign-in additionally needs `OIDC_ISSUER`, `OIDC_CLIENT_ID` and an answering discovery document. The `getAvailability` server function returns `available`, `unavailable` or `unreachable` per feature; a screen calls `useFeature(feature)` (React Query key `["root"]`, 60 second stale time). The server keeps the root document and the discovery answer in memory for 60 seconds, so page views cost the backend no extra call; a request that carries a token never uses that memory. The router creates a `QueryClient` for every request, starts the availability and session reads while a page renders, and streams the results to the browser with the page (`@tanstack/react-router-ssr-query`). Defaults: 30 second stale time, no refetch on window focus, one retry for an unreachable API or a server error, none for a 4xx.
+
+### Session, cookie and request protections
+
+- **Store.** One Durable Object per session id (`src/server/session/`). It holds the tokens (access, refresh and the newest ID token are replaced together inside the object, so two refreshes cannot interleave), the user summary and a CSRF token. A session ends after 14 idle days or 30 days in all, enforced by an alarm and again on every read. `SessionStore` in `src/server/session/types.ts` is the interface; `durable-session-store.ts` is the only implementation. The same interface keeps the sign-in transaction (`putAuthTransaction`, `takeAuthTransaction`): it is read once and gone, and it expires after 10 minutes.
+- **Cookie.** `__Host-av-session`: `HttpOnly`, `Secure`, `SameSite=Lax`, `Path=/`, no `Domain`; the value is 256 random bits in base64url. Only sign-in creates it, and sign-in is not built yet, so no code path creates a session and `useSession()` returns `null`. Chromium accepts a `Secure` cookie on `http://localhost`; Safari does not, so local sign-in and the tests use Chromium.
+- **Request middleware** (`src/server/middleware.ts`, run from `src/server.ts` inside the Paraglide middleware): loads the session named by the cookie, removes a cookie whose session is gone, and adds `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `Content-Security-Policy: frame-ancestors 'none'` and `X-Frame-Options: DENY` to every response. A response for a signed-in visitor also gets `Cache-Control: private, no-store`, so no shared cache and no service worker may keep it. A full script policy with nonces is not part of this stage.
+- **CSRF.** Every request whose method is not `GET`, `HEAD` or `OPTIONS` must come from `PUBLIC_ORIGIN` (`Origin`, or `Sec-Fetch-Site: same-origin` when there is no `Origin`) and carry the session's token in `X-CSRF-Token`. Otherwise the answer is `403` Problem Details. A visitor without a session has no token, so nothing state-changing is accepted from them.
+- **View models only.** Server functions return what a screen shows, never a token. `getSessionSummary()` returns `null` or `{ displayName, githubLogin, avatarUrl, roles }`; `roles` stays empty until the backend adds them.
 
 ## Languages
 
@@ -78,6 +113,8 @@ Each comparison writes the prototype, product and diff images into the HTML repo
 - **`nodejs_compat` is off.** The Paraglide middleware needs `AsyncLocalStorage`. On the Workers runtime (`vite preview`, compatibility date 2026-11-19) with the flag off, the cookie beat the header, `Accept-Language: en` gave English, an unsupported language gave Vietnamese, and 60 mixed concurrent requests never saw each other's locale. Turn the flag on only if a later dependency needs it, and write the reason here.
 - **TypeScript 7.0.2 works for the whole toolchain.** Route generation, the Paraglide compiler, Orval, Vitest, Playwright, Biome, `vite build` and `tsc` all ran without the `@typescript/typescript6` alias, so none is installed.
 - **Prototype boundary is a Biome rule.** `noRestrictedImports` with the patterns `**/prototypes` and `**/prototypes/**` fails on static, side-effect and dynamic imports of `prototypes/` from `src/`.
+- **Durable Objects run under `vite preview`.** A SQLite-backed `SessionObject` exported from `src/server.ts` was created, written, read and expired by alarm in a production build served by `vite preview` with `@cloudflare/vite-plugin` 1.70.1, so the D1 fallback is not needed. `nodejs_compat` stays off.
+- **The Workers runtime types are a small hand-written declaration.** `src/server/cloudflare-workers.d.ts` declares only the part of `cloudflare:workers` the app uses (the Durable Object base class, its SQL storage and `env`); the generated type file would pull the whole runtime into every type check.
 - **`pnpm-workspace.yaml` allows build scripts for `esbuild` and `workerd` only.** If pnpm reports another package asking to run a build script, stop and report; do not add it.
 - **Two pins differ from the plan.** `@tanstack/react-router` is 1.170.46 because `@tanstack/react-start` 1.169.7 depends on exactly that version and 1.169.7 does not exist for the router. `orval` is 8.48.0 because 8.49.0 was less than a day old and pnpm's minimum release age refuses it; bump it by one line once it passes the gate.
 - **Biome parses Tailwind at-rules.** `biome.json` sets `css.parser.tailwindDirectives`, without which `@theme` and `@utility` are parse errors. No rule is relaxed.
