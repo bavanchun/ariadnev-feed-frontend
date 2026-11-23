@@ -1269,7 +1269,7 @@ button.ks-chip[aria-pressed="true"]:hover {
 	gap: var(--sp-4);
 	grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
 }
-.kit-sparks .ks-sparkline {
+.kit-sparks .sparkline {
 	width: 100%;
 	height: auto;
 }

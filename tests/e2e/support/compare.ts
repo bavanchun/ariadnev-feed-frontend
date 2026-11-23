@@ -54,6 +54,11 @@ export type CompareOptions = {
 	maskIcons?: boolean;
 	pairs?: GeometryPair[];
 	session?: PrototypeOptions["session"];
+	/** Steps run on each page once both are ready and before the screenshot, such as opening a layer. */
+	prepare?: {
+		product?: (page: Page) => Promise<void>;
+		prototype?: (page: Page) => Promise<void>;
+	};
 };
 
 export type CompareResult = {
@@ -174,6 +179,11 @@ export async function compareWithPrototype(
 			opened.fontRequests(),
 			"prototype font requests answered",
 		).toBeGreaterThan(0);
+
+		await Promise.all([
+			options.prepare?.product?.(page),
+			options.prepare?.prototype?.(prototypePage),
+		]);
 
 		const maskIcons = options.maskIcons ?? true;
 		const painted = (options.masks ?? []).filter((mask) => !mask.hide);

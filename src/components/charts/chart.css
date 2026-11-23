@@ -1,0 +1,497 @@
+/*
+ * Chart styles, ported from the prototype's components.css, section 11 (".chart" through
+ * ".heatmap__legend") and the ".swatch" and ".progress" rules the charts use. Colours, radii,
+ * shadows, durations and easings are tokens. The lengths below are the prototype's own
+ * hard-coded ones (12px axis text, 10px bars, 140px tooltip, ...), copied as it has them.
+ */
+
+.chart {
+	position: relative;
+	min-width: 0;
+	display: grid;
+	gap: var(--sp-3);
+}
+.chart__plot {
+	position: relative;
+	min-width: 0;
+	touch-action: pan-y;
+	border-radius: var(--r-sm);
+}
+.chart__plot:focus-visible {
+	outline-offset: 4px;
+}
+/* The plot keeps the chart's height from the first server paint, so measuring the width after
+   mount never moves what sits below it. */
+.chart__plot svg {
+	display: block;
+	width: 100%;
+	height: 100%;
+}
+.chart__plot--auto svg {
+	height: auto;
+}
+.chart text {
+	font-family: var(--font-sans);
+	font-size: 12px; /* prototype components.css ".chart text" */
+	fill: var(--fg-3);
+}
+.chart text.chart__num {
+	font-family: var(--font-mono);
+}
+.chart text.chart__direct {
+	fill: var(--fg-2);
+	font-weight: var(--fw-semibold);
+}
+.chart__grid {
+	stroke: var(--chart-grid);
+	stroke-width: 1px;
+}
+.chart__axis {
+	stroke: var(--chart-axis);
+	stroke-width: 1px;
+}
+.chart__cross {
+	stroke: var(--fg-3);
+	stroke-width: 1px;
+	stroke-dasharray: 3 3; /* prototype ".chart__cross" */
+}
+.chart__line {
+	fill: none;
+	stroke-width: 2px;
+	stroke-linejoin: round;
+	stroke-linecap: round;
+}
+.chart__marker {
+	stroke: var(--surface-1);
+	stroke-width: 2px;
+}
+.chart__legend {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--sp-2) var(--sp-4);
+	font-size: var(--fs-sm);
+	color: var(--fg-2);
+}
+.chart__legend-item {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px; /* prototype ".chart__legend-item" */
+}
+.chart__swatch {
+	display: inline-block;
+	width: 10px; /* prototype ".swatch" */
+	height: 10px;
+	border-radius: var(--r-tick);
+	background: var(--cc, var(--fg-3));
+	flex: none;
+}
+.chart__swatch--line {
+	height: 2px; /* prototype ".swatch--line" */
+	width: 14px;
+	border-radius: var(--r-hair);
+}
+
+/* The tooltip is the chart's own positioned element. It follows the pointer or the arrow keys
+   with no easing; only its opacity eases. */
+.chart__tip {
+	position: absolute;
+	top: 0;
+	left: 0;
+	z-index: 2;
+	min-width: 140px; /* prototype ".chart__tip" */
+	padding: var(--sp-2) 10px;
+	border: 1px solid var(--line-2);
+	border-radius: var(--r-md);
+	background: var(--surface-4);
+	box-shadow: var(--shadow-2);
+	font-size: var(--fs-xs);
+	pointer-events: none;
+	opacity: 0;
+	transition: opacity var(--dur-1) var(--ease-out);
+}
+.chart__tip.is-on {
+	opacity: 1;
+}
+.chart__tip-title {
+	color: var(--fg-2);
+	margin-bottom: 4px;
+	white-space: nowrap;
+}
+.chart__tip-row {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	white-space: nowrap;
+	color: var(--fg);
+}
+.chart__tip-row .t-num {
+	margin-left: auto;
+	padding-left: var(--sp-3);
+}
+
+.hbars {
+	display: grid;
+	gap: 10px; /* prototype ".hbars" */
+}
+.hbar {
+	display: grid;
+	grid-template-columns: minmax(0, 9rem) minmax(0, 1fr) auto;
+	align-items: center;
+	gap: var(--sp-3);
+	font-size: var(--fs-sm);
+}
+.hbar__label {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	color: var(--fg-2);
+}
+.hbar__track {
+	position: relative;
+	height: 10px; /* prototype ".hbar__track" */
+}
+.hbar__fill {
+	position: absolute;
+	left: 0;
+	top: 0;
+	bottom: 0;
+	border-radius: 0 var(--r-xs) var(--r-xs) 0;
+	background: var(--cc, var(--data-1));
+	transform-origin: left;
+}
+.hbar__value {
+	font-family: var(--font-mono);
+	font-variant-numeric: tabular-nums;
+	color: var(--fg);
+	text-align: right;
+}
+.hbar.is-dim .hbar__fill {
+	opacity: 0.35;
+}
+@media (max-width: 479px) {
+	.hbar {
+		grid-template-columns: minmax(0, 6.5rem) minmax(0, 1fr) auto;
+	}
+}
+
+.donut {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: var(--sp-5);
+}
+.donut__figure {
+	position: relative;
+	flex: none;
+}
+.donut__figure svg {
+	display: block;
+}
+.donut__center {
+	position: absolute;
+	inset: 0;
+	display: grid;
+	place-content: center;
+	text-align: center;
+	pointer-events: none;
+}
+.donut__value {
+	font-family: var(--font-mono);
+	font-size: var(--fs-xl);
+	font-weight: var(--fw-semibold);
+	letter-spacing: -0.02em;
+}
+.donut__label {
+	font-size: var(--fs-xs);
+	color: var(--fg-3);
+	max-width: 10ch;
+}
+.donut__legend {
+	flex: 1;
+	min-width: 160px; /* prototype ".donut__legend" */
+	display: grid;
+	gap: 6px;
+	list-style: none;
+	margin: 0;
+	padding: 0;
+}
+.donut__legend li {
+	font-size: var(--fs-sm);
+	border-radius: var(--r-xs);
+}
+.donut__row {
+	display: grid;
+	grid-template-columns: auto minmax(0, 1fr) auto auto;
+	align-items: center;
+	gap: var(--sp-2);
+	width: 100%;
+	padding: 0;
+	border: 0;
+	border-radius: inherit;
+	background: none;
+	color: inherit;
+	font: inherit;
+	text-align: start;
+	cursor: default;
+}
+.donut__legend li.is-dim {
+	opacity: 0.45;
+}
+.donut__seg {
+	transition: opacity var(--dur-1) var(--ease-out);
+}
+
+.meter {
+	display: grid;
+	gap: 6px;
+	min-width: 0;
+}
+.meter__head {
+	display: flex;
+	align-items: baseline;
+	justify-content: space-between;
+	gap: var(--sp-3);
+	font-size: var(--fs-sm);
+}
+.meter__label {
+	color: var(--fg-2);
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	min-width: 0;
+}
+.meter__label--neg .meter__tone {
+	color: var(--neg-text);
+}
+.meter__label--warn .meter__tone {
+	color: var(--warn-text);
+}
+.meter__value {
+	font-family: var(--font-mono);
+	font-variant-numeric: tabular-nums;
+	color: var(--fg);
+	white-space: nowrap;
+}
+.meter__track {
+	position: relative;
+	height: 10px; /* prototype ".progress--lg" */
+	border-radius: var(--r-full);
+	background: var(--surface-4);
+	overflow: hidden;
+}
+.meter__bar {
+	position: absolute;
+	inset: 0;
+	border-radius: inherit;
+	background: var(--meter-colour, var(--brand));
+	transform: translateX(calc((var(--value, 0) - 1) * 100%));
+	transition: transform var(--dur-3) var(--ease-out);
+}
+.meter--warn {
+	--meter-colour: var(--warn);
+}
+.meter--neg {
+	--meter-colour: var(--neg);
+}
+
+.heatmap__legend {
+	display: flex;
+	align-items: center;
+	justify-content: flex-end;
+	gap: 4px;
+	font-size: var(--fs-xs);
+	color: var(--fg-3);
+}
+.heatmap__legend i {
+	width: 10px; /* prototype ".heatmap__legend i" */
+	height: 10px;
+	border-radius: var(--r-mark);
+	display: inline-block;
+}
+
+/*
+ * Entrance, once, the first time a chart is seen. The chart waits hidden while it is below the
+ * fold, then lines are drawn in left to right, bars grow from the baseline and the ring sweeps
+ * round from the top, all at --dur-4 ease-out. Reduced motion collapses the duration token, and
+ * a chart on the server paint or above the fold on load never takes this path.
+ */
+.chart[data-entrance="pending"] .chart__draw {
+	clip-path: inset(0 100% 0 0);
+}
+.chart[data-entrance="play"] .chart__draw {
+	animation: chart-draw var(--dur-4) var(--ease-out) both;
+}
+.chart__bar {
+	transform-box: fill-box;
+	transform-origin: 50% 100%;
+}
+.chart[data-entrance="pending"] .chart__bar {
+	transform: scaleY(0);
+}
+.chart[data-entrance="play"] .chart__bar {
+	animation: chart-grow var(--dur-4) var(--ease-out) both;
+}
+.chart[data-entrance="pending"] .hbar__fill {
+	transform: scaleX(0);
+}
+.chart[data-entrance="play"] .hbar__fill {
+	animation: chart-grow-across var(--dur-4) var(--ease-out) both;
+}
+.chart[data-entrance="pending"] .donut__figure svg {
+	clip-path: polygon(50% 50%, 50% -50%, 50% -50%);
+}
+.chart[data-entrance="play"] .donut__figure svg {
+	animation: chart-sweep var(--dur-4) var(--ease-out) both;
+}
+@keyframes chart-draw {
+	from {
+		clip-path: inset(0 100% 0 0);
+	}
+	to {
+		clip-path: inset(0 0 0 0);
+	}
+}
+@keyframes chart-grow {
+	from {
+		transform: scaleY(0);
+	}
+	to {
+		transform: scaleY(1);
+	}
+}
+@keyframes chart-grow-across {
+	from {
+		transform: scaleX(0);
+	}
+	to {
+		transform: scaleX(1);
+	}
+}
+@keyframes chart-sweep {
+	from {
+		clip-path: polygon(
+			50% 50%,
+			50% -50%,
+			50% -50%,
+			50% -50%,
+			50% -50%,
+			50% -50%,
+			50% -50%,
+			50% -50%,
+			50% -50%,
+			50% -50%
+		);
+	}
+	12.5% {
+		clip-path: polygon(
+			50% 50%,
+			50% -50%,
+			120.71% -20.71%,
+			120.71% -20.71%,
+			120.71% -20.71%,
+			120.71% -20.71%,
+			120.71% -20.71%,
+			120.71% -20.71%,
+			120.71% -20.71%,
+			120.71% -20.71%
+		);
+	}
+	25% {
+		clip-path: polygon(
+			50% 50%,
+			50% -50%,
+			120.71% -20.71%,
+			150% 50%,
+			150% 50%,
+			150% 50%,
+			150% 50%,
+			150% 50%,
+			150% 50%,
+			150% 50%
+		);
+	}
+	37.5% {
+		clip-path: polygon(
+			50% 50%,
+			50% -50%,
+			120.71% -20.71%,
+			150% 50%,
+			120.71% 120.71%,
+			120.71% 120.71%,
+			120.71% 120.71%,
+			120.71% 120.71%,
+			120.71% 120.71%,
+			120.71% 120.71%
+		);
+	}
+	50% {
+		clip-path: polygon(
+			50% 50%,
+			50% -50%,
+			120.71% -20.71%,
+			150% 50%,
+			120.71% 120.71%,
+			50% 150%,
+			50% 150%,
+			50% 150%,
+			50% 150%,
+			50% 150%
+		);
+	}
+	62.5% {
+		clip-path: polygon(
+			50% 50%,
+			50% -50%,
+			120.71% -20.71%,
+			150% 50%,
+			120.71% 120.71%,
+			50% 150%,
+			-20.71% 120.71%,
+			-20.71% 120.71%,
+			-20.71% 120.71%,
+			-20.71% 120.71%
+		);
+	}
+	75% {
+		clip-path: polygon(
+			50% 50%,
+			50% -50%,
+			120.71% -20.71%,
+			150% 50%,
+			120.71% 120.71%,
+			50% 150%,
+			-20.71% 120.71%,
+			-50% 50%,
+			-50% 50%,
+			-50% 50%
+		);
+	}
+	87.5% {
+		clip-path: polygon(
+			50% 50%,
+			50% -50%,
+			120.71% -20.71%,
+			150% 50%,
+			120.71% 120.71%,
+			50% 150%,
+			-20.71% 120.71%,
+			-50% 50%,
+			-20.71% -20.71%,
+			-20.71% -20.71%
+		);
+	}
+	to {
+		clip-path: polygon(
+			50% 50%,
+			50% -50%,
+			120.71% -20.71%,
+			150% 50%,
+			120.71% 120.71%,
+			50% 150%,
+			-20.71% 120.71%,
+			-50% 50%,
+			-20.71% -20.71%,
+			50% -50%
+		);
+	}
+}

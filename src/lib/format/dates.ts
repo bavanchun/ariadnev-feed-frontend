@@ -8,7 +8,8 @@ export type DateStyle =
 	| "month"
 	| "time"
 	| "datetime"
-	| "weekday";
+	| "weekday"
+	| "monthName";
 
 const dateStyles: Record<DateStyle, Intl.DateTimeFormatOptions> = {
 	short: { day: "2-digit", month: "2-digit", year: "numeric" },
@@ -25,6 +26,7 @@ const dateStyles: Record<DateStyle, Intl.DateTimeFormatOptions> = {
 		hour12: false,
 	},
 	weekday: { weekday: "short" },
+	monthName: { month: "short" },
 };
 
 export type DateLike = Date | number | string;

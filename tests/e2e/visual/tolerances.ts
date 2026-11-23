@@ -21,6 +21,7 @@ export const tolerances = {
 		maxRatio: 0.015,
 		reason: "Lucide geometry differs from the prototype's hand-drawn paths.",
 	},
+	"kit-charts": { maxRatio: 0.01, reason: "anti-aliased SVG strokes" },
 } as const satisfies Record<string, Tolerance>;
 
 export type ToleranceTarget = keyof typeof tolerances;
