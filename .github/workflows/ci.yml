@@ -75,6 +75,9 @@ jobs:
     timeout-minutes: 20
     permissions:
       contents: read
+    container:
+      image: mcr.microsoft.com/playwright:v1.65.1-noble@sha256:1507cbfc550a63a6b7396791ca4f00df17beb56342d2447b3f106c306f525579 # v1.65.1-noble
+      options: --user 1001
     strategy:
       fail-fast: false
       matrix:
@@ -86,8 +89,12 @@ jobs:
           persist-credentials: false
       - name: Set up
         uses: ./.github/actions/setup
-      - name: Install Chromium
-        run: pnpm exec playwright install --with-deps chromium
+      - name: Node.js and pnpm match the pins
+        run: |
+          set -euo pipefail
+          echo "node $(node --version), pnpm $(pnpm --version)"
+          [ "$(node --version)" = "v$(tr -d '[:space:]' < .nvmrc)" ]
+          [ "$(pnpm --version)" = "$(node -p "require('./package.json').packageManager.split('@')[1]")" ]
       - name: End-to-end tests
         env:
           SHARD_INDEX: ${{ strategy.job-index }}
