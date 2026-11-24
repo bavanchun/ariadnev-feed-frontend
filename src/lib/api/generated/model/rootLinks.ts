@@ -9,4 +9,7 @@ import type { Link } from './link.ts';
 
 export interface RootLinks {
   self: Link;
+  feedItems: Link;
+  me: Link;
+  openidConfiguration: Link;
 }
