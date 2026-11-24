@@ -27,6 +27,7 @@ import { Route as AppSearchRouteImport } from './routes/_app/search'
 import { Route as BareIndexRouteImport } from './routes/_bare/index'
 import { Route as BareCheckEmailRouteImport } from './routes/_bare/check-email'
 import { Route as BareForgotPasswordRouteImport } from './routes/_bare/forgot-password'
+import { Route as BareOfflineRouteImport } from './routes/_bare/offline'
 import { Route as BareOnboardingRouteImport } from './routes/_bare/onboarding'
 import { Route as BareResetPasswordRouteImport } from './routes/_bare/reset-password'
 import { Route as BareSignInRouteImport } from './routes/_bare/sign-in'
@@ -136,6 +137,11 @@ const BareCheckEmailRoute = BareCheckEmailRouteImport.update({
 const BareForgotPasswordRoute = BareForgotPasswordRouteImport.update({
   id: '/forgot-password',
   path: '/forgot-password',
+  getParentRoute: () => BareRoute,
+} as any)
+const BareOfflineRoute = BareOfflineRouteImport.update({
+  id: '/offline',
+  path: '/offline',
   getParentRoute: () => BareRoute,
 } as any)
 const BareOnboardingRoute = BareOnboardingRouteImport.update({
@@ -271,6 +277,7 @@ export interface FileRoutesByFullPath {
   '/search': typeof AppSearchRoute
   '/check-email': typeof BareCheckEmailRoute
   '/forgot-password': typeof BareForgotPasswordRoute
+  '/offline': typeof BareOfflineRoute
   '/onboarding': typeof BareOnboardingRoute
   '/reset-password': typeof BareResetPasswordRoute
   '/sign-in': typeof BareSignInRoute
@@ -311,6 +318,7 @@ export interface FileRoutesByTo {
   '/search': typeof AppSearchRoute
   '/check-email': typeof BareCheckEmailRoute
   '/forgot-password': typeof BareForgotPasswordRoute
+  '/offline': typeof BareOfflineRoute
   '/onboarding': typeof BareOnboardingRoute
   '/reset-password': typeof BareResetPasswordRoute
   '/sign-in': typeof BareSignInRoute
@@ -354,6 +362,7 @@ export interface FileRoutesById {
   '/_app/search': typeof AppSearchRoute
   '/_bare/check-email': typeof BareCheckEmailRoute
   '/_bare/forgot-password': typeof BareForgotPasswordRoute
+  '/_bare/offline': typeof BareOfflineRoute
   '/_bare/onboarding': typeof BareOnboardingRoute
   '/_bare/reset-password': typeof BareResetPasswordRoute
   '/_bare/sign-in': typeof BareSignInRoute
@@ -397,6 +406,7 @@ export interface FileRouteTypes {
     | '/search'
     | '/check-email'
     | '/forgot-password'
+    | '/offline'
     | '/onboarding'
     | '/reset-password'
     | '/sign-in'
@@ -437,6 +447,7 @@ export interface FileRouteTypes {
     | '/search'
     | '/check-email'
     | '/forgot-password'
+    | '/offline'
     | '/onboarding'
     | '/reset-password'
     | '/sign-in'
@@ -479,6 +490,7 @@ export interface FileRouteTypes {
     | '/_app/search'
     | '/_bare/check-email'
     | '/_bare/forgot-password'
+    | '/_bare/offline'
     | '/_bare/onboarding'
     | '/_bare/reset-password'
     | '/_bare/sign-in'
@@ -640,6 +652,13 @@ declare module '@tanstack/react-router' {
       path: '/forgot-password'
       fullPath: '/forgot-password'
       preLoaderRoute: typeof BareForgotPasswordRouteImport
+      parentRoute: typeof BareRoute
+    }
+    '/_bare/offline': {
+      id: '/_bare/offline'
+      path: '/offline'
+      fullPath: '/offline'
+      preLoaderRoute: typeof BareOfflineRouteImport
       parentRoute: typeof BareRoute
     }
     '/_bare/onboarding': {
@@ -891,6 +910,7 @@ const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)
 interface BareRouteChildren {
   BareCheckEmailRoute: typeof BareCheckEmailRoute
   BareForgotPasswordRoute: typeof BareForgotPasswordRoute
+  BareOfflineRoute: typeof BareOfflineRoute
   BareOnboardingRoute: typeof BareOnboardingRoute
   BareResetPasswordRoute: typeof BareResetPasswordRoute
   BareSignInRoute: typeof BareSignInRoute
@@ -901,6 +921,7 @@ interface BareRouteChildren {
 const BareRouteChildren: BareRouteChildren = {
   BareCheckEmailRoute: BareCheckEmailRoute,
   BareForgotPasswordRoute: BareForgotPasswordRoute,
+  BareOfflineRoute: BareOfflineRoute,
   BareOnboardingRoute: BareOnboardingRoute,
   BareResetPasswordRoute: BareResetPasswordRoute,
   BareSignInRoute: BareSignInRoute,

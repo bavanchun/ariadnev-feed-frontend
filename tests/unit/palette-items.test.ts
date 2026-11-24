@@ -203,6 +203,31 @@ describe("palette groups", () => {
 		expect(ids(groups, "commands") ?? []).not.toContain("theme");
 	});
 
+	it("lists a command only while its available check passes", () => {
+		const gated = (available: () => boolean) =>
+			buildPaletteGroups({
+				...base,
+				viewer: member,
+				query: "install",
+				commands: [
+					...commands,
+					command("install", "Cài đặt ứng dụng", { available }),
+				],
+			});
+		expect(
+			ids(
+				gated(() => true),
+				"commands",
+			),
+		).toContain("install");
+		expect(
+			ids(
+				gated(() => false),
+				"commands",
+			) ?? [],
+		).not.toContain("install");
+	});
+
 	it("drops a remembered command the visitor may no longer use", () => {
 		const groups = buildPaletteGroups({
 			...base,

@@ -1,7 +1,7 @@
 ---
 
 source: README.md
-source_sha256: 9b772f68beb186b017d663af5fa95e7a66e46b76975df9d5fec771773797f74f
+source_sha256: 7e22afe6c2905f71f9db43775a01e82f29b0469a4454441b6eed483776e13f38
 ---
 
 # Frontend AriadnevFeed
@@ -113,6 +113,20 @@ E2E_PORT=4110 PROTOTYPE_PORT=4111 pnpm playwright test        # cổng khác, kh
 ```
 
 Mỗi phép so ghi ảnh prototype, sản phẩm và ảnh khác biệt vào báo cáo HTML (`playwright-report/`) và, để xem nhanh, vào `test-results/fidelity/`. Cả hai thư mục đều bị git bỏ qua.
+
+## Ứng dụng cài đặt được
+
+Ứng dụng là một PWA: web manifest, icon, service worker và trang ngoại tuyến. Mọi thứ nằm trong `src/pwa/`, trừ các file mà trình duyệt cần ở địa chỉ cố định (`public/manifest.webmanifest`, `public/icons/`).
+
+- **Build.** `@serwist/vite` 9.5.15 build `src/pwa/sw.ts` thành `dist/client/sw.js` và điền danh sách precache bằng các script, style và font đã băm tên trong `dist/client`. Plugin bỏ qua bước của chính nó khi build cấp cao nhất là build server, đúng như khi dùng plugin Cloudflare, nên `vite.config.ts` tự gọi bộ sinh của plugin sau khi môi trường client được ghi. Đường dẫn truyền vào phải là đường dẫn tuyệt đối. `/sw.js` được phục vụ từ gốc site nên phạm vi của nó là `/`.
+- **Worker xử lý gì.** Chỉ các file build đã precache và các lần điều hướng trang. Lời gọi server function hay API không bao giờ đi qua nó, nên không thể vào cache. Điều hướng đi mạng trước với giới hạn 3 giây; khi mạng không trả lời, trình duyệt được chuyển đến `/offline?to=<trang>`, và worker phục vụ trang đó từ cache của mình. Trang ngoại tuyến được lưu lúc cài đặt từ một request không có cookie.
+- **Được lưu gì.** Chỉ trang digest công khai, trong cache `digest-pages` (tối đa 14 mục, 14 ngày), và chỉ khi response mang `X-AV-Cacheable: public`. Response có `Cache-Control: private` hoặc `no-store`, có `Set-Cookie`, là chuyển hướng, hoặc thuộc đường dẫn dưới `/auth`, `/account`, `/admin`, `/api`, `/_serverFn` đều bị từ chối, bất kể còn mang gì khác. Các luật là hàm thuần trong `src/pwa/cache-rules.ts`, có unit test. Chưa route nào đặt header này; các route digest sẽ đặt nó cho request không có phiên.
+- **Cập nhật.** Worker không bao giờ tự bỏ qua trạng thái chờ. Khi có phiên bản mới đang chờ, một toast báo kèm nút Tải lại; Tải lại kích hoạt nó và nạp lại trang. Việc đăng ký diễn ra sau khi trang tải xong và chỉ ở bản build production, nên `pnpm dev` không có worker.
+- **Cài đặt.** Lời nhắc cài đặt của trình duyệt được giữ lại khi nó phát ra và đưa ra dưới tên "Cài đặt ứng dụng" trong menu tài khoản và bảng lệnh; trên Safari của iPhone và iPad, vốn không có lời nhắc này, cùng hành động đó mở hộp thoại với ba bước. Không có gì hiện lên khi người dùng chưa yêu cầu. Mất mạng hiện một toast lịch sự; có mạng lại thì không hiện gì.
+- **Icon.** `node scripts/render-app-icons.mjs` vẽ logo thương hiệu bằng Playwright vào `public/icons/` (192, 512, maskable 512 và icon màn hình chính 180 px), dùng màu của theme tối trong `tokens.css`. Các PNG được commit; chỉ chạy script khi logo đổi.
+- **Màu.** `public/manifest.webmanifest` giữ màu nền tối dưới dạng giá trị thô vì JSON không đọc được token; `tests/unit/pwa-manifest.test.ts` đỏ khi nó khác `tokens.css`. Các thẻ meta `theme-color` được đọc từ `tokens.css` lúc build.
+
+Để thử ngoại tuyến: `pnpm build && pnpm preview`, mở ứng dụng trong Chromium, chờ worker active (panel Application, Service Workers), rồi chuyển mạng sang Offline trong panel Network và mở một trang khác. Các test end-to-end trong `tests/e2e/pwa/` làm đúng như vậy bằng Playwright.
 
 ## Các quyết định đã chốt khi dựng khung
 

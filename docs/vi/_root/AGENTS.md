@@ -1,7 +1,7 @@
 ---
 
 source: AGENTS.md
-source_sha256: 1befe9db7498a2da48320fd3a8e8c0c879302dd1a3ee18ce709289611ca20d97
+source_sha256: 55ca7ea709c6e9cef7c46bed6e0b4005471714c871cbefca7bfbbb1c51fb12c2
 ---
 
 # Frontend AriadnevFeed
@@ -21,18 +21,19 @@ Repo này là một trong bốn repo (workspace, backend, frontend, infra). Bộ
 
 Chạy bằng phiên bản Node trong `.nvmrc`; pnpm tự chuyển sang phiên bản đã ghim trong `package.json`.
 
-| Lệnh                             | Việc làm                                                           |
-| -------------------------------- | ------------------------------------------------------------------ |
-| `pnpm install --frozen-lockfile` | Cài các phụ thuộc đã khoá và biên dịch message                     |
-| `pnpm dev`                       | Máy chủ phát triển ở cổng 3000                                     |
-| `pnpm biome ci`                  | Kiểm lint và định dạng                                             |
-| `pnpm tsc --noEmit`              | Kiểm kiểu                                                          |
-| `pnpm vitest run`                | Test đơn vị                                                        |
-| `pnpm build`                     | Bản build production cho Workers                                   |
-| `pnpm playwright test`           | Test end-to-end, độ khớp và axe (`E2E_PORT`, `PROTOTYPE_PORT`)     |
-| `pnpm api:generate`              | Sinh lại client từ `openapi/v1.json`                               |
-| `pnpm api:sync`                  | Lấy hợp đồng từ nhánh `develop` của backend rồi sinh lại           |
-| `pnpm check:packages`            | Đối chiếu tên gói và giấy phép với các danh sách policy dùng chung |
+| Lệnh                                | Việc làm                                                           |
+| ----------------------------------- | ------------------------------------------------------------------ |
+| `pnpm install --frozen-lockfile`    | Cài các phụ thuộc đã khoá và biên dịch message                     |
+| `pnpm dev`                          | Máy chủ phát triển ở cổng 3000                                     |
+| `pnpm biome ci`                     | Kiểm lint và định dạng                                             |
+| `pnpm tsc --noEmit`                 | Kiểm kiểu                                                          |
+| `pnpm vitest run`                   | Test đơn vị                                                        |
+| `pnpm build`                        | Bản build production cho Workers                                   |
+| `pnpm playwright test`              | Test end-to-end, độ khớp và axe (`E2E_PORT`, `PROTOTYPE_PORT`)     |
+| `pnpm api:generate`                 | Sinh lại client từ `openapi/v1.json`                               |
+| `pnpm api:sync`                     | Lấy hợp đồng từ nhánh `develop` của backend rồi sinh lại           |
+| `node scripts/render-app-icons.mjs` | Vẽ icon ứng dụng vào `public/icons/` (chỉ khi logo đổi)            |
+| `pnpm check:packages`               | Đối chiếu tên gói và giấy phép với các danh sách policy dùng chung |
 
 ## Cấu trúc
 
@@ -45,6 +46,7 @@ Chạy bằng phiên bản Node trong `.nvmrc`; pnpm tự chuyển sang phiên b
 | `src/lib/`                  | `cn.ts`, `theme/`, `motion/` (provider, token, cookie) và `format/` (số, ngày)                                       |
 | `src/lib/api/`              | `client.ts` chỉ chạy ở server (hàm request phía sau Orval), `hal.ts`, `problem.ts`, `features.ts`, `availability.ts` |
 | `src/lib/query/`            | Mặc định của `QueryClient`, server function availability và session, `useFeature`, `useSession`                      |
+| `src/pwa/`                  | Mã nguồn service worker, luật cache, đăng ký, hành động cài đặt và trang ngoại tuyến; `public/` giữ manifest và icon |
 | `src/server/`               | Chỉ chạy ở server: env, request middleware, CSRF, security header, kho phiên và Durable Object của nó                |
 | `src/i18n/messages/`        | Bộ message theo mảng, `<mảng>/vi.json` và `en.json`; `src/i18n/paraglide/` do máy sinh, không commit                 |
 | `src/lib/api/generated/`    | Client Orval và schema Zod; do máy sinh, không sửa tay                                                               |
@@ -62,6 +64,7 @@ Chạy bằng phiên bản Node trong `.nvmrc`; pnpm tự chuyển sang phiên b
 - Trình duyệt không bao giờ gọi backend và không bao giờ thấy token. Gọi API từ server function qua client được sinh, trả view model, và không bao giờ import `src/server/**` hay `src/lib/api/client.ts` từ code client (build sẽ thất bại nếu làm vậy). Tên biến môi trường, các chế độ và cookie phiên nằm ở [README](README.md#phía-server-dữ-liệu-phiên-và-các-lớp-bảo-vệ-request).
 - Màn hình hỏi `useFeature(feature)` xem API có cung cấp tính năng không, và hiển thị trạng thái không khả dụng đã thiết kế khi không; tính năng mới chỉ thêm một quan hệ vào `src/lib/api/features.ts`.
 - Mọi request thay đổi trạng thái cần header `X-CSRF-Token` của phiên. Phiên chỉ do đăng nhập tạo ra.
+- Service worker chỉ lưu response khi server đánh dấu `X-AV-Cacheable: public`, và không bao giờ lưu response `private` hay `no-store`, có đặt cookie, hoặc thuộc `/auth`, `/account`, `/admin`, `/api`, `/_serverFn`. Các luật nằm ở `src/pwa/cache-rules.ts`; chỉ đổi cùng với test của chúng. Cách thử worker ngoại tuyến có ở [README](README.md#ứng-dụng-cài-đặt-được).
 - Định dạng số và ngày bằng `src/lib/format/`, không dùng `Intl` trong component. Làm animation bằng các phần tử `m.*` từ `motion/react-m` bên trong `MotionProvider`, và đọc thời lượng, easing từ `src/lib/motion/tokens.ts`.
 - Client trong `src/lib/api/generated/` được sinh lại, không sửa tay. Job CI `contract` đỏ khi có bất kỳ khác biệt nào.
 - Không file nào trong `src/` import từ `prototypes/`; Biome làm hỏng build khi có.

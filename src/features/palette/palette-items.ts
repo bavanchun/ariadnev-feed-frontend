@@ -134,7 +134,10 @@ export function buildPaletteGroups(input: PaletteInput): PaletteGroup[] {
 	const pages = routeManifest.filter((route) => listable(route, viewer));
 	const mainPages = pages.filter((route) => !isKit(route));
 	const kitPages = pages.filter(isKit);
-	const usable = commands.filter((command) => allowed(command.access, viewer));
+	const usable = commands.filter(
+		(command) =>
+			allowed(command.access, viewer) && (command.available?.() ?? true),
+	);
 	const asCommand = (command: Command) => commandItem(command, [], singleKey);
 	const pageItem = (route: RouteEntry): PaletteItem => ({
 		value: `page:${route.id}`,

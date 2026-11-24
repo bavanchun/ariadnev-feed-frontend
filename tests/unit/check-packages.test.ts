@@ -124,3 +124,58 @@ test("a bare exception entry cannot approve a WITH combination", () => {
 	expect(result.status, result.stderr).toBe(1);
 	expect(result.stderr).toContain("is not on the standalone list");
 });
+
+function checkVersions(
+	all: Record<string, { name: string; versions: string[] }[]>,
+	prod: Record<string, { name: string; versions: string[] }[]>,
+) {
+	return spawnSync("bash", ["scripts/check-packages.sh"], {
+		encoding: "utf8",
+		env: {
+			...process.env,
+			PATH: [fixture, process.env.PATH].join(delimiter),
+			POLICY_DIR: fixture,
+			LICENCE_REPORT: JSON.stringify(all),
+			PROD_LICENCE_REPORT: JSON.stringify(prod),
+		},
+	});
+}
+
+test("holds a name to the tier of each version: a development-only version may use a standalone licence", () => {
+	const result = checkVersions(
+		{
+			MIT: [{ name: "shared", versions: ["5.1.1"] }],
+			"GPL-3.0-only": [{ name: "shared", versions: ["11.5.3"] }],
+		},
+		{ MIT: [{ name: "shared", versions: ["5.1.1"] }] },
+	);
+	expect(result.status, result.stderr).toBe(0);
+});
+
+test("fails a standalone-only licence once that version is also in production", () => {
+	const result = checkVersions(
+		{
+			MIT: [{ name: "shared", versions: ["5.1.1"] }],
+			"GPL-3.0-only": [{ name: "shared", versions: ["11.5.3"] }],
+		},
+		{
+			MIT: [{ name: "shared", versions: ["5.1.1"] }],
+			"GPL-3.0-only": [{ name: "shared", versions: ["11.5.3"] }],
+		},
+	);
+	expect(result.status, result.stderr).toBe(1);
+	expect(result.stderr).toContain(
+		"shared@11.5.3: licence GPL-3.0-only is not on the library list",
+	);
+});
+
+test("a denied licence fails a development-only version too", () => {
+	const result = checkVersions(
+		{ "BUSL-1.1": [{ name: "tool", versions: ["1.0.0"] }] },
+		{},
+	);
+	expect(result.status, result.stderr).toBe(1);
+	expect(result.stderr).toContain(
+		"tool@1.0.0: licence BUSL-1.1 is not on the standalone list",
+	);
+});

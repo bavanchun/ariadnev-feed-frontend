@@ -3,8 +3,9 @@
 #
 #   1. A package whose name is on the npm deny list fails, at every version.
 #   2. A package whose licence is not on the allow list fails. Packages reachable from
-#      `dependencies` are linked into the shipped code and are held to the [library] tier;
-#      the rest are tools that only run during development and build, held to the
+#      `dependencies` are linked into the shipped code and are held to the [library] tier,
+#      decided per name and version (a name can be a library at one version and a tool at
+#      another); the rest are tools that only run during development and build, held to the
 #      [standalone] tier.
 #
 # Usage: scripts/check-packages.sh
@@ -55,9 +56,9 @@ flatten() {
   jq '[to_entries[] | .key as $licence | .value[] | {name, licence: $licence, versions}]' "$1"
 }
 flatten "$tmp/all.json" >"$tmp/all-flat.json"
-flatten "$tmp/prod.json" | jq '[.[].name] | unique' >"$tmp/prod-names.json"
+flatten "$tmp/prod.json" | jq '[.[] | .name as $n | .versions[] | "\($n)@\(.)"] | unique' >"$tmp/prod-versions.json"
 
-node scripts/check-package-policy.js "$tmp/all-flat.json" "$tmp/prod-names.json" \
+node scripts/check-package-policy.js "$tmp/all-flat.json" "$tmp/prod-versions.json" \
   "$library" "$standalone" "$denied" "$denied_licences" | sort -u >"$tmp/violations.txt"
 
 total=$(jq 'length' "$tmp/all-flat.json")
