@@ -101,7 +101,10 @@ jobs:
         env:
           SHARD_INDEX: ${{ strategy.job-index }}
           SHARD_TOTAL: ${{ strategy.job-total }}
-        run: pnpm playwright test --shard="$((SHARD_INDEX + 1))/${SHARD_TOTAL}"
+        run: |
+          E2E_PORT="${E2E_PORT:-$((4173 + (GITHUB_RUN_ID % 100) * 40 + SHARD_INDEX * 10))}" \
+          PROTOTYPE_PORT="${PROTOTYPE_PORT:-$((4174 + (GITHUB_RUN_ID % 100) * 40 + SHARD_INDEX * 10))}" \
+          pnpm playwright test --shard="$((SHARD_INDEX + 1))/${SHARD_TOTAL}"
       - name: Upload the report of a failed shard
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
