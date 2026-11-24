@@ -1,4 +1,4 @@
-import { test } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 import { compareWithPrototype, type ViewportName } from "../support/compare";
 import type { GeometryPair } from "../support/geometry";
 import type { Locale, Theme } from "../support/prototype";
@@ -50,6 +50,12 @@ const prepare = {
 		const charts = page.locator("#kit-charts .chart");
 		for (let index = 0; index < (await charts.count()); index++) {
 			await charts.nth(index).scrollIntoViewIfNeeded();
+			// A chart plays when the browser renders a frame with it on screen. Scrolling on at once
+			// could pass it by between two frames, and it would then wait for ever.
+			await expect(charts.nth(index)).not.toHaveAttribute(
+				"data-entrance",
+				"pending",
+			);
 		}
 		await page
 			.locator('#kit-charts .chart[data-entrance="pending"]')
