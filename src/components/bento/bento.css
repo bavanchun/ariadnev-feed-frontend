@@ -1,0 +1,215 @@
+/*
+ * The bento grid frame: the grid itself, the tile card, and the edit-mode controls.
+ * Ported from prototypes/depth-v2/screens/core.css, section "2 Home" (.core-bento, .core-tile,
+ * .bento-handle, .bento-remove, .bento-resize and the edit-mode rules). The prototype's own
+ * hard-coded lengths (the 32px control, the 28px head) stay as they are there.
+ */
+
+/* The frame is the container the columns are chosen from. The browser reads the width after the
+   page has loaded, so until then the stylesheet picks the column count, each tile's width and
+   the phone grid's fit-to-content rows from the width the grid is drawn at. The breakpoints are
+   the ones `columnsForWidth` uses: 12 columns from 900px, 8 from 560px, otherwise 4. Once the
+   width is read the inline styles take over with the same values. */
+.bento-frame {
+	container: bento-frame / inline-size;
+}
+.bento {
+	grid-template-columns: repeat(12, minmax(0, 1fr));
+}
+.bento-tile {
+	grid-column: span var(--span-12);
+	grid-row: span var(--rows);
+}
+@container bento-frame (max-width: 899px) {
+	.bento {
+		grid-template-columns: repeat(8, minmax(0, 1fr));
+	}
+	.bento-tile {
+		grid-column: span var(--span-8);
+	}
+}
+@container bento-frame (max-width: 559px) {
+	.bento {
+		grid-template-columns: repeat(4, minmax(0, 1fr));
+	}
+	.bento-tile {
+		grid-column: span var(--span-4);
+	}
+	.bento.is-single-phone .bento-tile {
+		grid-row: auto;
+	}
+	.bento.is-single-phone .bento-tile > .bento-body {
+		height: auto;
+	}
+}
+
+/* Minimum row height in rem so rows scale with the text; rows grow with their content. */
+.bento {
+	display: grid;
+	grid-auto-flow: row dense;
+	grid-auto-rows: minmax(var(--bento-row), auto);
+	gap: var(--bento-gap);
+	min-width: 0;
+	--bento-row: 5.5rem;
+	--bento-ctl: 32px;
+}
+@media (pointer: coarse) {
+	.bento {
+		--bento-ctl: var(--hit-min);
+	}
+}
+
+.bento-tile {
+	position: relative;
+	min-width: 0;
+	overflow: hidden;
+	border: 1px solid var(--line-1);
+	border-radius: var(--r-lg);
+	background: var(--surface-1);
+	box-shadow: inset 0 1px 0 0 var(--highlight);
+	color: var(--fg);
+	transition:
+		border-color var(--dur-2) var(--ease-out),
+		box-shadow var(--dur-2) var(--ease-out);
+}
+.bento-tile > .bento-body {
+	height: 100%;
+	min-height: 0;
+	container-type: inline-size;
+}
+.bento-tile :focus-visible {
+	outline-offset: -2px;
+}
+
+/* Edit mode: a control row on top (move, size, remove), the title on its own line under it,
+   the content dimmed and inert. The size badge sits in that row, so it never covers a button. */
+.bento-handle,
+.bento-remove,
+.bento-resize {
+	position: absolute;
+	z-index: 2;
+	display: grid;
+	place-items: center;
+	width: var(--bento-ctl);
+	height: var(--bento-ctl);
+	padding: 0;
+	border: 1px solid var(--line-2);
+	border-radius: var(--r-md);
+	background: var(--surface-4);
+	color: var(--fg-2);
+	box-shadow: var(--shadow-2);
+	opacity: 0;
+	pointer-events: none;
+	transform: scale(0.9);
+	touch-action: none;
+	transition:
+		opacity var(--dur-2) var(--ease-out),
+		transform var(--dur-2) var(--ease-out),
+		background-color var(--dur-1) var(--ease-out),
+		color var(--dur-1) var(--ease-out);
+}
+.bento-handle {
+	top: var(--sp-2);
+	left: var(--sp-2);
+	cursor: grab;
+}
+.bento-remove {
+	top: var(--sp-2);
+	right: var(--sp-2);
+}
+.bento-resize {
+	right: var(--sp-2);
+	bottom: var(--sp-2);
+	cursor: nwse-resize;
+}
+.bento-handle:hover,
+.bento-resize:hover {
+	background: var(--surface-3);
+	color: var(--fg);
+}
+.bento-remove:hover {
+	background: var(--neg-soft);
+	color: var(--neg-text);
+}
+.bento.is-editing .bento-handle,
+.bento.is-editing .bento-remove,
+.bento.is-editing .bento-resize,
+.bento-tile.is-lifted .bento-handle {
+	opacity: 1;
+	pointer-events: auto;
+	transform: none;
+}
+.bento.is-editing .bento-tile,
+.bento-tile.is-lifted {
+	border-style: dashed;
+	border-color: var(--line-strong);
+}
+.bento.is-editing .tile,
+.bento-tile.is-lifted .tile {
+	padding-top: calc(var(--sp-2) * 2 + var(--bento-ctl));
+}
+/* The resize corner gets a strip of its own at the bottom, so it never covers tile text. */
+.bento.is-editing:not(.is-single) .tile {
+	padding-bottom: calc(var(--sp-2) * 2 + var(--bento-ctl));
+}
+.bento.is-editing .tile-head > :not(.tile-title) {
+	display: none;
+}
+.bento.is-editing .tile-title {
+	white-space: normal;
+}
+/* Dimmed without dropping text below AA: colour drains out and the graphics fade back. */
+.bento.is-editing .tile-content {
+	filter: grayscale(1);
+}
+.bento.is-editing .tile-content :is(svg, .hbar__track) {
+	opacity: 0.5;
+}
+.bento.is-editing .bento-tile::after {
+	content: attr(data-w) " \00D7  " attr(data-h);
+	position: absolute;
+	top: var(--sp-2);
+	left: calc(var(--sp-2) * 2 + var(--bento-ctl));
+	z-index: 2;
+	display: inline-flex;
+	align-items: center;
+	height: var(--bento-ctl);
+	padding: 0 var(--sp-2);
+	border-radius: var(--r-sm);
+	background: var(--surface-3);
+	color: var(--fg-2);
+	font-family: var(--font-mono);
+	font-size: var(--fs-xs);
+	pointer-events: none;
+}
+/* One-column grid (phones): a tile is as tall as what it shows, and resizing means
+   nothing there, so the size label and resize corner go; move and remove stay. */
+.bento.is-single .bento-tile > .bento-body {
+	height: auto;
+}
+.bento.is-single.is-editing .bento-resize {
+	display: none;
+}
+.bento.is-single.is-editing .bento-tile::after {
+	content: none;
+}
+
+/* While a tile is carried, its place in the grid keeps the drop-target outline and the copy
+   under the pointer is the lifted tile. */
+.bento-tile.is-dragging {
+	opacity: 0.45;
+	outline: 2px dashed var(--brand-line);
+	outline-offset: 3px;
+}
+.bento-tile.is-lifted {
+	height: 100%;
+	box-shadow: var(--shadow-3);
+	cursor: grabbing;
+}
+.bento-tile.is-lifted .bento-handle {
+	cursor: grabbing;
+}
+.bento-tile.is-resizing {
+	outline: 2px solid var(--brand-line);
+	outline-offset: 3px;
+}
