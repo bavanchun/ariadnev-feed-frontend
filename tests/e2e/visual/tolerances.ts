@@ -13,6 +13,7 @@ import { actionsTolerances } from "./tolerances/actions";
 import { chartsTolerances } from "./tolerances/charts";
 import { displayTolerances } from "./tolerances/display";
 import { foundationTolerances } from "./tolerances/foundation";
+import { landingAuthTolerances } from "./tolerances/landing-auth";
 import { overlaysTolerances } from "./tolerances/overlays";
 import { paletteTolerances } from "./tolerances/palette";
 import { shellTolerances } from "./tolerances/shell";
@@ -24,6 +25,7 @@ export const tolerances = {
 	...chartsTolerances,
 	...displayTolerances,
 	...foundationTolerances,
+	...landingAuthTolerances,
 	...overlaysTolerances,
 	...paletteTolerances,
 	...shellTolerances,

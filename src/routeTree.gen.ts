@@ -12,9 +12,16 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as AdminRouteImport } from './routes/_admin'
 import { Route as AppRouteImport } from './routes/_app'
 import { Route as BareRouteImport } from './routes/_bare'
+import { Route as StatusRouteImport } from './routes/status'
 import { Route as AdminAdminRouteImport } from './routes/_admin/admin'
 import { Route as AppKitRouteImport } from './routes/_app/kit'
 import { Route as BareIndexRouteImport } from './routes/_bare/index'
+import { Route as BareCheckEmailRouteImport } from './routes/_bare/check-email'
+import { Route as BareForgotPasswordRouteImport } from './routes/_bare/forgot-password'
+import { Route as BareOnboardingRouteImport } from './routes/_bare/onboarding'
+import { Route as BareResetPasswordRouteImport } from './routes/_bare/reset-password'
+import { Route as BareSignInRouteImport } from './routes/_bare/sign-in'
+import { Route as BareSignUpRouteImport } from './routes/_bare/sign-up'
 import { Route as KitScreensIndexRouteImport } from './routes/kit_.screens.index'
 import { Route as KitScreensScreenIdRouteImport } from './routes/kit_.screens.$screenId'
 
@@ -28,6 +35,11 @@ const AppRoute = AppRouteImport.update({
 } as any)
 const BareRoute = BareRouteImport.update({
   id: '/_bare',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const StatusRoute = StatusRouteImport.update({
+  id: '/status',
+  path: '/status',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AdminAdminRoute = AdminAdminRouteImport.update({
@@ -45,6 +57,36 @@ const BareIndexRoute = BareIndexRouteImport.update({
   path: '/',
   getParentRoute: () => BareRoute,
 } as any)
+const BareCheckEmailRoute = BareCheckEmailRouteImport.update({
+  id: '/check-email',
+  path: '/check-email',
+  getParentRoute: () => BareRoute,
+} as any)
+const BareForgotPasswordRoute = BareForgotPasswordRouteImport.update({
+  id: '/forgot-password',
+  path: '/forgot-password',
+  getParentRoute: () => BareRoute,
+} as any)
+const BareOnboardingRoute = BareOnboardingRouteImport.update({
+  id: '/onboarding',
+  path: '/onboarding',
+  getParentRoute: () => BareRoute,
+} as any)
+const BareResetPasswordRoute = BareResetPasswordRouteImport.update({
+  id: '/reset-password',
+  path: '/reset-password',
+  getParentRoute: () => BareRoute,
+} as any)
+const BareSignInRoute = BareSignInRouteImport.update({
+  id: '/sign-in',
+  path: '/sign-in',
+  getParentRoute: () => BareRoute,
+} as any)
+const BareSignUpRoute = BareSignUpRouteImport.update({
+  id: '/sign-up',
+  path: '/sign-up',
+  getParentRoute: () => BareRoute,
+} as any)
 const KitScreensIndexRoute = KitScreensIndexRouteImport.update({
   id: '/kit_/screens/',
   path: '/kit/screens/',
@@ -58,15 +100,29 @@ const KitScreensScreenIdRoute = KitScreensScreenIdRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof BareIndexRoute
+  '/status': typeof StatusRoute
   '/admin': typeof AdminAdminRoute
   '/kit': typeof AppKitRoute
+  '/check-email': typeof BareCheckEmailRoute
+  '/forgot-password': typeof BareForgotPasswordRoute
+  '/onboarding': typeof BareOnboardingRoute
+  '/reset-password': typeof BareResetPasswordRoute
+  '/sign-in': typeof BareSignInRoute
+  '/sign-up': typeof BareSignUpRoute
   '/kit/screens/$screenId': typeof KitScreensScreenIdRoute
   '/kit/screens/': typeof KitScreensIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof BareIndexRoute
+  '/status': typeof StatusRoute
   '/admin': typeof AdminAdminRoute
   '/kit': typeof AppKitRoute
+  '/check-email': typeof BareCheckEmailRoute
+  '/forgot-password': typeof BareForgotPasswordRoute
+  '/onboarding': typeof BareOnboardingRoute
+  '/reset-password': typeof BareResetPasswordRoute
+  '/sign-in': typeof BareSignInRoute
+  '/sign-up': typeof BareSignUpRoute
   '/kit/screens/$screenId': typeof KitScreensScreenIdRoute
   '/kit/screens': typeof KitScreensIndexRoute
 }
@@ -75,8 +131,15 @@ export interface FileRoutesById {
   '/_admin': typeof AdminRouteWithChildren
   '/_app': typeof AppRouteWithChildren
   '/_bare': typeof BareRouteWithChildren
+  '/status': typeof StatusRoute
   '/_admin/admin': typeof AdminAdminRoute
   '/_app/kit': typeof AppKitRoute
+  '/_bare/check-email': typeof BareCheckEmailRoute
+  '/_bare/forgot-password': typeof BareForgotPasswordRoute
+  '/_bare/onboarding': typeof BareOnboardingRoute
+  '/_bare/reset-password': typeof BareResetPasswordRoute
+  '/_bare/sign-in': typeof BareSignInRoute
+  '/_bare/sign-up': typeof BareSignUpRoute
   '/_bare/': typeof BareIndexRoute
   '/kit_/screens/$screenId': typeof KitScreensScreenIdRoute
   '/kit_/screens/': typeof KitScreensIndexRoute
@@ -84,16 +147,46 @@ export interface FileRoutesById {
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
-    '/' | '/admin' | '/kit' | '/kit/screens/$screenId' | '/kit/screens/'
+    | '/'
+    | '/status'
+    | '/admin'
+    | '/kit'
+    | '/check-email'
+    | '/forgot-password'
+    | '/onboarding'
+    | '/reset-password'
+    | '/sign-in'
+    | '/sign-up'
+    | '/kit/screens/$screenId'
+    | '/kit/screens/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/admin' | '/kit' | '/kit/screens/$screenId' | '/kit/screens'
+  to:
+    | '/'
+    | '/status'
+    | '/admin'
+    | '/kit'
+    | '/check-email'
+    | '/forgot-password'
+    | '/onboarding'
+    | '/reset-password'
+    | '/sign-in'
+    | '/sign-up'
+    | '/kit/screens/$screenId'
+    | '/kit/screens'
   id:
     | '__root__'
     | '/_admin'
     | '/_app'
     | '/_bare'
+    | '/status'
     | '/_admin/admin'
     | '/_app/kit'
+    | '/_bare/check-email'
+    | '/_bare/forgot-password'
+    | '/_bare/onboarding'
+    | '/_bare/reset-password'
+    | '/_bare/sign-in'
+    | '/_bare/sign-up'
     | '/_bare/'
     | '/kit_/screens/$screenId'
     | '/kit_/screens/'
@@ -103,6 +196,7 @@ export interface RootRouteChildren {
   AdminRoute: typeof AdminRouteWithChildren
   AppRoute: typeof AppRouteWithChildren
   BareRoute: typeof BareRouteWithChildren
+  StatusRoute: typeof StatusRoute
   KitScreensScreenIdRoute: typeof KitScreensScreenIdRoute
   KitScreensIndexRoute: typeof KitScreensIndexRoute
 }
@@ -130,6 +224,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof BareRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/status': {
+      id: '/status'
+      path: '/status'
+      fullPath: '/status'
+      preLoaderRoute: typeof StatusRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/_admin/admin': {
       id: '/_admin/admin'
       path: '/admin'
@@ -149,6 +250,48 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof BareIndexRouteImport
+      parentRoute: typeof BareRoute
+    }
+    '/_bare/check-email': {
+      id: '/_bare/check-email'
+      path: '/check-email'
+      fullPath: '/check-email'
+      preLoaderRoute: typeof BareCheckEmailRouteImport
+      parentRoute: typeof BareRoute
+    }
+    '/_bare/forgot-password': {
+      id: '/_bare/forgot-password'
+      path: '/forgot-password'
+      fullPath: '/forgot-password'
+      preLoaderRoute: typeof BareForgotPasswordRouteImport
+      parentRoute: typeof BareRoute
+    }
+    '/_bare/onboarding': {
+      id: '/_bare/onboarding'
+      path: '/onboarding'
+      fullPath: '/onboarding'
+      preLoaderRoute: typeof BareOnboardingRouteImport
+      parentRoute: typeof BareRoute
+    }
+    '/_bare/reset-password': {
+      id: '/_bare/reset-password'
+      path: '/reset-password'
+      fullPath: '/reset-password'
+      preLoaderRoute: typeof BareResetPasswordRouteImport
+      parentRoute: typeof BareRoute
+    }
+    '/_bare/sign-in': {
+      id: '/_bare/sign-in'
+      path: '/sign-in'
+      fullPath: '/sign-in'
+      preLoaderRoute: typeof BareSignInRouteImport
+      parentRoute: typeof BareRoute
+    }
+    '/_bare/sign-up': {
+      id: '/_bare/sign-up'
+      path: '/sign-up'
+      fullPath: '/sign-up'
+      preLoaderRoute: typeof BareSignUpRouteImport
       parentRoute: typeof BareRoute
     }
     '/kit_/screens/': {
@@ -189,10 +332,22 @@ const AppRouteChildren: AppRouteChildren = {
 const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)
 
 interface BareRouteChildren {
+  BareCheckEmailRoute: typeof BareCheckEmailRoute
+  BareForgotPasswordRoute: typeof BareForgotPasswordRoute
+  BareOnboardingRoute: typeof BareOnboardingRoute
+  BareResetPasswordRoute: typeof BareResetPasswordRoute
+  BareSignInRoute: typeof BareSignInRoute
+  BareSignUpRoute: typeof BareSignUpRoute
   BareIndexRoute: typeof BareIndexRoute
 }
 
 const BareRouteChildren: BareRouteChildren = {
+  BareCheckEmailRoute: BareCheckEmailRoute,
+  BareForgotPasswordRoute: BareForgotPasswordRoute,
+  BareOnboardingRoute: BareOnboardingRoute,
+  BareResetPasswordRoute: BareResetPasswordRoute,
+  BareSignInRoute: BareSignInRoute,
+  BareSignUpRoute: BareSignUpRoute,
   BareIndexRoute: BareIndexRoute,
 }
 
@@ -202,6 +357,7 @@ const rootRouteChildren: RootRouteChildren = {
   AdminRoute: AdminRouteWithChildren,
   AppRoute: AppRouteWithChildren,
   BareRoute: BareRouteWithChildren,
+  StatusRoute: StatusRoute,
   KitScreensScreenIdRoute: KitScreensScreenIdRoute,
   KitScreensIndexRoute: KitScreensIndexRoute,
 }
