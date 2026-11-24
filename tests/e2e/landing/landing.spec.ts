@@ -123,3 +123,20 @@ test("under reduced motion a section link jumps without scrolling smoothly @moti
 	);
 	await expect(page.locator("#wl-privacy")).toBeInViewport();
 });
+
+test("the landing page loads nothing from another origin", async ({
+	page,
+	baseURL,
+}) => {
+	const origin = new URL(baseURL ?? "http://localhost").origin;
+	const foreign: string[] = [];
+	page.on("request", (request) => {
+		const url = new URL(request.url());
+		if (url.protocol.startsWith("http") && url.origin !== origin) {
+			foreign.push(request.url());
+		}
+	});
+
+	await page.goto("/", { waitUntil: "networkidle" });
+	expect(foreign).toEqual([]);
+});
