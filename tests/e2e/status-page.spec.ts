@@ -55,13 +55,81 @@ test("the language switch changes the text and survives a reload", async ({
 	page,
 	context,
 }) => {
+	const t0 = Date.now();
+	const say = (...parts: unknown[]) =>
+		console.log("DIAG", `+${Date.now() - t0}ms`, ...parts);
+	page.on("framenavigated", (frame) => {
+		if (frame === page.mainFrame()) say("framenavigated", frame.url());
+	});
+	page.on("request", (request) => {
+		if (request.resourceType() === "document")
+			say(
+				"document request",
+				request.url(),
+				request.headers().cookie ?? "no cookie",
+			);
+	});
+	page.on("response", async (response) => {
+		if (response.request().resourceType() === "document")
+			say(
+				"document response",
+				response.status(),
+				JSON.stringify(await response.allHeaders().catch(() => ({}))),
+			);
+	});
+	page.on("console", (message) => {
+		if (message.text().startsWith("PAGE ")) say(message.text());
+		else if (message.type() === "error" || message.type() === "warning")
+			say("console", message.type(), message.text().slice(0, 300));
+	});
+	page.on("pageerror", (error) =>
+		say("pageerror", String(error).slice(0, 300)),
+	);
+	await page.addInitScript(() => {
+		const log = (...parts: unknown[]) =>
+			console.log("PAGE", Math.round(performance.now()), ...parts);
+		const state = () =>
+			JSON.stringify({
+				lang: document.documentElement.lang,
+				text: document.querySelector("[data-testid=status-message]")
+					?.textContent,
+				cookie: document.cookie,
+				ready: document.readyState,
+				hydrated: document.documentElement.dataset.hydrated,
+				navigation: performance
+					.getEntriesByType("navigation")
+					.map((entry) => (entry as PerformanceNavigationTiming).type),
+			});
+		log("document start", state());
+		for (const name of ["pagehide", "beforeunload", "visibilitychange"])
+			window.addEventListener(name, () => log("event", name, state()));
+		for (const method of ["pushState", "replaceState"] as const) {
+			const original = history[method].bind(history);
+			history[method] = (
+				data: unknown,
+				unused: string,
+				url?: string | URL | null,
+			) => {
+				log("history", method, String(url));
+				original(data, unused, url);
+			};
+		}
+		new MutationObserver((records) => {
+			for (const record of records)
+				if (record.attributeName === "lang")
+					log("lang attribute now", document.documentElement.lang, state());
+		}).observe(document.documentElement, { attributes: true });
+		setInterval(() => log("tick", state()), 500);
+	});
 	await page.goto("/status");
 	await expect(page.getByTestId("status-message")).toHaveText(
 		"Ứng dụng đang chạy.",
 	);
 
 	await waitForHydration(page);
+	say("cookies before click", JSON.stringify(await context.cookies()));
 	await page.getByTestId("locale-switch").click();
+	say("cookies after click", JSON.stringify(await context.cookies()));
 	await expect(page.getByTestId("status-message")).toHaveText(
 		"The application is running.",
 	);
