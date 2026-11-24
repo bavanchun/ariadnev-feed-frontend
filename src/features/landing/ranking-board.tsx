@@ -33,8 +33,19 @@ function widthFor(value: number, max: number): number {
 
 const lengthOf = (width: number) => ({ "--wn": width }) as CSSProperties;
 
-/** One copy of a row's text: the board draws it twice, in bar ink and in page ink. */
-function RowCells({ row, rank }: { row: RankRow; rank: number }) {
+/**
+ * One copy of a row's text: the board draws it twice, in bar ink and in page ink. The compact
+ * board has no description line, so its name sits centred in the row.
+ */
+function RowCells({
+	row,
+	rank,
+	compact,
+}: {
+	row: RankRow;
+	rank: number;
+	compact: boolean;
+}) {
 	return (
 		<span className="wl-row__cells">
 			<span className="wl-row__rank">{number(rank)}</span>
@@ -43,7 +54,9 @@ function RowCells({ row, rank }: { row: RankRow; rank: number }) {
 					<span className="wl-row__owner">{row.owner}/</span>
 					{row.name}
 				</span>
-				<span className="wl-row__desc">{row.description}</span>
+				{compact ? null : (
+					<span className="wl-row__desc">{row.description}</span>
+				)}
 			</span>
 			<span className="wl-row__lang">{row.language}</span>
 			<span className="wl-row__gain t-num">{signed(row.gain)}</span>
@@ -151,10 +164,10 @@ export function RankingBoard({
 							className="wl-row__link"
 						>
 							<span className="wl-row__bar" aria-hidden="true">
-								<RowCells row={row} rank={index + 1} />
+								<RowCells row={row} rank={index + 1} compact={compact} />
 							</span>
 							<span className="wl-row__rest">
-								<RowCells row={row} rank={index + 1} />
+								<RowCells row={row} rank={index + 1} compact={compact} />
 							</span>
 						</AppLink>
 					</li>
@@ -174,13 +187,20 @@ export function RankingBoard({
 /** Bar lengths of the illustration: a falling set, like a real board's shares of its leader. */
 const illustrationWidths = [100, 78, 57, 41, 30] as const;
 
-function PlaceholderCells({ rank }: { rank: number }) {
+/** Placeholder bars for one row; like the populated compact board, the compact one has no description line. */
+function PlaceholderCells({
+	rank,
+	compact,
+}: {
+	rank: number;
+	compact: boolean;
+}) {
 	return (
 		<span className="wl-row__cells">
 			<span className="wl-row__rank">{number(rank)}</span>
 			<span className="wl-row__repo">
 				<span className="wl-ph wl-ph--name" />
-				<span className="wl-ph wl-ph--desc" />
+				{compact ? null : <span className="wl-ph wl-ph--desc" />}
 			</span>
 			<span className="wl-ph wl-ph--lang" />
 			<span className="wl-ph wl-ph--num" />
@@ -223,10 +243,10 @@ export function RankingBoardIllustration({
 					>
 						<span className="wl-row__link">
 							<span className="wl-row__bar" aria-hidden="true">
-								<PlaceholderCells rank={index + 1} />
+								<PlaceholderCells rank={index + 1} compact={compact} />
 							</span>
 							<span className="wl-row__rest" aria-hidden="true">
-								<PlaceholderCells rank={index + 1} />
+								<PlaceholderCells rank={index + 1} compact={compact} />
 							</span>
 						</span>
 					</li>
