@@ -18,6 +18,20 @@ async function openEditMode(page: Page, scope: string) {
 }
 
 /**
+ * A full-page capture resizes the window while it is taken, and the prototype's board draws its
+ * tiles again for the new size, so its bars grow again under the capture. Giving the window the
+ * page's full height first lets any such redraw happen now, and the capture then changes nothing.
+ * Both pages get it, so the comparison stays symmetric.
+ */
+async function fitWindowToPage(page: Page) {
+	const size = page.viewportSize();
+	const height = await page.evaluate(
+		() => document.documentElement.scrollHeight,
+	);
+	if (size) await page.setViewportSize({ width: size.width, height });
+}
+
+/**
  * The product: waits for the tile bodies to be drawn, then scrolls each chart into view so its
  * entrance has run (a chart below the fold waits to be seen) and returns to the top.
  */
@@ -37,6 +51,7 @@ export async function settleProduct(page: Page, scope: string) {
 			await chart.elementHandle(),
 		);
 	}
+	await fitWindowToPage(page);
 	// Tiles settle their height one frame after they are drawn.
 	await page.evaluate(
 		() =>
@@ -78,6 +93,32 @@ export async function editProduct(page: Page, scope: string) {
 /** The prototype shows a skeleton for its first fetch, then the tiles. */
 export async function settlePrototype(page: Page) {
 	await page.locator(".core-bento .bento-tile .tile").first().waitFor();
+	await prototypeAtRest(page);
+}
+
+/**
+ * Waits until the prototype has drawn everything for the size it will be captured at: the
+ * window is given the page's full height, then two frames pass and every bar that grew when a
+ * tile was drawn has finished growing. Run after each step that draws the tiles again.
+ */
+async function prototypeAtRest(page: Page) {
+	await fitWindowToPage(page);
+	await page.evaluate(
+		() =>
+			new Promise<void>((done) =>
+				requestAnimationFrame(() => requestAnimationFrame(() => done())),
+			),
+	);
+	await page.evaluate(async () => {
+		await Promise.allSettled(
+			document
+				.getAnimations()
+				.filter((animation) =>
+					Number.isFinite(animation.effect?.getComputedTiming().endTime),
+				)
+				.map((animation) => animation.finished),
+		);
+	});
 }
 
 /**
@@ -93,6 +134,7 @@ export async function editPrototype(page: Page) {
 			| null;
 		board?.__avBento?.rerender();
 	});
+	await prototypeAtRest(page);
 }
 
 /** The prototype's tiles are measured once per render; two renders reach the settled layout. */
@@ -104,6 +146,7 @@ async function renderPrototypeAgain(page: Page) {
 		board?.__avBento?.rerender();
 		board?.__avBento?.rerender();
 	});
+	await prototypeAtRest(page);
 }
 
 /** Applies a preset from the edit bar's Presets menu, then leaves edit mode. */
