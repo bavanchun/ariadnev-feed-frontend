@@ -27,6 +27,26 @@ const features = {
 		name: m.ui_display_unavailable_api_keys_name,
 		does: m.ui_display_unavailable_api_keys_does,
 	},
+	rankings: {
+		name: m.ui_display_unavailable_rankings_name,
+		does: m.ui_display_unavailable_rankings_does,
+	},
+	repository: {
+		name: m.ui_display_unavailable_repository_name,
+		does: m.ui_display_unavailable_repository_does,
+	},
+	compare: {
+		name: m.ui_display_unavailable_compare_name,
+		does: m.ui_display_unavailable_compare_does,
+	},
+	feed: {
+		name: m.ui_display_unavailable_feed_name,
+		does: m.ui_display_unavailable_feed_does,
+	},
+	search: {
+		name: m.ui_display_unavailable_search_name,
+		does: m.ui_display_unavailable_search_does,
+	},
 } as const;
 
 export type UnavailableFeature = keyof typeof features;

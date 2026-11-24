@@ -1,0 +1,298 @@
+/*
+ * The daily digest, read as an edition. Copied from the approved design's
+ * prototypes/depth-v2/screens/core.css, section "Digest (read mode)", under the same selectors;
+ * lengths that no token names stay as the design draws them.
+ */
+/* Reading measure: about 68 characters of the reading size. */
+.core-digest {
+	--core-measure: calc(var(--prose-max) + 2em);
+}
+.core-digest__layout {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	gap: var(--sp-9);
+	align-items: start;
+}
+@media (min-width: 1100px) {
+	.core-digest__layout {
+		grid-template-columns: minmax(0, 1fr) 280px;
+	}
+}
+.core-digest__main {
+	min-width: 0;
+}
+
+.core-progress {
+	position: sticky;
+	top: calc(var(--topbar-h) + var(--safe-top));
+	z-index: var(--z-raised);
+	height: 2px;
+	margin: 0 0 var(--sp-6);
+	background: var(--line-1);
+	overflow: hidden;
+}
+.core-progress__bar {
+	display: block;
+	height: 100%;
+	background: var(--brand);
+	transform: scaleX(0);
+	transform-origin: left center;
+}
+
+.core-ednav {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: var(--sp-3);
+}
+.core-ednav--top {
+	display: flex;
+	justify-content: space-between;
+	gap: var(--sp-2);
+	margin-bottom: var(--sp-4);
+	max-width: var(--core-measure);
+	margin-inline: auto;
+	font-size: var(--fs-lg);
+}
+.core-ednav--top .btn {
+	font-size: var(--fs-sm);
+}
+.core-ednav__link {
+	display: grid;
+	gap: var(--sp-2);
+	align-content: start;
+	padding: var(--sp-4);
+	border: 1px solid var(--line-1);
+	border-radius: var(--r-lg);
+	color: inherit;
+	text-decoration: none;
+	transition:
+		background-color var(--dur-1) var(--ease-out),
+		border-color var(--dur-1) var(--ease-out);
+}
+.core-ednav__link:hover {
+	background: var(--surface-2);
+	border-color: var(--line-2);
+}
+.core-ednav__link.is-newer {
+	text-align: right;
+	justify-items: end;
+}
+.core-ednav__dir {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--sp-1);
+	font-size: var(--fs-sm);
+	color: var(--fg-3);
+}
+.core-ednav__link.is-newer .core-ednav__dir {
+	flex-direction: row-reverse;
+}
+.core-ednav__date {
+	font-weight: var(--fw-semibold);
+	color: var(--fg);
+	font-size: var(--fs-md);
+}
+.core-ednav__headline {
+	font-size: var(--fs-sm);
+	color: var(--fg-2);
+	line-height: var(--lh-snug);
+	display: -webkit-box;
+	-webkit-line-clamp: 2;
+	-webkit-box-orient: vertical;
+	overflow: hidden;
+}
+
+.core-edition {
+	max-width: var(--core-measure);
+	margin-inline: auto;
+	font-size: var(--fs-lg);
+}
+.core-edition__head {
+	display: grid;
+	gap: var(--sp-3);
+	padding-bottom: var(--sp-6);
+}
+.core-edition__title {
+	font-size: var(--fs-3xl);
+	font-weight: var(--fw-bold);
+	line-height: var(--lh-heading);
+	letter-spacing: var(--tracking-heading);
+}
+.core-edition__headline {
+	font-size: var(--fs-xl);
+	line-height: var(--lh-snug);
+	color: var(--fg-2);
+	text-wrap: balance;
+}
+.core-edition__meta {
+	font-size: var(--fs-sm);
+}
+.core-edition__section {
+	display: grid;
+	gap: var(--sp-5);
+	padding: var(--sp-7) 0 var(--sp-2);
+	border-top: 1px solid var(--line-1);
+}
+.core-edition__h2 {
+	font-size: var(--fs-xl);
+	font-weight: var(--fw-semibold);
+	line-height: var(--lh-heading);
+	letter-spacing: -0.01em;
+}
+.core-story {
+	display: grid;
+	gap: var(--sp-2);
+}
+.core-story + .core-story {
+	padding-top: var(--sp-5);
+	border-top: 1px solid var(--line-1);
+}
+.core-story__meta {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: var(--sp-2);
+}
+.core-story__title {
+	font-size: var(--fs-lg);
+	font-weight: var(--fw-semibold);
+	line-height: var(--lh-snug);
+}
+.core-story.is-lead .core-story__title {
+	font-size: var(--fs-2xl);
+	line-height: var(--lh-heading);
+	letter-spacing: var(--tracking-heading);
+}
+.core-story__title a {
+	color: var(--fg);
+	text-decoration: none;
+}
+.core-story__title a:hover {
+	text-decoration: underline;
+	text-decoration-color: color-mix(in oklab, var(--fg) 40%, transparent);
+}
+.core-story__excerpt {
+	font-size: var(--fs-lg);
+	line-height: var(--lh-body);
+	color: var(--fg-2);
+}
+.core-story.is-lead .core-story__excerpt {
+	color: var(--fg);
+}
+.core-story__read {
+	justify-self: start;
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	margin-top: var(--sp-1);
+	font-size: var(--fs-sm);
+}
+.core-edrepos,
+.core-edrel {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+	display: grid;
+	gap: var(--sp-4);
+}
+.core-edrepos li {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) auto;
+	gap: 6px var(--sp-3);
+	align-items: baseline;
+}
+.core-edrepos__name {
+	min-width: 0;
+	text-decoration: none;
+	color: var(--fg);
+}
+.core-edrepos__name:hover .core-rname__repo {
+	text-decoration: underline;
+}
+.core-edrepos__gain {
+	font-size: var(--fs-sm);
+	color: var(--fg-3);
+	white-space: nowrap;
+}
+.core-edrepos__desc {
+	grid-column: 1 / -1;
+	font-size: var(--fs-base);
+	line-height: var(--lh-body);
+	color: var(--fg-2);
+}
+.core-edrel li {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: var(--sp-2);
+	font-size: var(--fs-base);
+}
+.core-edrel .t-repo {
+	color: var(--fg);
+	text-decoration: none;
+}
+.core-edrel__title {
+	color: var(--fg-2);
+	min-width: 0;
+}
+.core-edition__foot {
+	display: grid;
+	gap: var(--sp-5);
+	padding-top: var(--sp-7);
+	margin-top: var(--sp-5);
+	border-top: 1px solid var(--line-1);
+}
+.core-ednav__gap {
+	display: block;
+}
+
+.core-digest__archive {
+	display: grid;
+	gap: var(--sp-3);
+	min-width: 0;
+}
+@media (min-width: 1100px) {
+	.core-digest__archive {
+		position: sticky;
+		top: calc(var(--topbar-h) + var(--safe-top) + var(--sp-6));
+	}
+}
+.core-arch {
+	list-style: none;
+	margin: 0 calc(var(--sp-3) * -1);
+	padding: 0;
+	display: grid;
+	gap: var(--sp-1);
+}
+.core-arch__item {
+	display: grid;
+	gap: 6px;
+	padding: var(--sp-3);
+	border-radius: var(--r-md);
+	color: inherit;
+	text-decoration: none;
+	transition: background-color var(--dur-1) var(--ease-out);
+}
+.core-arch__item:hover {
+	background: var(--overlay-hover);
+}
+.core-arch__item[aria-current="page"] {
+	background: var(--surface-3);
+}
+.core-arch__date {
+	font-size: var(--fs-xs);
+	font-weight: var(--fw-semibold);
+	color: var(--fg-3);
+}
+.core-arch__headline {
+	font-size: var(--fs-sm);
+	line-height: var(--lh-snug);
+	color: var(--fg-2);
+	display: -webkit-box;
+	-webkit-line-clamp: 2;
+	-webkit-box-orient: vertical;
+	overflow: hidden;
+}
+.core-arch__item[aria-current="page"] .core-arch__headline {
+	color: var(--fg);
+}
