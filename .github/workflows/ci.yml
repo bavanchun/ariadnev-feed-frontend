@@ -87,7 +87,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4]
+        shard: [1, 2, 3, 4, 5]
     steps:
       - name: Check out
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -102,8 +102,8 @@ jobs:
           SHARD_INDEX: ${{ strategy.job-index }}
           SHARD_TOTAL: ${{ strategy.job-total }}
         run: |
-          E2E_PORT="${E2E_PORT:-$((4173 + (GITHUB_RUN_ID % 100) * 40 + SHARD_INDEX * 10))}" \
-          PROTOTYPE_PORT="${PROTOTYPE_PORT:-$((4174 + (GITHUB_RUN_ID % 100) * 40 + SHARD_INDEX * 10))}" \
+          E2E_PORT="${E2E_PORT:-$((4173 + (GITHUB_RUN_ID % 100) * 50 + SHARD_INDEX * 10))}" \
+          PROTOTYPE_PORT="${PROTOTYPE_PORT:-$((4174 + (GITHUB_RUN_ID % 100) * 50 + SHARD_INDEX * 10))}" \
           pnpm playwright test --shard="$((SHARD_INDEX + 1))/${SHARD_TOTAL}"
       - name: Upload the report of a failed shard
         if: failure()
