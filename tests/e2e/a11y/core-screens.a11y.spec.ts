@@ -1,4 +1,5 @@
 import { test } from "@playwright/test";
+import { waitForScreenSettled } from "../core/screen-settled";
 import { expectNoAxeViolations } from "../support/axe";
 
 // Every kit entry of the core screens, in both themes.
@@ -25,7 +26,7 @@ for (const theme of ["dark", "light"] as const) {
 			]);
 			await page.goto(`/kit/screens/${id}`);
 			await page.locator(ready).first().waitFor();
-			await page.evaluate(() => document.fonts.ready);
+			await waitForScreenSettled(page);
 			await expectNoAxeViolations(page);
 		});
 	}

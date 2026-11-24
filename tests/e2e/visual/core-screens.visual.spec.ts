@@ -1,4 +1,5 @@
 import { test } from "@playwright/test";
+import { waitForScreenSettled } from "../core/screen-settled";
 import {
 	compareWithPrototype,
 	type Mask,
@@ -360,6 +361,7 @@ for (const screen of screens) {
 						// A chart below the fold waits for its entrance until it is seen: the page is
 						// scrolled through so each has played, then the entrances are finished.
 						product: async (product) => {
+							await waitForScreenSettled(product);
 							const charts = product.locator("[data-screen-region] .chart");
 							for (let index = 0; index < (await charts.count()); index++) {
 								await charts.nth(index).scrollIntoViewIfNeeded();
@@ -454,6 +456,21 @@ for (const viewport of viewports) {
 				ready: ".core-item",
 				prepare: {
 					prototype: async (prototype) => {
+						// The dialog slides and scales in; its box is the capture rectangle, so it is
+						// measured only once that entrance has finished.
+						await prototype.evaluate(() =>
+							Promise.all(
+								Array.from(
+									document.querySelectorAll("dialog.dialog"),
+									(dialog) =>
+										Promise.all(
+											dialog
+												.getAnimations({ subtree: true })
+												.map((animation) => animation.finished),
+										),
+								),
+							),
+						);
 						// The dialog sets a roomier line height than the page body the product uses.
 						await prototype.addStyleTag({
 							content: ".core-item { line-height: var(--lh-ui); }",
@@ -462,6 +479,7 @@ for (const viewport of viewports) {
 						dialogWidth(box?.width ?? 0);
 					},
 					product: async (product) => {
+						await waitForScreenSettled(product);
 						const fixed = await width;
 						await product.addStyleTag({
 							content: `[data-screen-region] .core-item { box-sizing: border-box; width: ${fixed}px; }`,

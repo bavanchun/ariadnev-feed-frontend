@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { waitForHydration } from "../support/hydration";
+import { waitForScreenSettled } from "./screen-settled";
 
 // What the populated screens do, through the kit's sample screens (their data arrives with the
 // API; the behaviour lives in the components and is the same).
@@ -8,7 +8,7 @@ test("feed: J and K move between stories and Enter opens the focused one", async
 	page,
 }) => {
 	await page.goto("/kit/screens/feed");
-	await waitForHydration(page);
+	await waitForScreenSettled(page);
 	// The keys exist once the screen has registered them, which it marks on the list.
 	await expect(page.locator(".core-feed-host")).toHaveAttribute(
 		"aria-keyshortcuts",
@@ -37,7 +37,7 @@ test("feed: O opens the original of the focused story in a new tab", async ({
 		}),
 	);
 	await page.goto("/kit/screens/feed");
-	await waitForHydration(page);
+	await waitForScreenSettled(page);
 	await expect(page.locator(".core-feed-host")).toHaveAttribute(
 		"aria-keyshortcuts",
 		"j",
@@ -52,7 +52,7 @@ test("compare: a repository leaves with its chip's remove button and returns fro
 	page,
 }) => {
 	await page.goto("/kit/screens/compare");
-	await waitForHydration(page);
+	await waitForScreenSettled(page);
 	const chips = page.locator(".core-cmp-chips li");
 	await expect(chips).toHaveCount(3);
 	await chips.first().locator(".av-chip__remove").click();
@@ -66,7 +66,7 @@ test("repository: the star history reads each day by arrow keys and by pointer",
 	page,
 }) => {
 	await page.goto("/kit/screens/repo");
-	await waitForHydration(page);
+	await waitForScreenSettled(page);
 	const history = page.locator(".core-repo__wide .chart__plot");
 	await history.scrollIntoViewIfNeeded();
 	await history.focus();
@@ -96,7 +96,7 @@ test("rankings: the period switch and a column header change what is ranked", as
 	page,
 }) => {
 	await page.goto("/kit/screens/rankings");
-	await waitForHydration(page);
+	await waitForScreenSettled(page);
 	const firstRow = page.locator(".core-rank-table tbody tr").first();
 	const before = await firstRow.textContent();
 	const periods = page.locator(".core-rank__toolbar [data-value]");
