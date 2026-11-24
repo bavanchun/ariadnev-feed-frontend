@@ -11,6 +11,7 @@
 
 import { accountTolerances } from "./tolerances/account";
 import { actionsTolerances } from "./tolerances/actions";
+import { adminTolerances } from "./tolerances/admin";
 import { chartsTolerances } from "./tolerances/charts";
 import { coreTolerances } from "./tolerances/core";
 import { displayTolerances } from "./tolerances/display";
@@ -26,6 +27,7 @@ export type { Tolerance } from "./tolerances/standard";
 export const tolerances = {
 	...accountTolerances,
 	...actionsTolerances,
+	...adminTolerances,
 	...chartsTolerances,
 	...coreTolerances,
 	...displayTolerances,

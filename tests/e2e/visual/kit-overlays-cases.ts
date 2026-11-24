@@ -100,7 +100,7 @@ ${noStaticBlur}`,
  */
 const viewportOnly =
 	"html, body { height: 100% !important; overflow: hidden !important; }";
-const hideBehind = {
+export const hideBehind = {
 	product: `.app, .kit-frame { display: none !important; }\n${viewportOnly}`,
 	prototype: `#av-root { display: none !important; }\n${viewportOnly}`,
 };
