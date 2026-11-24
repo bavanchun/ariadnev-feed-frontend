@@ -2,7 +2,7 @@ import { test } from "@playwright/test";
 import { compareWithPrototype, type ViewportName } from "../support/compare";
 import type { GeometryPair } from "../support/geometry";
 import type { Locale, Theme } from "../support/prototype";
-import type { ToleranceTarget } from "./tolerances";
+import type { ToleranceTarget } from "../visual/tolerances";
 
 // The prototype's components section holds one `.kit-sub` per block; the product spreads the
 // blocks over four sections. Each target names the block on both sides in one selector.

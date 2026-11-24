@@ -6,7 +6,7 @@ import {
 } from "../support/compare";
 import type { GeometryPair } from "../support/geometry";
 import type { Locale, Theme } from "../support/prototype";
-import type { ToleranceTarget } from "./tolerances";
+import type { ToleranceTarget } from "../visual/tolerances";
 
 type Section = {
 	id: "themes" | "colour" | "type" | "space" | "motion" | "icons";

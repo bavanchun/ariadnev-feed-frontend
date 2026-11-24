@@ -6,7 +6,7 @@ import {
 } from "../support/compare";
 import type { GeometryPair } from "../support/geometry";
 import type { Locale } from "../support/prototype";
-import type { ToleranceTarget } from "./tolerances";
+import type { ToleranceTarget } from "../visual/tolerances";
 
 // The landing page's static sections and the auth pages' headings, product against the same
 // prototype screen. A part that holds data or an illustration is hidden on both sides, and the

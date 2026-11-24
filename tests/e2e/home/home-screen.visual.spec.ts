@@ -1,4 +1,9 @@
 import { test } from "@playwright/test";
+import type { ViewportName } from "../support/compare";
+import type { GeometryPair } from "../support/geometry";
+import { compareKitScreen } from "../support/kit-screen";
+import type { Theme } from "../support/prototype";
+import type { ToleranceTarget } from "../visual/tolerances";
 import {
 	applyPreset,
 	editProduct,
@@ -7,12 +12,7 @@ import {
 	settleAfterPresetPrototype,
 	settleProduct,
 	settlePrototype,
-} from "../home/support";
-import type { ViewportName } from "../support/compare";
-import type { GeometryPair } from "../support/geometry";
-import { compareKitScreen } from "../support/kit-screen";
-import type { Theme } from "../support/prototype";
-import type { ToleranceTarget } from "./tolerances";
+} from "./support";
 
 // The home sample screen is the populated home design, drawn from the prototype's own sample
 // data, against the prototype's `#home` with a member signed in. Nothing is masked: tile bodies

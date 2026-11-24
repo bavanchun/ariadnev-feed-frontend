@@ -1,7 +1,7 @@
 import { test } from "@playwright/test";
-import { openKitBoard } from "../home/support";
 import { expectNoAxeViolations } from "../support/axe";
 import { waitForHydration } from "../support/hydration";
+import { openKitBoard } from "./support";
 
 // The kit's bento section is the board's test bed; both modes in both themes.
 

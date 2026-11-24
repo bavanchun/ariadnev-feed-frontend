@@ -1,6 +1,6 @@
 import { test } from "@playwright/test";
-import { waitForScreenSettled } from "../core/screen-settled";
 import { expectNoAxeViolations } from "../support/axe";
+import { waitForScreenSettled } from "./screen-settled";
 
 // Every kit entry of the core screens, in both themes.
 const entries = [

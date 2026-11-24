@@ -1,7 +1,7 @@
 ---
 
 source: README.md
-source_sha256: 9b772f68beb186b017d663af5fa95e7a66e46b76975df9d5fec771773797f74f
+source_sha256: 283abfdcea68620166dd644983a1f830f1971ad625146910201f39d18d49cf03
 ---
 
 # Frontend AriadnevFeed
@@ -107,10 +107,12 @@ Thiết kế đã duyệt là prototype trong `prototypes/depth-v2/`. Giá trị
 
 ```bash
 pnpm playwright test                                          # tất cả, hai máy chủ được khởi động giúp bạn
-pnpm playwright test tests/e2e/visual tests/e2e/a11y          # chỉ phép so độ khớp và axe
+pnpm playwright test "\.(visual|a11y)\.spec"                 # chỉ phép so độ khớp và axe
 pnpm playwright test --project=reduced-motion                 # các spec giảm chuyển động (gắn thẻ @motion)
 E2E_PORT=4110 PROTOTYPE_PORT=4111 pnpm playwright test        # cổng khác, khi 4173 hoặc 4174 đã bận
 ```
+
+Các spec end-to-end nằm trong thư mục của khu vực tương ứng (`components/` cho bộ kit, `core/`, `home/`, `landing/`, `palette/`, `shell/`): file hành vi, `*.a11y.spec.ts` và `*.visual.spec.ts` của một màn hình nằm cạnh nhau; chỉ các dung sai nằm lại trong `tests/e2e/visual/`. CI chia job end-to-end thành bốn shard. Playwright cắt danh sách file theo thứ tự bảng chữ cái thành các khối có số test bằng nhau và không xét thời gian chạy, nên mỗi màn hình giữ một spec visual (hoặc nhỏ hơn), mỗi file tối đa khoảng 80 test, và khi thêm hoặc chuyển file thì liệt kê các shard (`pnpm playwright test --list --shard=N/4`) để chắc chắn các spec visual chậm được rải đều thay vì dồn vào một khối.
 
 Mỗi phép so ghi ảnh prototype, sản phẩm và ảnh khác biệt vào báo cáo HTML (`playwright-report/`) và, để xem nhanh, vào `test-results/fidelity/`. Cả hai thư mục đều bị git bỏ qua.
 

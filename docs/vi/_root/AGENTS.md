@@ -1,7 +1,7 @@
 ---
 
 source: AGENTS.md
-source_sha256: 1befe9db7498a2da48320fd3a8e8c0c879302dd1a3ee18ce709289611ca20d97
+source_sha256: 5a4056f746adc8f9be9a9d5574a23003af3df2ee7b64f1a978fd61f7f86661ae
 ---
 
 # Frontend AriadnevFeed
@@ -36,23 +36,23 @@ Chạy bằng phiên bản Node trong `.nvmrc`; pnpm tự chuyển sang phiên b
 
 ## Cấu trúc
 
-| Đường dẫn                   | Là gì                                                                                                                |
-| --------------------------- | -------------------------------------------------------------------------------------------------------------------- |
-| `src/routes/`               | Route theo file: route gốc, trang trạng thái và `/kit`                                                               |
-| `src/features/kit/`         | Các phần của `/kit`, fixture (chỉ là tài liệu) và `kit.css`                                                          |
-| `src/components/`           | `icon/` (Icon, tên, dấu riêng và glyph vẽ lại) và `ui/actions/button-variants.ts`                                    |
-| `src/styles/`               | `tokens.css` (nơi duy nhất giữ giá trị thiết kế thô), `theme.css` (ánh xạ Tailwind), `fonts.css`, `base.css`         |
-| `src/lib/`                  | `cn.ts`, `theme/`, `motion/` (provider, token, cookie) và `format/` (số, ngày)                                       |
-| `src/lib/api/`              | `client.ts` chỉ chạy ở server (hàm request phía sau Orval), `hal.ts`, `problem.ts`, `features.ts`, `availability.ts` |
-| `src/lib/query/`            | Mặc định của `QueryClient`, server function availability và session, `useFeature`, `useSession`                      |
-| `src/server/`               | Chỉ chạy ở server: env, request middleware, CSRF, security header, kho phiên và Durable Object của nó                |
-| `src/i18n/messages/`        | Bộ message theo mảng, `<mảng>/vi.json` và `en.json`; `src/i18n/paraglide/` do máy sinh, không commit                 |
-| `src/lib/api/generated/`    | Client Orval và schema Zod; do máy sinh, không sửa tay                                                               |
-| `openapi/`                  | Hợp đồng `v1.json` đã commit và `SOURCE` (nguồn gốc và SHA-256)                                                      |
-| `prototypes/`               | Prototype thiết kế; không bao giờ import từ `src/`                                                                   |
-| `scripts/`                  | `api-sync.sh`, `check-packages.sh`, `serve-prototype.mjs`                                                            |
-| `tests/unit/`, `tests/e2e/` | Vitest và Playwright; `tests/e2e/support/` chứa các helper so sánh, hình học, axe và chuyển động                     |
-| `.policy/`                  | Gói policy dùng chung do máy sinh; không sửa                                                                         |
+| Đường dẫn                   | Là gì                                                                                                                       |
+| --------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| `src/routes/`               | Route theo file: route gốc, trang trạng thái và `/kit`                                                                      |
+| `src/features/kit/`         | Các phần của `/kit`, fixture (chỉ là tài liệu) và `kit.css`                                                                 |
+| `src/components/`           | `icon/` (Icon, tên, dấu riêng và glyph vẽ lại) và `ui/actions/button-variants.ts`                                           |
+| `src/styles/`               | `tokens.css` (nơi duy nhất giữ giá trị thiết kế thô), `theme.css` (ánh xạ Tailwind), `fonts.css`, `base.css`                |
+| `src/lib/`                  | `cn.ts`, `theme/`, `motion/` (provider, token, cookie) và `format/` (số, ngày)                                              |
+| `src/lib/api/`              | `client.ts` chỉ chạy ở server (hàm request phía sau Orval), `hal.ts`, `problem.ts`, `features.ts`, `availability.ts`        |
+| `src/lib/query/`            | Mặc định của `QueryClient`, server function availability và session, `useFeature`, `useSession`                             |
+| `src/server/`               | Chỉ chạy ở server: env, request middleware, CSRF, security header, kho phiên và Durable Object của nó                       |
+| `src/i18n/messages/`        | Bộ message theo mảng, `<mảng>/vi.json` và `en.json`; `src/i18n/paraglide/` do máy sinh, không commit                        |
+| `src/lib/api/generated/`    | Client Orval và schema Zod; do máy sinh, không sửa tay                                                                      |
+| `openapi/`                  | Hợp đồng `v1.json` đã commit và `SOURCE` (nguồn gốc và SHA-256)                                                             |
+| `prototypes/`               | Prototype thiết kế; không bao giờ import từ `src/`                                                                          |
+| `scripts/`                  | `api-sync.sh`, `check-packages.sh`, `serve-prototype.mjs`                                                                   |
+| `tests/unit/`, `tests/e2e/` | Vitest và Playwright; spec theo thư mục khu vực; `tests/e2e/support/` chứa các helper so sánh, hình học, axe và chuyển động |
+| `.policy/`                  | Gói policy dùng chung do máy sinh; không sửa                                                                                |
 
 ## Những luật hay vấp nhất
 

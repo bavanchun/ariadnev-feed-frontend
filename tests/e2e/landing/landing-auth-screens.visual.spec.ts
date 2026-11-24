@@ -4,7 +4,7 @@ import type { Mask, ViewportName } from "../support/compare";
 import type { GeometryPair } from "../support/geometry";
 import { compareKitScreen } from "../support/kit-screen";
 import type { Locale } from "../support/prototype";
-import type { ToleranceTarget } from "./tolerances";
+import type { ToleranceTarget } from "../visual/tolerances";
 
 // The populated design of each landing and auth screen, shown by its kit entry, against the same
 // prototype screen: the whole screen region, nothing clipped for data.

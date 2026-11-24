@@ -101,10 +101,12 @@ The approved design is the prototype in `prototypes/depth-v2/`. Its values reach
 
 ```bash
 pnpm playwright test                                          # everything, both servers started for you
-pnpm playwright test tests/e2e/visual tests/e2e/a11y          # fidelity comparisons and axe only
+pnpm playwright test "\.(visual|a11y)\.spec"                 # fidelity comparisons and axe only
 pnpm playwright test --project=reduced-motion                 # the reduced-motion specs (tagged @motion)
 E2E_PORT=4110 PROTOTYPE_PORT=4111 pnpm playwright test        # other ports, when 4173 or 4174 is taken
 ```
+
+End-to-end specs live in the folder of their area (`components/` for the kit, `core/`, `home/`, `landing/`, `palette/`, `shell/`): the behaviour, `*.a11y.spec.ts` and `*.visual.spec.ts` files of one screen sit together, and only the tolerances stay in `tests/e2e/visual/`. CI splits the end-to-end job into four shards. Playwright cuts the alphabetical file list into blocks of equal test count and ignores test time, so keep one visual spec per screen (or smaller), at most about 80 tests per file, and when a file is added or moved, list the shards (`pnpm playwright test --list --shard=N/4`) and check that the slow visual specs are spread over them instead of piling up in one block.
 
 Each comparison writes the prototype, product and diff images into the HTML report (`playwright-report/`) and, for a first look, into `test-results/fidelity/`. Both folders are ignored by git.
 
