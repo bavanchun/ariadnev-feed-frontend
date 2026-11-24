@@ -10,6 +10,18 @@ const signedIn =
 	process.argv.some((argument) => argument.includes("signed-in-visual"));
 const memberState = process.env.E2E_MEMBER_STATE ?? process.env.E2E_ADMIN_STATE;
 
+// The runner gives each shard a fixed share of the machine and exports it here; unset keeps
+// Playwright's own default.
+const workersFromRunner = process.env.PLAYWRIGHT_WORKERS;
+if (
+	workersFromRunner &&
+	!(/^[0-9]+$/.test(workersFromRunner) && Number(workersFromRunner) >= 1)
+) {
+	throw new Error(
+		`PLAYWRIGHT_WORKERS must be a positive integer, got "${workersFromRunner}"`,
+	);
+}
+
 // The end-to-end tests run against the production build served by the Workers runtime, next to
 // a static server for the approved prototype. An already-running server on either port is an
 // error, not something to reuse: the tests must hit the build they just made.
@@ -17,6 +29,7 @@ export default defineConfig({
 	testDir: "./tests/e2e",
 	forbidOnly: !!process.env.CI,
 	retries: 0,
+	...(workersFromRunner ? { workers: Number(workersFromRunner) } : {}),
 	// The HTML report carries the prototype, product and diff images of every comparison.
 	reporter: [["list"], ["html", { open: "never" }]],
 	use: {
