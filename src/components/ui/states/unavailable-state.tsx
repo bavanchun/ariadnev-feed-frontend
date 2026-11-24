@@ -47,6 +47,46 @@ const features = {
 		name: m.ui_display_unavailable_search_name,
 		does: m.ui_display_unavailable_search_does,
 	},
+	tilePulse: {
+		name: m.ui_display_unavailable_tile_pulse_name,
+		does: m.ui_display_unavailable_tile_pulse_does,
+	},
+	tileTopRepos: {
+		name: m.ui_display_unavailable_tile_top_repos_name,
+		does: m.ui_display_unavailable_tile_top_repos_does,
+	},
+	tileRising: {
+		name: m.ui_display_unavailable_tile_rising_name,
+		does: m.ui_display_unavailable_tile_rising_does,
+	},
+	tileLatestNews: {
+		name: m.ui_display_unavailable_tile_latest_news_name,
+		does: m.ui_display_unavailable_tile_latest_news_does,
+	},
+	tileReleases: {
+		name: m.ui_display_unavailable_tile_releases_name,
+		does: m.ui_display_unavailable_tile_releases_does,
+	},
+	tileLanguages: {
+		name: m.ui_display_unavailable_tile_languages_name,
+		does: m.ui_display_unavailable_tile_languages_does,
+	},
+	tileDigest: {
+		name: m.ui_display_unavailable_tile_digest_name,
+		does: m.ui_display_unavailable_tile_digest_does,
+	},
+	tileVietnamese: {
+		name: m.ui_display_unavailable_tile_vietnamese_name,
+		does: m.ui_display_unavailable_tile_vietnamese_does,
+	},
+	tileSavedRepos: {
+		name: m.ui_display_unavailable_tile_saved_repos_name,
+		does: m.ui_display_unavailable_tile_saved_repos_does,
+	},
+	tileLive: {
+		name: m.ui_display_unavailable_tile_live_name,
+		does: m.ui_display_unavailable_tile_live_does,
+	},
 } as const;
 
 export type UnavailableFeature = keyof typeof features;

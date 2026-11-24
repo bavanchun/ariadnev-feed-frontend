@@ -17,6 +17,7 @@ import { Route as AdminAdminRouteImport } from './routes/_admin/admin'
 import { Route as AppCompareRouteImport } from './routes/_app/compare'
 import { Route as AppDigestRouteImport } from './routes/_app/digest'
 import { Route as AppFeedRouteImport } from './routes/_app/feed'
+import { Route as AppHomeRouteImport } from './routes/_app/home'
 import { Route as AppKitRouteImport } from './routes/_app/kit'
 import { Route as AppRankingsRouteImport } from './routes/_app/rankings'
 import { Route as AppSearchRouteImport } from './routes/_app/search'
@@ -68,6 +69,11 @@ const AppDigestRoute = AppDigestRouteImport.update({
 const AppFeedRoute = AppFeedRouteImport.update({
   id: '/feed',
   path: '/feed',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppHomeRoute = AppHomeRouteImport.update({
+  id: '/home',
+  path: '/home',
   getParentRoute: () => AppRoute,
 } as any)
 const AppKitRoute = AppKitRouteImport.update({
@@ -153,6 +159,7 @@ export interface FileRoutesByFullPath {
   '/compare': typeof AppCompareRoute
   '/digest': typeof AppDigestRoute
   '/feed': typeof AppFeedRoute
+  '/home': typeof AppHomeRoute
   '/kit': typeof AppKitRoute
   '/rankings': typeof AppRankingsRoute
   '/search': typeof AppSearchRoute
@@ -175,6 +182,7 @@ export interface FileRoutesByTo {
   '/compare': typeof AppCompareRoute
   '/digest': typeof AppDigestRoute
   '/feed': typeof AppFeedRoute
+  '/home': typeof AppHomeRoute
   '/kit': typeof AppKitRoute
   '/rankings': typeof AppRankingsRoute
   '/search': typeof AppSearchRoute
@@ -200,6 +208,7 @@ export interface FileRoutesById {
   '/_app/compare': typeof AppCompareRoute
   '/_app/digest': typeof AppDigestRoute
   '/_app/feed': typeof AppFeedRoute
+  '/_app/home': typeof AppHomeRoute
   '/_app/kit': typeof AppKitRoute
   '/_app/rankings': typeof AppRankingsRoute
   '/_app/search': typeof AppSearchRoute
@@ -225,6 +234,7 @@ export interface FileRouteTypes {
     | '/compare'
     | '/digest'
     | '/feed'
+    | '/home'
     | '/kit'
     | '/rankings'
     | '/search'
@@ -247,6 +257,7 @@ export interface FileRouteTypes {
     | '/compare'
     | '/digest'
     | '/feed'
+    | '/home'
     | '/kit'
     | '/rankings'
     | '/search'
@@ -271,6 +282,7 @@ export interface FileRouteTypes {
     | '/_app/compare'
     | '/_app/digest'
     | '/_app/feed'
+    | '/_app/home'
     | '/_app/kit'
     | '/_app/rankings'
     | '/_app/search'
@@ -353,6 +365,13 @@ declare module '@tanstack/react-router' {
       path: '/feed'
       fullPath: '/feed'
       preLoaderRoute: typeof AppFeedRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/home': {
+      id: '/_app/home'
+      path: '/home'
+      fullPath: '/home'
+      preLoaderRoute: typeof AppHomeRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/kit': {
@@ -477,6 +496,7 @@ interface AppRouteChildren {
   AppCompareRoute: typeof AppCompareRoute
   AppDigestRoute: typeof AppDigestRoute
   AppFeedRoute: typeof AppFeedRoute
+  AppHomeRoute: typeof AppHomeRoute
   AppKitRoute: typeof AppKitRoute
   AppRankingsRoute: typeof AppRankingsRoute
   AppSearchRoute: typeof AppSearchRoute
@@ -489,6 +509,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppCompareRoute: AppCompareRoute,
   AppDigestRoute: AppDigestRoute,
   AppFeedRoute: AppFeedRoute,
+  AppHomeRoute: AppHomeRoute,
   AppKitRoute: AppKitRoute,
   AppRankingsRoute: AppRankingsRoute,
   AppSearchRoute: AppSearchRoute,

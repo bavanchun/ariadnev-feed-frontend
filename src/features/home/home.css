@@ -1,0 +1,825 @@
+/*
+ * The home screen: its header, the edit bar and the tile bodies.
+ * Ported from prototypes/depth-v2/screens/core.css, section "2 Home". The prototype's own
+ * hard-coded lengths (28px head, 2.5rem rows, 64px sparkline column and so on) stay as they are
+ * there; colours, radii, shadows and durations are tokens.
+ */
+
+.core-home__meta {
+	display: grid;
+	gap: var(--sp-1);
+}
+.core-home__date {
+	font-size: var(--fs-sm);
+}
+.core-home .page-header {
+	margin-bottom: var(--sp-6);
+}
+.core-home__more {
+	display: none;
+}
+@media (max-width: 639px) {
+	/* Phones: the greeting and the board come first; layout tools wait in a menu. */
+	.core-home .page-header {
+		flex-wrap: nowrap;
+		align-items: flex-start;
+		margin-bottom: var(--sp-5);
+	}
+	.core-home .page-header__actions {
+		flex: none;
+		flex-wrap: nowrap;
+	}
+	.core-home__more {
+		display: inline-flex;
+	}
+	.core-home__edit {
+		display: none;
+	}
+	.core-home.is-editing .core-home__more {
+		display: none;
+	}
+}
+.core-home > .banner {
+	margin-bottom: var(--sp-5);
+}
+
+/* A row of controls (the prototype's .cluster, components.css). */
+.core-editbar__tools,
+.kit-bento-tools {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: var(--gap, var(--sp-2));
+	min-width: 0;
+}
+.core-editbar__tools > *,
+.kit-bento-tools > * {
+	min-width: 0;
+}
+
+.core-editbar {
+	position: sticky;
+	top: calc(var(--topbar-h) + var(--safe-top) + var(--sp-2));
+	z-index: var(--z-raised);
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--sp-3);
+	margin-bottom: var(--sp-4);
+	padding: var(--sp-3) var(--sp-4);
+	border: 1px solid var(--brand-line);
+	border-radius: var(--r-lg);
+	background: color-mix(in oklab, var(--brand) 7%, var(--surface-1));
+	box-shadow: var(--shadow-2);
+}
+.core-editbar__hint {
+	display: flex;
+	align-items: flex-start;
+	gap: var(--sp-2);
+	min-width: 0;
+	flex: 1 1 320px;
+	font-size: var(--fs-sm);
+	color: var(--fg-2);
+	line-height: var(--lh-snug);
+}
+.core-editbar__hint .icon {
+	flex: none;
+	margin-top: 1px;
+	color: var(--brand-text);
+}
+.core-editbar__done {
+	display: none;
+}
+@media (max-width: 639px) {
+	/* One compact row so the sticky bar never hides the tile being dragged. */
+	.core-editbar {
+		padding: var(--sp-2);
+		gap: var(--sp-2);
+		top: calc(var(--topbar-h) + var(--safe-top) + var(--sp-1));
+	}
+	.core-editbar__hint {
+		display: none;
+	}
+	.core-editbar__tools {
+		flex: 1;
+		flex-wrap: nowrap;
+		--gap: var(--sp-1);
+	}
+	.core-editbar__reset > span {
+		display: none;
+	}
+	.core-editbar__done {
+		display: inline-flex;
+		margin-left: auto;
+	}
+	.core-home.is-editing .core-home__edit {
+		display: none;
+	}
+}
+
+.tile {
+	height: 100%;
+	min-height: 0;
+	display: flex;
+	flex-direction: column;
+	gap: var(--sp-3);
+	padding: var(--sp-4);
+}
+.tile-head {
+	display: flex;
+	align-items: center;
+	gap: var(--sp-2);
+	min-height: 28px;
+	min-width: 0;
+}
+.tile-title {
+	flex: 1;
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	font-size: var(--fs-md);
+	font-weight: var(--fw-semibold);
+	line-height: var(--lh-snug);
+}
+.tile-def {
+	flex: none;
+	font-size: var(--fs-xs);
+	color: var(--fg-3);
+	white-space: nowrap;
+}
+.tile-head .segmented {
+	flex: none;
+}
+.tile-head .live {
+	flex: none;
+}
+.tile-more {
+	flex: none;
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	margin: -6px -8px -6px 0;
+	padding: 6px 8px;
+	border-radius: var(--r-sm);
+	color: var(--fg-3);
+	font-size: var(--fs-sm);
+	font-weight: var(--fw-medium);
+	text-decoration: none;
+	white-space: nowrap;
+}
+.tile-more:hover {
+	color: var(--fg);
+	background: var(--overlay-hover);
+}
+@container (max-width: 520px) {
+	.tile-more__text {
+		display: none;
+	}
+}
+@container (max-width: 260px) {
+	.tile-head .live {
+		display: none;
+	}
+}
+.tile-content {
+	flex: 1;
+	min-height: 0;
+	min-width: 0;
+	overflow: hidden;
+	display: flex;
+	flex-direction: column;
+	gap: var(--sp-2);
+}
+
+.tile-big {
+	font-family: var(--font-mono);
+	font-size: var(--fs-4xl);
+	font-weight: var(--fw-semibold);
+	line-height: 1.1;
+	letter-spacing: -0.03em;
+	font-variant-numeric: tabular-nums;
+	white-space: nowrap;
+}
+.tile-mid {
+	font-family: var(--font-mono);
+	font-size: var(--fs-2xl);
+	font-weight: var(--fw-semibold);
+	line-height: 1.15;
+	letter-spacing: -0.02em;
+}
+@container (max-width: 230px) {
+	.tile-big {
+		font-size: var(--fs-2xl);
+	}
+}
+.tile-label {
+	font-size: var(--fs-sm);
+	color: var(--fg-2);
+}
+.tile-meta {
+	font-size: var(--fs-sm);
+	color: var(--fg-3);
+	line-height: var(--lh-snug);
+	min-width: 0;
+}
+.tile-sub {
+	font-size: var(--fs-sm);
+	font-weight: var(--fw-semibold);
+	color: var(--fg-2);
+	margin-bottom: var(--sp-2);
+}
+.tile-link {
+	font-size: var(--fs-sm);
+	font-weight: var(--fw-medium);
+}
+.tile-empty {
+	flex: 1;
+	display: grid;
+	place-content: center;
+	justify-items: center;
+	gap: var(--sp-2);
+	padding: var(--sp-2);
+	text-align: center;
+	font-size: var(--fs-sm);
+	line-height: var(--lh-snug);
+	color: var(--fg-2);
+}
+.tile-empty p {
+	max-width: 36ch;
+}
+.tile-empty .icon {
+	color: var(--fg-3);
+}
+
+/* ===== Shared pieces of the tile bodies (core.css, section "1 Shared pieces" and the rank change) ===== */
+.core-rname {
+	display: block;
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	font-family: var(--font-mono);
+	font-weight: var(--fw-medium);
+	letter-spacing: -0.01em;
+}
+.core-rname__owner {
+	color: var(--fg-3);
+	font-weight: var(--fw-regular);
+}
+.core-rname__repo {
+	color: var(--fg);
+}
+.core-lang {
+	font-family: var(--font-mono);
+	letter-spacing: 0.02em;
+	color: var(--fg-2);
+}
+.core-version {
+	font-family: var(--font-mono);
+	color: var(--fg-2);
+}
+.core-chg.is-up {
+	color: var(--pos-text);
+}
+.core-chg.is-down {
+	color: var(--neg-text);
+}
+.core-chg.is-flat {
+	color: var(--fg-3);
+}
+.core-rchg {
+	display: inline-flex;
+	align-items: center;
+	min-width: 4ch;
+	font-family: var(--font-mono);
+	font-size: var(--fs-xs);
+	font-weight: var(--fw-semibold);
+	font-variant-numeric: tabular-nums;
+}
+.core-rchg__vis {
+	display: inline-flex;
+	align-items: center;
+	gap: 1px;
+}
+.core-rchg.is-new {
+	color: var(--fg-2);
+	font-family: var(--font-sans);
+}
+.pulse-hero {
+	display: grid;
+	gap: 2px;
+}
+.pulse-stats {
+	display: grid;
+	grid-auto-flow: column;
+	grid-auto-columns: minmax(0, 1fr);
+	gap: var(--sp-4);
+	margin: 0;
+}
+.pulse-stats > div {
+	display: grid;
+	gap: 4px;
+	align-content: start;
+	min-width: 0;
+}
+.pulse-stats dt {
+	font-size: var(--fs-sm);
+	color: var(--fg-2);
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+.pulse-stats dd {
+	margin: 0;
+}
+
+.tile-rows,
+.tile-news,
+.live-log,
+.saved-strip,
+.digest-tile__repos,
+.vi-feeds {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+}
+.tile-rows {
+	display: grid;
+	align-content: start;
+	margin: 0 calc(var(--sp-2) * -1);
+}
+.tile-row {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) auto;
+	align-items: center;
+	gap: var(--sp-3);
+	min-height: 2.5rem;
+	padding: 0 var(--sp-2);
+	border-radius: var(--r-md);
+	color: inherit;
+	text-decoration: none;
+	transition: background-color var(--dur-1) var(--ease-out);
+}
+.tile-row:hover {
+	background: var(--overlay-hover);
+}
+.tile-rows--repos .tile-row {
+	grid-template-columns: var(--row-cols, 2.5ch minmax(0, 1fr) auto);
+}
+.tile-row__lang {
+	font-size: var(--fs-sm);
+	color: var(--fg-3);
+}
+.tile-rows--releases .tile-row {
+	grid-template-columns: minmax(0, 1fr) auto auto;
+}
+@container (min-width: 520px) {
+	.tile-rows--releases .tile-row {
+		grid-template-columns: minmax(0, 15ch) auto minmax(0, 1fr) auto;
+	}
+}
+.tile-rows--rising .tile-row {
+	grid-template-columns: minmax(0, 1fr) auto auto;
+}
+.tile-rows.has-spark .tile-row {
+	grid-template-columns: minmax(0, 1fr) 64px auto;
+}
+.tile-row__rank {
+	text-align: right;
+	font-size: var(--fs-sm);
+	color: var(--fg-3);
+}
+.tile-row__num {
+	text-align: right;
+	font-size: var(--fs-sm);
+	white-space: nowrap;
+}
+.tile-row__title {
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	font-size: var(--fs-sm);
+	color: var(--fg-2);
+}
+.tile-row__spark .sparkline {
+	display: block;
+}
+
+.rising-hero {
+	display: grid;
+	gap: var(--sp-1);
+	min-width: 0;
+	color: inherit;
+	text-decoration: none;
+	border-radius: var(--r-md);
+}
+.rising-hero__row {
+	display: flex;
+	align-items: center;
+	gap: var(--sp-3);
+	min-width: 0;
+}
+.rising-hero:hover .core-rname__repo {
+	text-decoration: underline;
+	text-underline-offset: 0.22em;
+}
+
+.tile-news {
+	display: grid;
+	align-content: start;
+	margin: 0 calc(var(--sp-2) * -1);
+}
+.tile-news__row {
+	display: grid;
+	align-content: center;
+	gap: 3px;
+	min-height: 3.5rem;
+	padding: 6px var(--sp-2);
+	border-radius: var(--r-md);
+	color: inherit;
+	text-decoration: none;
+	transition: background-color var(--dur-4) var(--ease-out);
+}
+.tile-news__row:hover {
+	background: var(--overlay-hover);
+}
+.tile-news__row.is-flash,
+.live-log__row.is-flash {
+	background: var(--brand-soft);
+}
+.tile-news__meta {
+	display: flex;
+	align-items: center;
+	gap: var(--sp-2);
+	min-width: 0;
+	overflow: hidden;
+	white-space: nowrap;
+	font-size: var(--fs-xs);
+	color: var(--fg-3);
+}
+.tile-news__meta .badge {
+	height: 18px;
+	padding: 0 5px;
+}
+.tile-news__src {
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	color: var(--fg-2);
+}
+.tile-news__title {
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	font-size: var(--fs-md);
+	font-weight: var(--fw-medium);
+	line-height: var(--lh-snug);
+	color: var(--fg);
+}
+.tile-news.is-two-line .tile-news__row {
+	min-height: 4.625rem;
+}
+.tile-news.is-two-line .tile-news__title {
+	white-space: normal;
+	display: -webkit-box;
+	-webkit-line-clamp: 2;
+	-webkit-box-orient: vertical;
+}
+
+.release-hero {
+	display: grid;
+	gap: var(--sp-1);
+	min-width: 0;
+}
+.release-hero__top {
+	display: flex;
+	align-items: baseline;
+	justify-content: space-between;
+	gap: var(--sp-2);
+	min-width: 0;
+}
+.release-hero__top .t-repo {
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	color: var(--fg);
+	text-decoration: none;
+}
+.release-hero__title {
+	display: -webkit-box;
+	-webkit-line-clamp: 2;
+	-webkit-box-orient: vertical;
+	overflow: hidden;
+	font-size: var(--fs-sm);
+	line-height: var(--lh-snug);
+	color: var(--fg-2);
+	text-decoration: none;
+}
+.release-hero__title:hover {
+	color: var(--fg);
+	text-decoration: underline;
+}
+
+.digest-tile__date {
+	flex: none;
+	color: var(--fg-3);
+	white-space: nowrap;
+}
+/* The headline wraps in full on every size; the row grows to hold it. */
+.digest-tile__headline {
+	font-size: var(--fs-lg);
+	font-weight: var(--fw-semibold);
+	line-height: var(--lh-snug);
+	letter-spacing: -0.01em;
+	text-wrap: pretty;
+	overflow-wrap: anywhere;
+}
+.tile--digest .tile-content {
+	overflow: visible;
+}
+@container (max-width: 260px) {
+	.digest-tile__headline {
+		font-size: var(--fs-md);
+	}
+	.digest-tile__date {
+		display: none;
+	}
+}
+.digest-tile__repos {
+	display: grid;
+	gap: 6px;
+	font-size: var(--fs-sm);
+}
+.digest-tile__repos li {
+	display: flex;
+	justify-content: space-between;
+	gap: var(--sp-2);
+	min-width: 0;
+}
+.digest-tile__cta {
+	margin-top: auto;
+	align-self: flex-start;
+}
+.bento-tile .digest-tile__cta:focus-visible {
+	outline-offset: 2px;
+}
+@container (max-width: 260px) {
+	.digest-tile__cta {
+		align-self: stretch;
+		justify-content: center;
+	}
+}
+
+.vi-hero {
+	display: grid;
+	gap: 4px;
+	min-width: 0;
+	color: inherit;
+	text-decoration: none;
+	border-radius: var(--r-md);
+}
+.vi-hero__title {
+	display: -webkit-box;
+	-webkit-line-clamp: 2;
+	-webkit-box-orient: vertical;
+	overflow: hidden;
+	font-weight: var(--fw-semibold);
+	line-height: var(--lh-snug);
+}
+.vi-hero:hover .vi-hero__title {
+	text-decoration: underline;
+	text-underline-offset: 0.22em;
+}
+.vi-cols {
+	flex: 1;
+	min-height: 0;
+	display: grid;
+	grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+	gap: var(--sp-5);
+}
+.vi-cols__main {
+	min-height: 0;
+	overflow: hidden;
+	display: flex;
+	flex-direction: column;
+}
+.vi-cols__side {
+	min-width: 0;
+}
+.vi-feeds {
+	display: grid;
+	gap: var(--sp-2);
+	font-size: var(--fs-sm);
+}
+.vi-feeds li {
+	display: flex;
+	justify-content: space-between;
+	gap: var(--sp-2);
+	min-width: 0;
+}
+
+.saved-grid {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+	display: grid;
+	grid-template-columns: repeat(var(--saved-cols, 3), minmax(0, 1fr));
+	gap: var(--sp-3);
+	align-content: start;
+}
+.saved-card {
+	display: grid;
+	gap: var(--sp-1);
+	align-content: start;
+	height: 100%;
+	padding: var(--sp-2) var(--sp-3);
+	border: 1px solid var(--line-1);
+	border-radius: var(--r-md);
+	color: inherit;
+	text-decoration: none;
+	transition:
+		background-color var(--dur-1) var(--ease-out),
+		border-color var(--dur-1) var(--ease-out);
+}
+.saved-card:hover {
+	background: var(--overlay-hover);
+	border-color: var(--line-2);
+}
+.saved-card__row {
+	display: flex;
+	align-items: baseline;
+	gap: var(--sp-2);
+	font-size: var(--fs-sm);
+}
+.saved-card .sparkline {
+	display: block;
+	margin-top: var(--sp-1);
+	max-width: 100%;
+}
+
+.live-sub {
+	margin: 0;
+	padding-top: var(--sp-1);
+}
+.live-log + .live-sub {
+	padding-top: var(--sp-3);
+}
+.live-wait {
+	display: flex;
+	align-items: flex-start;
+	gap: var(--sp-2);
+	font-size: var(--fs-sm);
+	color: var(--fg-2);
+	line-height: var(--lh-snug);
+	min-height: 2.25rem;
+}
+.live-wait .icon {
+	flex: none;
+	margin-top: 2px;
+	color: var(--fg-3);
+}
+.live-log {
+	display: grid;
+	align-content: start;
+}
+.live-log__row {
+	display: grid;
+	grid-template-columns: auto minmax(0, 1fr) auto auto;
+	align-items: center;
+	gap: var(--sp-3);
+	min-height: 2.25rem;
+	padding: 0 var(--sp-1);
+	border-bottom: 1px solid var(--line-1);
+	border-radius: var(--r-sm);
+	font-size: var(--fs-sm);
+	transition: background-color var(--dur-4) var(--ease-out);
+}
+.live-log--movers .live-log__row {
+	grid-template-columns: minmax(0, 1fr) auto;
+}
+.live-log__time {
+	font-size: var(--fs-xs);
+}
+.live-log__move {
+	display: inline-flex;
+	align-items: center;
+	gap: 2px;
+	font-weight: var(--fw-semibold);
+	white-space: nowrap;
+}
+.live-log__from {
+	color: var(--fg-3);
+	font-weight: var(--fw-regular);
+}
+.live-log__arrow {
+	white-space: pre;
+	font-weight: var(--fw-regular);
+}
+.tile--langs .hbar__fill {
+	background: var(--fg-3);
+}
+.tile--langs.is-gains .hbar__value {
+	color: var(--pos-text);
+}
+.tile-rows--rising.has-spark .tile-row {
+	grid-template-columns: minmax(0, 1fr) 64px auto auto;
+}
+.rising-rank {
+	display: block;
+}
+.rising-rank__move {
+	display: inline-flex;
+	align-items: center;
+	gap: 2px;
+	font-weight: var(--fw-semibold);
+	white-space: nowrap;
+}
+.live-log__gain {
+	font-size: var(--fs-xs);
+}
+
+/* The Add popover: one row per hidden tile. */
+.core-addlist {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+	display: grid;
+	gap: var(--sp-1);
+	min-width: 14rem;
+}
+.core-addlist__item {
+	display: flex;
+	align-items: center;
+	gap: var(--sp-2);
+	width: 100%;
+	min-height: 2.25rem;
+	padding: 0 var(--sp-2);
+	border: 0;
+	border-radius: var(--r-sm);
+	background: transparent;
+	color: var(--fg);
+	font-size: var(--fs-sm);
+	text-align: left;
+	transition: background-color var(--dur-1) var(--ease-out);
+}
+.core-addlist__item > span {
+	flex: 1;
+	min-width: 0;
+}
+.core-addlist__item:hover {
+	background: var(--overlay-hover);
+}
+.core-addlist__item .icon {
+	color: var(--fg-3);
+}
+
+/* The kit's bento demo keeps its tools on one line above the board. */
+.kit-bento-tools {
+	justify-content: flex-end;
+	margin-bottom: var(--sp-3);
+}
+
+/* Text roles the prototype's tiles use. */
+.bento-tile .t-muted {
+	color: var(--fg-3);
+}
+.bento-tile .t-truncate {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	min-width: 0;
+}
+.bento-tile .t-repo {
+	font-family: var(--font-mono);
+	font-weight: var(--fw-medium);
+	letter-spacing: -0.01em;
+}
+
+/* Where a screen's numbers come from (core.css, section "1 Shared pieces"). */
+.core-fresh {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 4px var(--sp-2);
+	font-size: var(--fs-sm);
+	color: var(--fg-3);
+	line-height: var(--lh-snug);
+}
+.core-fresh .live {
+	font-size: var(--fs-sm);
+}
+
+/* While a tile settles its height, its own content is out of the measure. */
+.tile-content.is-measuring > * {
+	display: none;
+}
+
+/* The kit's bento demo opens on request. */
+.kit-bento-toggle {
+	margin-bottom: var(--sp-4);
+}
