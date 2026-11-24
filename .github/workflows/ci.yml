@@ -77,7 +77,7 @@ jobs:
       contents: read
     container:
       image: mcr.microsoft.com/playwright:v1.65.1-noble@sha256:1507cbfc550a63a6b7396791ca4f00df17beb56342d2447b3f106c306f525579 # v1.65.1-noble
-      options: --user 1001
+      options: --user 1001 --ipc=host
     strategy:
       fail-fast: false
       matrix:
