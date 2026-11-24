@@ -1,0 +1,243 @@
+/*
+ * The feed and one story. Copied from the approved design's prototypes/depth-v2/screens/core.css,
+ * section "Feed and item panel", under the same selectors; lengths that no token names stay as
+ * the design draws them.
+ */
+
+/* prototypes/depth-v2/screens/core.css: .core-feed-scope, .core-filters, .core-filter */
+.core-feed-scope {
+	margin-bottom: var(--sp-4);
+}
+.core-feed-compact {
+	display: none;
+}
+.core-feed-summary {
+	display: grid;
+	gap: var(--sp-3);
+}
+.core-feed-summary:empty {
+	display: none;
+}
+.core-feed-summary .btn--link {
+	font-size: inherit;
+}
+.core-filters {
+	display: grid;
+	gap: var(--sp-3);
+	margin: var(--sp-4) 0 var(--sp-3);
+	padding-bottom: var(--sp-4);
+	border-bottom: 1px solid var(--line-1);
+}
+.core-filters__groups {
+	display: grid;
+	gap: var(--sp-3);
+}
+.core-filter {
+	display: grid;
+	grid-template-columns: 9rem minmax(0, 1fr);
+	align-items: center;
+	gap: var(--sp-3);
+	min-width: 0;
+}
+.core-filter__label {
+	font-size: var(--fs-sm);
+	font-weight: var(--fw-medium);
+	color: var(--fg-2);
+}
+.core-filter__chips {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--sp-2);
+	min-width: 0;
+}
+@media (pointer: coarse) {
+	.core-filter__chips .av-chip {
+		min-height: var(--hit-min);
+	}
+}
+@media (max-width: 639px) {
+	.core-filter {
+		grid-template-columns: minmax(0, 1fr);
+		gap: var(--sp-2);
+	}
+	.core-filter__chips {
+		flex-wrap: nowrap;
+		overflow-x: auto;
+		margin-inline: calc(var(--gutter-l) * -1) calc(var(--gutter-r) * -1);
+		padding: 2px var(--gutter-r) 4px var(--gutter-l);
+		scrollbar-width: none;
+	}
+	.core-filter__chips::-webkit-scrollbar {
+		display: none;
+	}
+	.core-filter__chips .av-chip {
+		flex: none;
+	}
+}
+
+/* Phones: one summary row with a Filters button; the same controls live in a sheet. */
+@media (max-width: 639px) {
+	.core-feed-compact {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: var(--sp-3);
+		margin-bottom: var(--sp-2);
+		padding-bottom: var(--sp-3);
+		border-bottom: 1px solid var(--line-1);
+	}
+	.core-feed .core-feed-scope,
+	.core-feed .core-filters,
+	.core-feed .core-feed-summary {
+		display: none;
+	}
+	.core-feed .page-header {
+		margin-bottom: var(--sp-4);
+	}
+}
+.core-feed-compact__text {
+	min-width: 0;
+	font-size: var(--fs-sm);
+	color: var(--fg-2);
+	line-height: var(--lh-snug);
+}
+.core-feed-compact__btn {
+	flex: none;
+}
+.core-feed-compact__btn .count {
+	margin-left: 2px;
+}
+
+/* prototypes/depth-v2/screens/core.css: .core-feed-list, .core-news */
+.core-feed-list {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+}
+.core-feed-list > li + li {
+	border-top: 1px solid var(--line-1);
+}
+.core-news {
+	display: grid;
+	gap: var(--sp-2);
+	margin: 0 calc(var(--sp-3) * -1);
+	padding: var(--sp-5) var(--sp-3);
+	border-radius: var(--r-lg);
+	transition: background-color var(--dur-4) var(--ease-out);
+}
+.core-news__meta {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: var(--sp-2);
+	font-size: var(--fs-sm);
+	color: var(--fg-3);
+}
+.core-news__title {
+	font-size: var(--fs-lg);
+	font-weight: var(--fw-semibold);
+	line-height: var(--lh-snug);
+	letter-spacing: -0.005em;
+	overflow-wrap: anywhere;
+}
+.core-news__title a {
+	color: var(--fg);
+	text-decoration: none;
+	border-radius: var(--r-xs);
+}
+.core-news__title a:hover {
+	text-decoration: underline;
+	text-decoration-color: color-mix(in oklab, var(--fg) 40%, transparent);
+}
+.core-news__excerpt {
+	max-width: var(--prose-max);
+	font-size: var(--fs-base);
+	line-height: var(--lh-body);
+	color: var(--fg-2);
+}
+.core-news__foot {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: var(--sp-1) var(--sp-4);
+	font-size: var(--fs-sm);
+}
+.core-news__domain {
+	font-size: var(--fs-xs);
+}
+.core-news__stat {
+	color: var(--fg-3);
+	white-space: nowrap;
+}
+.core-news__read {
+	margin-left: auto;
+}
+.core-feed-end {
+	padding: var(--sp-6) 0 var(--sp-2);
+	text-align: center;
+}
+/* prototypes/depth-v2/screens/core.css: .core-item */
+.core-item {
+	display: grid;
+	gap: var(--sp-4);
+}
+.core-item__meta {
+	--gap: var(--sp-2);
+}
+.core-item__excerpt {
+	font-size: var(--fs-base);
+	line-height: var(--lh-body);
+	color: var(--fg);
+}
+.core-item__facts {
+	display: grid;
+	gap: var(--sp-2);
+	margin: 0;
+	padding: var(--sp-4) 0;
+	border-block: 1px solid var(--line-1);
+}
+.core-item__facts > div {
+	display: grid;
+	grid-template-columns: 9rem minmax(0, 1fr);
+	gap: var(--sp-3);
+	font-size: var(--fs-sm);
+}
+.core-item__facts dt {
+	color: var(--fg-3);
+}
+.core-item__facts dd {
+	margin: 0;
+	color: var(--fg);
+	min-width: 0;
+	overflow-wrap: anywhere;
+}
+
+/* The scope switch and filters sit in a fieldset so one `disabled` turns them all off; the box
+   itself draws nothing. */
+.core-feed-controls {
+	display: contents;
+	border: 0;
+	margin: 0;
+	padding: 0;
+	min-width: 0;
+}
+
+/* prototypes/depth-v2/screens/core.css: .core-feed-sheet */
+.core-feed-sheet {
+	display: grid;
+	gap: var(--sp-5);
+}
+.core-feed-sheet .core-filter {
+	grid-template-columns: minmax(0, 1fr);
+	gap: var(--sp-2);
+}
+.core-feed-sheet .core-filter__chips {
+	flex-wrap: wrap;
+	overflow: visible;
+	margin: 0;
+	padding: 0;
+}
+
+.core-feed > .core-keys {
+	margin-bottom: var(--sp-2);
+}

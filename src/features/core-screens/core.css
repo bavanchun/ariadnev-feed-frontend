@@ -1,0 +1,220 @@
+/*
+ * The pieces the core screens share: language and topic labels, feed source badges, the
+ * toolbar row, the freshness line and the single-key hints. Copied from the approved design's
+ * prototypes/depth-v2/screens/core.css, section "Shared pieces" (selectors keep their names);
+ * its lengths that no token names stay as the design draws them.
+ */
+
+/* prototypes/depth-v2/screens/core.css: .core-topic, .core-lang, .core-src */
+.core-topic {
+	font-size: var(--fs-sm);
+	font-weight: var(--fw-medium);
+	color: var(--fg-2);
+}
+.core-lang {
+	font-family: var(--font-mono);
+	letter-spacing: 0.02em;
+	color: var(--fg-2);
+}
+.core-src {
+	color: var(--fg-2);
+}
+.core-version {
+	font-family: var(--font-mono);
+	color: var(--fg-2);
+}
+
+/* Feed sources: the hue is a small dot on a neutral badge (never a filled chip). */
+.badge.core-src--hued {
+	gap: 6px;
+	background: transparent;
+	border-color: var(--line-2);
+	color: var(--fg-2);
+}
+.core-src__dot {
+	flex: none;
+	width: 7px;
+	height: 7px;
+	border-radius: var(--r-full);
+	background: var(--cc);
+}
+
+/* Where a screen's numbers come from. */
+.core-fresh {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 4px var(--sp-2);
+	font-size: var(--fs-sm);
+	color: var(--fg-3);
+	line-height: var(--lh-snug);
+}
+.core-fresh .live {
+	font-size: var(--fs-sm);
+}
+
+/* Single-key hints: only where a keyboard is likely. */
+.core-keys {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--sp-1) var(--sp-4);
+}
+.core-keys__item {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+}
+@media (pointer: coarse) {
+	.core-keys {
+		display: none;
+	}
+}
+
+/* prototypes/depth-v2/screens/core.css: .core-toolbar and its fields */
+.core-toolbar {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: var(--sp-3);
+	margin-bottom: var(--sp-4);
+}
+.core-toolbar__field {
+	min-width: 0;
+}
+.core-toolbar__lang {
+	flex: 0 1 190px;
+}
+.core-toolbar__search {
+	flex: 1 1 220px;
+	max-width: 340px;
+}
+.core-toolbar__end {
+	margin-left: auto;
+	display: flex;
+	align-items: center;
+	gap: var(--sp-3);
+}
+.core-count {
+	white-space: nowrap;
+}
+
+.core-state {
+	min-width: 0;
+}
+
+/* A control that cannot be used yet, with the reason in the line under the toolbar. */
+.core-toolbar__reason {
+	margin: calc(var(--sp-2) * -1) 0 var(--sp-4);
+}
+
+/* prototypes/depth-v2/components.css: headings balance their lines and paragraphs avoid orphans.
+   The product's base styles do not carry these two rules, so the core screens set them on their
+   own page frame. */
+.core-page :is(h1, h2, h3, h4, h5, h6) {
+	text-wrap: balance;
+}
+.core-page p {
+	text-wrap: pretty;
+}
+
+/* prototypes/depth-v2/components.css: .t-muted */
+.core-muted {
+	color: var(--fg-3);
+}
+
+/* prototypes/depth-v2/screens/core.css: change is the only meaning of lime and rose here. */
+.core-chg.is-up {
+	color: var(--pos-text);
+}
+.core-chg.is-down {
+	color: var(--neg-text);
+}
+.core-chg.is-flat {
+	color: var(--fg-3);
+}
+
+/* prototypes/depth-v2/screens/core.css: .core-rname */
+.core-rname {
+	display: block;
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	font-family: var(--font-mono);
+	font-weight: var(--fw-medium);
+	letter-spacing: -0.01em;
+}
+.core-rname__owner {
+	color: var(--fg-3);
+	font-weight: var(--fw-regular);
+}
+.core-rname__repo {
+	color: var(--fg);
+}
+
+/* prototypes/depth-v2/screens/core.css: .core-chart (the box a chart is drawn in) */
+.core-chart {
+	min-width: 0;
+}
+
+/* prototypes/depth-v2/screens/core.css: .core-section (a card that holds a chart or a list) */
+.core-section .card__header {
+	flex-wrap: wrap;
+	padding-top: var(--sp-4);
+}
+.core-section .card__body {
+	min-width: 0;
+}
+.core-section .empty {
+	padding: var(--sp-7) var(--sp-3);
+}
+
+/* prototypes/depth-v2/screens/core.css: languages are neutral, plain text and a neutral dot */
+.core-langdot {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	flex: none;
+	font-size: var(--fs-sm);
+	color: var(--fg-2);
+	white-space: nowrap;
+}
+.core-langdot .swatch {
+	flex: none;
+	width: 7px;
+	height: 7px;
+	border-radius: var(--r-full);
+	background: var(--fg-3);
+}
+
+/* prototypes/depth-v2/components.css: .cluster */
+.cluster {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: var(--gap, var(--sp-2));
+	min-width: 0;
+}
+.cluster > * {
+	min-width: 0;
+}
+
+/* prototypes/depth-v2/screens/core.css: .core-rchg (how a repository's place moved) */
+.core-rchg {
+	display: inline-flex;
+	align-items: center;
+	min-width: 4ch;
+	font-family: var(--font-mono);
+	font-size: var(--fs-xs);
+	font-weight: var(--fw-semibold);
+	font-variant-numeric: tabular-nums;
+}
+.core-rchg__vis {
+	display: inline-flex;
+	align-items: center;
+	gap: 1px;
+}
+.core-rchg.is-new {
+	color: var(--fg-2);
+	font-family: var(--font-sans);
+}

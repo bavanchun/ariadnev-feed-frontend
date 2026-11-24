@@ -14,7 +14,12 @@ import { Route as AppRouteImport } from './routes/_app'
 import { Route as BareRouteImport } from './routes/_bare'
 import { Route as StatusRouteImport } from './routes/status'
 import { Route as AdminAdminRouteImport } from './routes/_admin/admin'
+import { Route as AppCompareRouteImport } from './routes/_app/compare'
+import { Route as AppDigestRouteImport } from './routes/_app/digest'
+import { Route as AppFeedRouteImport } from './routes/_app/feed'
 import { Route as AppKitRouteImport } from './routes/_app/kit'
+import { Route as AppRankingsRouteImport } from './routes/_app/rankings'
+import { Route as AppSearchRouteImport } from './routes/_app/search'
 import { Route as BareIndexRouteImport } from './routes/_bare/index'
 import { Route as BareCheckEmailRouteImport } from './routes/_bare/check-email'
 import { Route as BareForgotPasswordRouteImport } from './routes/_bare/forgot-password'
@@ -22,8 +27,11 @@ import { Route as BareOnboardingRouteImport } from './routes/_bare/onboarding'
 import { Route as BareResetPasswordRouteImport } from './routes/_bare/reset-password'
 import { Route as BareSignInRouteImport } from './routes/_bare/sign-in'
 import { Route as BareSignUpRouteImport } from './routes/_bare/sign-up'
+import { Route as AppDigestDateRouteImport } from './routes/_app/digest_.$date'
+import { Route as AppFeedItemIdRouteImport } from './routes/_app/feed_.$itemId'
 import { Route as KitScreensIndexRouteImport } from './routes/kit_.screens.index'
 import { Route as KitScreensScreenIdRouteImport } from './routes/kit_.screens.$screenId'
+import { Route as AppReposOwnerNameRouteImport } from './routes/_app/repos.$owner.$name'
 
 const AdminRoute = AdminRouteImport.update({
   id: '/_admin',
@@ -47,9 +55,34 @@ const AdminAdminRoute = AdminAdminRouteImport.update({
   path: '/admin',
   getParentRoute: () => AdminRoute,
 } as any)
+const AppCompareRoute = AppCompareRouteImport.update({
+  id: '/compare',
+  path: '/compare',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppDigestRoute = AppDigestRouteImport.update({
+  id: '/digest',
+  path: '/digest',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppFeedRoute = AppFeedRouteImport.update({
+  id: '/feed',
+  path: '/feed',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppKitRoute = AppKitRouteImport.update({
   id: '/kit',
   path: '/kit',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppRankingsRoute = AppRankingsRouteImport.update({
+  id: '/rankings',
+  path: '/rankings',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppSearchRoute = AppSearchRouteImport.update({
+  id: '/search',
+  path: '/search',
   getParentRoute: () => AppRoute,
 } as any)
 const BareIndexRoute = BareIndexRouteImport.update({
@@ -87,6 +120,16 @@ const BareSignUpRoute = BareSignUpRouteImport.update({
   path: '/sign-up',
   getParentRoute: () => BareRoute,
 } as any)
+const AppDigestDateRoute = AppDigestDateRouteImport.update({
+  id: '/digest_/$date',
+  path: '/digest/$date',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppFeedItemIdRoute = AppFeedItemIdRouteImport.update({
+  id: '/feed_/$itemId',
+  path: '/feed/$itemId',
+  getParentRoute: () => AppRoute,
+} as any)
 const KitScreensIndexRoute = KitScreensIndexRouteImport.update({
   id: '/kit_/screens/',
   path: '/kit/screens/',
@@ -97,34 +140,55 @@ const KitScreensScreenIdRoute = KitScreensScreenIdRouteImport.update({
   path: '/kit/screens/$screenId',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AppReposOwnerNameRoute = AppReposOwnerNameRouteImport.update({
+  id: '/repos/$owner/$name',
+  path: '/repos/$owner/$name',
+  getParentRoute: () => AppRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof BareIndexRoute
   '/status': typeof StatusRoute
   '/admin': typeof AdminAdminRoute
+  '/compare': typeof AppCompareRoute
+  '/digest': typeof AppDigestRoute
+  '/feed': typeof AppFeedRoute
   '/kit': typeof AppKitRoute
+  '/rankings': typeof AppRankingsRoute
+  '/search': typeof AppSearchRoute
   '/check-email': typeof BareCheckEmailRoute
   '/forgot-password': typeof BareForgotPasswordRoute
   '/onboarding': typeof BareOnboardingRoute
   '/reset-password': typeof BareResetPasswordRoute
   '/sign-in': typeof BareSignInRoute
   '/sign-up': typeof BareSignUpRoute
+  '/digest/$date': typeof AppDigestDateRoute
+  '/feed/$itemId': typeof AppFeedItemIdRoute
   '/kit/screens/$screenId': typeof KitScreensScreenIdRoute
   '/kit/screens/': typeof KitScreensIndexRoute
+  '/repos/$owner/$name': typeof AppReposOwnerNameRoute
 }
 export interface FileRoutesByTo {
   '/': typeof BareIndexRoute
   '/status': typeof StatusRoute
   '/admin': typeof AdminAdminRoute
+  '/compare': typeof AppCompareRoute
+  '/digest': typeof AppDigestRoute
+  '/feed': typeof AppFeedRoute
   '/kit': typeof AppKitRoute
+  '/rankings': typeof AppRankingsRoute
+  '/search': typeof AppSearchRoute
   '/check-email': typeof BareCheckEmailRoute
   '/forgot-password': typeof BareForgotPasswordRoute
   '/onboarding': typeof BareOnboardingRoute
   '/reset-password': typeof BareResetPasswordRoute
   '/sign-in': typeof BareSignInRoute
   '/sign-up': typeof BareSignUpRoute
+  '/digest/$date': typeof AppDigestDateRoute
+  '/feed/$itemId': typeof AppFeedItemIdRoute
   '/kit/screens/$screenId': typeof KitScreensScreenIdRoute
   '/kit/screens': typeof KitScreensIndexRoute
+  '/repos/$owner/$name': typeof AppReposOwnerNameRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -133,7 +197,12 @@ export interface FileRoutesById {
   '/_bare': typeof BareRouteWithChildren
   '/status': typeof StatusRoute
   '/_admin/admin': typeof AdminAdminRoute
+  '/_app/compare': typeof AppCompareRoute
+  '/_app/digest': typeof AppDigestRoute
+  '/_app/feed': typeof AppFeedRoute
   '/_app/kit': typeof AppKitRoute
+  '/_app/rankings': typeof AppRankingsRoute
+  '/_app/search': typeof AppSearchRoute
   '/_bare/check-email': typeof BareCheckEmailRoute
   '/_bare/forgot-password': typeof BareForgotPasswordRoute
   '/_bare/onboarding': typeof BareOnboardingRoute
@@ -141,8 +210,11 @@ export interface FileRoutesById {
   '/_bare/sign-in': typeof BareSignInRoute
   '/_bare/sign-up': typeof BareSignUpRoute
   '/_bare/': typeof BareIndexRoute
+  '/_app/digest_/$date': typeof AppDigestDateRoute
+  '/_app/feed_/$itemId': typeof AppFeedItemIdRoute
   '/kit_/screens/$screenId': typeof KitScreensScreenIdRoute
   '/kit_/screens/': typeof KitScreensIndexRoute
+  '/_app/repos/$owner/$name': typeof AppReposOwnerNameRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -150,29 +222,45 @@ export interface FileRouteTypes {
     | '/'
     | '/status'
     | '/admin'
+    | '/compare'
+    | '/digest'
+    | '/feed'
     | '/kit'
+    | '/rankings'
+    | '/search'
     | '/check-email'
     | '/forgot-password'
     | '/onboarding'
     | '/reset-password'
     | '/sign-in'
     | '/sign-up'
+    | '/digest/$date'
+    | '/feed/$itemId'
     | '/kit/screens/$screenId'
     | '/kit/screens/'
+    | '/repos/$owner/$name'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/status'
     | '/admin'
+    | '/compare'
+    | '/digest'
+    | '/feed'
     | '/kit'
+    | '/rankings'
+    | '/search'
     | '/check-email'
     | '/forgot-password'
     | '/onboarding'
     | '/reset-password'
     | '/sign-in'
     | '/sign-up'
+    | '/digest/$date'
+    | '/feed/$itemId'
     | '/kit/screens/$screenId'
     | '/kit/screens'
+    | '/repos/$owner/$name'
   id:
     | '__root__'
     | '/_admin'
@@ -180,7 +268,12 @@ export interface FileRouteTypes {
     | '/_bare'
     | '/status'
     | '/_admin/admin'
+    | '/_app/compare'
+    | '/_app/digest'
+    | '/_app/feed'
     | '/_app/kit'
+    | '/_app/rankings'
+    | '/_app/search'
     | '/_bare/check-email'
     | '/_bare/forgot-password'
     | '/_bare/onboarding'
@@ -188,8 +281,11 @@ export interface FileRouteTypes {
     | '/_bare/sign-in'
     | '/_bare/sign-up'
     | '/_bare/'
+    | '/_app/digest_/$date'
+    | '/_app/feed_/$itemId'
     | '/kit_/screens/$screenId'
     | '/kit_/screens/'
+    | '/_app/repos/$owner/$name'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -238,11 +334,46 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminAdminRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/_app/compare': {
+      id: '/_app/compare'
+      path: '/compare'
+      fullPath: '/compare'
+      preLoaderRoute: typeof AppCompareRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/digest': {
+      id: '/_app/digest'
+      path: '/digest'
+      fullPath: '/digest'
+      preLoaderRoute: typeof AppDigestRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/feed': {
+      id: '/_app/feed'
+      path: '/feed'
+      fullPath: '/feed'
+      preLoaderRoute: typeof AppFeedRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/kit': {
       id: '/_app/kit'
       path: '/kit'
       fullPath: '/kit'
       preLoaderRoute: typeof AppKitRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/rankings': {
+      id: '/_app/rankings'
+      path: '/rankings'
+      fullPath: '/rankings'
+      preLoaderRoute: typeof AppRankingsRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/search': {
+      id: '/_app/search'
+      path: '/search'
+      fullPath: '/search'
+      preLoaderRoute: typeof AppSearchRouteImport
       parentRoute: typeof AppRoute
     }
     '/_bare/': {
@@ -294,6 +425,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof BareSignUpRouteImport
       parentRoute: typeof BareRoute
     }
+    '/_app/digest_/$date': {
+      id: '/_app/digest_/$date'
+      path: '/digest/$date'
+      fullPath: '/digest/$date'
+      preLoaderRoute: typeof AppDigestDateRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/feed_/$itemId': {
+      id: '/_app/feed_/$itemId'
+      path: '/feed/$itemId'
+      fullPath: '/feed/$itemId'
+      preLoaderRoute: typeof AppFeedItemIdRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/kit_/screens/': {
       id: '/kit_/screens/'
       path: '/kit/screens'
@@ -307,6 +452,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/kit/screens/$screenId'
       preLoaderRoute: typeof KitScreensScreenIdRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/_app/repos/$owner/$name': {
+      id: '/_app/repos/$owner/$name'
+      path: '/repos/$owner/$name'
+      fullPath: '/repos/$owner/$name'
+      preLoaderRoute: typeof AppReposOwnerNameRouteImport
+      parentRoute: typeof AppRoute
     }
   }
 }
@@ -322,11 +474,27 @@ const AdminRouteChildren: AdminRouteChildren = {
 const AdminRouteWithChildren = AdminRoute._addFileChildren(AdminRouteChildren)
 
 interface AppRouteChildren {
+  AppCompareRoute: typeof AppCompareRoute
+  AppDigestRoute: typeof AppDigestRoute
+  AppFeedRoute: typeof AppFeedRoute
   AppKitRoute: typeof AppKitRoute
+  AppRankingsRoute: typeof AppRankingsRoute
+  AppSearchRoute: typeof AppSearchRoute
+  AppDigestDateRoute: typeof AppDigestDateRoute
+  AppFeedItemIdRoute: typeof AppFeedItemIdRoute
+  AppReposOwnerNameRoute: typeof AppReposOwnerNameRoute
 }
 
 const AppRouteChildren: AppRouteChildren = {
+  AppCompareRoute: AppCompareRoute,
+  AppDigestRoute: AppDigestRoute,
+  AppFeedRoute: AppFeedRoute,
   AppKitRoute: AppKitRoute,
+  AppRankingsRoute: AppRankingsRoute,
+  AppSearchRoute: AppSearchRoute,
+  AppDigestDateRoute: AppDigestDateRoute,
+  AppFeedItemIdRoute: AppFeedItemIdRoute,
+  AppReposOwnerNameRoute: AppReposOwnerNameRoute,
 }
 
 const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)
