@@ -1,7 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { BareFrame } from "#/app/layouts/bare-frame";
 import { m } from "#/i18n/paraglide/messages.js";
-import { getLocale, type Locale, setLocale } from "#/i18n/paraglide/runtime.js";
+import { getLocale, type Locale } from "#/i18n/paraglide/runtime.js";
+import { switchLocale } from "#/lib/locale/switch-locale";
 
 export const Route = createFileRoute("/status")({ component: StatusRoute });
 
@@ -41,7 +42,7 @@ function StatusPage() {
 				className="mt-4 rounded border px-3 py-1"
 				aria-label={m.common_switch_locale_prompt()}
 				data-testid="locale-switch"
-				onClick={() => setLocale(other)}
+				onClick={() => switchLocale(other)}
 			>
 				{localeName(other)}
 			</button>

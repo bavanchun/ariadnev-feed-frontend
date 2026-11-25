@@ -12,7 +12,8 @@ import { Segmented } from "#/components/ui/inputs/segmented";
 import { Switch } from "#/components/ui/inputs/switch";
 import { ConfirmProvider, useConfirm } from "#/components/ui/overlays/confirm";
 import { m } from "#/i18n/paraglide/messages.js";
-import { getLocale, setLocale } from "#/i18n/paraglide/runtime.js";
+import { getLocale } from "#/i18n/paraglide/runtime.js";
+import { switchLocale } from "#/lib/locale/switch-locale";
 import { onMotionPreferenceChange, setMotionPreference } from "#/lib/motion";
 import { setTheme, type Theme } from "#/lib/theme";
 import { AccPanel } from "./acc-panel";
@@ -78,7 +79,7 @@ function DeviceCard() {
 							{ value: "vi", label: m.account_prefs_lang_vi() },
 							{ value: "en", label: m.account_prefs_lang_en() },
 						]}
-						onValueChange={(next) => setLocale(next === "en" ? "en" : "vi")}
+						onValueChange={(next) => switchLocale(next === "en" ? "en" : "vi")}
 					/>
 				</Row>
 				<Row
