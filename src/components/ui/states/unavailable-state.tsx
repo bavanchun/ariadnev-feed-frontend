@@ -87,6 +87,22 @@ const features = {
 		name: m.ui_display_unavailable_tile_live_name,
 		does: m.ui_display_unavailable_tile_live_does,
 	},
+	importStars: {
+		name: m.ui_display_unavailable_import_stars_name,
+		does: m.ui_display_unavailable_import_stars_does,
+	},
+	aiKeys: {
+		name: m.ui_display_unavailable_ai_keys_name,
+		does: m.ui_display_unavailable_ai_keys_does,
+	},
+	privacy: {
+		name: m.ui_display_unavailable_privacy_name,
+		does: m.ui_display_unavailable_privacy_does,
+	},
+	profile: {
+		name: m.ui_display_unavailable_profile_name,
+		does: m.ui_display_unavailable_profile_does,
+	},
 } as const;
 
 export type UnavailableFeature = keyof typeof features;

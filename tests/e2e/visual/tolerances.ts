@@ -9,6 +9,7 @@
 // Values live in one file per area under ./tolerances/. A new phase adds its own area file (or
 // appends to its own), imports it below in alphabetical order, and never edits another area's file.
 
+import { accountTolerances } from "./tolerances/account";
 import { actionsTolerances } from "./tolerances/actions";
 import { chartsTolerances } from "./tolerances/charts";
 import { coreTolerances } from "./tolerances/core";
@@ -23,6 +24,7 @@ import { shellTolerances } from "./tolerances/shell";
 export type { Tolerance } from "./tolerances/standard";
 
 export const tolerances = {
+	...accountTolerances,
 	...actionsTolerances,
 	...chartsTolerances,
 	...coreTolerances,

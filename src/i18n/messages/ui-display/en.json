@@ -149,5 +149,13 @@
   "ui_display_unavailable_tile_saved_repos_name": "Saved repositories",
   "ui_display_unavailable_tile_saved_repos_does": "This tile will show the repositories you saved, with their star gains.",
   "ui_display_unavailable_tile_live_name": "Live rank changes",
-  "ui_display_unavailable_tile_live_does": "This tile will show rank changes as they land, beside today's moves against yesterday."
+  "ui_display_unavailable_tile_live_does": "This tile will show rank changes as they land, beside today's moves against yesterday.",
+  "ui_display_unavailable_import_stars_name": "Star imports",
+  "ui_display_unavailable_import_stars_does": "This screen will copy the repositories you starred on GitHub into your saved items.",
+  "ui_display_unavailable_ai_keys_name": "AI keys",
+  "ui_display_unavailable_ai_keys_does": "This screen will let you add your own AI provider key for the AI features you trigger.",
+  "ui_display_unavailable_privacy_name": "Privacy controls",
+  "ui_display_unavailable_privacy_does": "This screen will let you review consent, export your data and delete your account.",
+  "ui_display_unavailable_profile_name": "Profile details",
+  "ui_display_unavailable_profile_does": "This screen will show your name, username and how you sign in."
 }
