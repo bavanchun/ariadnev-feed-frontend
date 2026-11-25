@@ -2,9 +2,12 @@ import { isRedirect } from "@tanstack/react-router";
 import { describe, expect, it } from "vitest";
 import { ForbiddenError } from "#/app/access";
 import { guardRoute } from "#/app/guard";
+import { adminPages } from "#/features/admin/admin-screens";
 
 const member = { roles: [] };
+const memberWithRole = { roles: ["member"] };
 const admin = { roles: ["admin"] };
+const adminPaths = adminPages.map((page) => page.path);
 
 function at(pathname: string, search: Record<string, unknown> = {}) {
 	const searchStr = Object.keys(search).length
@@ -65,6 +68,19 @@ describe("guardRoute", () => {
 		expect(run(member, at("/admin/users"))).toBeInstanceOf(ForbiddenError);
 		expect(run(admin, at("/admin"))).toBe("allowed");
 	});
+
+	it("lists all eight admin paths", () => {
+		expect(adminPaths).toHaveLength(8);
+	});
+
+	it.each(adminPaths)(
+		"refuses a signed-in member on %s and lets an admin in",
+		(path) => {
+			expect(run(member, at(path))).toBeInstanceOf(ForbiddenError);
+			expect(run(memberWithRole, at(path))).toBeInstanceOf(ForbiddenError);
+			expect(run(admin, at(path))).toBe("allowed");
+		},
+	);
 
 	it("lets any viewer open a public route and passes an unknown path on to the 404", () => {
 		expect(run(null, at("/feed"))).toBe("allowed");
