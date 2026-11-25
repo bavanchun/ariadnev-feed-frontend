@@ -1,1 +1,17 @@
-{}
+{
+  "pwa_update_ready": "Đã có phiên bản mới",
+  "pwa_update_reload": "Tải lại",
+  "pwa_offline_toast": "Bạn đang ngoại tuyến. Những trang chưa mở có thể không tải được.",
+  "pwa_install_label": "Cài đặt ứng dụng",
+  "pwa_install_keywords": "cai dat ung dung man hinh chinh install app add home screen pwa",
+  "pwa_ios_title": "Cài AriadnevFeed",
+  "pwa_ios_text": "Safari thêm ứng dụng vào màn hình chính qua ba bước.",
+  "pwa_ios_step_share": "Chạm nút Chia sẻ trên thanh công cụ của Safari.",
+  "pwa_ios_step_add": "Chọn Thêm vào Màn hình chính.",
+  "pwa_ios_step_confirm": "Chạm Thêm.",
+  "pwa_ios_done": "Đã hiểu",
+  "pwa_offline_h1": "Bạn đang ngoại tuyến",
+  "pwa_offline_text": "AriadnevFeed không kết nối được mạng. Các trang đã mở vẫn dùng được, phần còn lại sẽ tải lại khi có mạng.",
+  "pwa_offline_status": "Mất kết nối",
+  "pwa_offline_saved": "Đã lưu để đọc ngoại tuyến"
+}

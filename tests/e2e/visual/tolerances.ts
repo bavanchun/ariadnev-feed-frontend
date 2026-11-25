@@ -20,6 +20,7 @@ import { homeTolerances } from "./tolerances/home";
 import { landingAuthTolerances } from "./tolerances/landing-auth";
 import { overlaysTolerances } from "./tolerances/overlays";
 import { paletteTolerances } from "./tolerances/palette";
+import { pwaTolerances } from "./tolerances/pwa";
 import { shellTolerances } from "./tolerances/shell";
 
 export type { Tolerance } from "./tolerances/standard";
@@ -36,6 +37,7 @@ export const tolerances = {
 	...landingAuthTolerances,
 	...overlaysTolerances,
 	...paletteTolerances,
+	...pwaTolerances,
 	...shellTolerances,
 };
 

@@ -33,5 +33,7 @@ export type Command = {
 	group?: CommandGroup;
 	/** The keys that run it from anywhere, shown as a hint while single-key shortcuts are on. */
 	shortcut?: readonly string[];
+	/** When given, the command is listed only while this returns true (a prompt the browser has offered, for one). */
+	available?: () => boolean;
 	run: (context: CommandContext) => void;
 };

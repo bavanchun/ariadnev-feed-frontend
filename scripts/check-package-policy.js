@@ -11,7 +11,7 @@ const [
 ] = process.argv.slice(2);
 
 const packages = JSON.parse(readFileSync(packagesPath, "utf8"));
-const productionNames = new Set(
+const productionVersions = new Set(
 	JSON.parse(readFileSync(productionPath, "utf8")),
 );
 const deniedNames = JSON.parse(denied).map((name) => name.toLowerCase());
@@ -103,10 +103,18 @@ for (const { name, licence, versions } of packages) {
 		console.log(`${packageVersion}: denied package name`);
 	}
 
-	const tier = productionNames.has(name) ? "library" : "standalone";
-	if (!checkLicence(licence, allowedByTier[tier])) {
-		console.log(
-			`${packageVersion}: licence ${licence} is not on the ${tier} list`,
+	for (const tier of ["library", "standalone"]) {
+		const tierVersions = versions.filter(
+			(version) =>
+				productionVersions.has(`${name}@${version}`) === (tier === "library"),
 		);
+		if (
+			tierVersions.length > 0 &&
+			!checkLicence(licence, allowedByTier[tier])
+		) {
+			console.log(
+				`${name}@${tierVersions.join(",")}: licence ${licence} is not on the ${tier} list`,
+			);
+		}
 	}
 }

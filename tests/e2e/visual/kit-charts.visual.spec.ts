@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { compareWithPrototype, type ViewportName } from "../support/compare";
 import type { GeometryPair } from "../support/geometry";
+import { waitForHydration } from "../support/hydration";
 import type { Locale, Theme } from "../support/prototype";
 
 const same = (name: string, selector: string): GeometryPair => ({
@@ -47,6 +48,9 @@ const frames = (page: import("@playwright/test").Page) =>
 
 const prepare = {
 	product: async (page: import("@playwright/test").Page) => {
+		// A chart decides whether to wait for its entrance when React attaches, so the page is
+		// scrolled through only after that.
+		await waitForHydration(page);
 		const charts = page.locator("#kit-charts .chart");
 		for (let index = 0; index < (await charts.count()); index++) {
 			await charts.nth(index).scrollIntoViewIfNeeded();

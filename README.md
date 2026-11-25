@@ -108,6 +108,20 @@ E2E_PORT=4110 PROTOTYPE_PORT=4111 pnpm playwright test        # other ports, whe
 
 Each comparison writes the prototype, product and diff images into the HTML report (`playwright-report/`) and, for a first look, into `test-results/fidelity/`. Both folders are ignored by git.
 
+## Installable app
+
+The app is a PWA: a web manifest, icons, a service worker and an offline page. Everything lives in `src/pwa/`, except the files the browser needs at fixed addresses (`public/manifest.webmanifest`, `public/icons/`).
+
+- **Build.** `@serwist/vite` 9.5.15 builds `src/pwa/sw.ts` into `dist/client/sw.js` and fills its precache list with the hashed scripts, styles and fonts of `dist/client`. The plugin skips its own step when the top-level build is a server build, which it is with the Cloudflare plugin, so `vite.config.ts` calls the plugin's generator itself after the client environment is written. The paths it is given must be absolute. `/sw.js` is served from the site root, so its scope is `/`.
+- **What the worker handles.** Only the precached build files and page navigations. A call to a server function or the API is never routed through it, so it cannot reach a cache. Navigations go to the network first with a 3 second limit; when the network does not answer, the browser is sent to `/offline?to=<page>`, which the worker serves from its own cache. The offline page is stored at install from a request without cookies.
+- **What may be stored.** Public digest pages only, under the cache `digest-pages` (at most 14 entries, 14 days), and only when the response carries `X-AV-Cacheable: public`. A response with `Cache-Control: private` or `no-store`, a `Set-Cookie`, a redirect, or any path under `/auth`, `/account`, `/admin`, `/api` or `/_serverFn` is refused, whatever else it carries. The rules are plain functions in `src/pwa/cache-rules.ts` with unit tests. No route sets the header yet; the digest routes will, for requests without a session.
+- **Updates.** The worker never skips waiting on its own. When a new version is waiting, a toast says so with Reload; Reload activates it and loads the page again. Registration happens after the page loads and only in production builds, so `pnpm dev` has no worker.
+- **Install.** The browser's install prompt is kept when it fires and offered as "Install app" in the account menu and the command palette; on Safari for iPhone and iPad, which has no prompt, the same action opens a dialog with the three steps. Nothing is shown unprompted. Going offline shows one polite toast; coming back shows nothing.
+- **Icons.** `node scripts/render-app-icons.mjs` renders the brand mark with Playwright into `public/icons/` (192, 512, maskable 512 and the 180 px home screen icon), using the dark theme colours from `tokens.css`. The PNGs are committed; run the script only when the mark changes.
+- **Colours.** `public/manifest.webmanifest` holds the dark page colour as a literal because JSON cannot read a token; `tests/unit/pwa-manifest.test.ts` fails when it differs from `tokens.css`. The `theme-color` metas are read from `tokens.css` at build time.
+
+To try it offline: `pnpm build && pnpm preview`, open the app in Chromium, wait for the worker to become active (Application panel, Service Workers), then switch the network to Offline in the Network panel and open another page. The end-to-end tests in `tests/e2e/pwa/` do the same with Playwright.
+
 ## Decisions taken while scaffolding
 
 - **`nodejs_compat` is off.** The Paraglide middleware needs `AsyncLocalStorage`. On the Workers runtime (`vite preview`, compatibility date 2026-11-19) with the flag off, the cookie beat the header, `Accept-Language: en` gave English, an unsupported language gave Vietnamese, and 60 mixed concurrent requests never saw each other's locale. Turn the flag on only if a later dependency needs it, and write the reason here.

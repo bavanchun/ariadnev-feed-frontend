@@ -6,6 +6,7 @@ import { Menu, type MenuEntry } from "#/components/ui/overlays/menu";
 import { m } from "#/i18n/paraglide/messages.js";
 import { cn } from "#/lib/cn";
 import { useSession } from "#/lib/query/session";
+import { useInstallAction } from "#/pwa/use-install-action";
 import { isAdmin, signInHref } from "../access";
 import { AppLink } from "../app-link";
 import { accountNav, routeById } from "../route-manifest";
@@ -21,6 +22,7 @@ export function SessionArea({ onSignOut }: { onSignOut?: () => void }) {
 	const session = useSession();
 	const location = useLocation();
 	const here = `${location.pathname}${location.searchStr}`;
+	const install = useInstallAction();
 
 	if (!session) {
 		return (
@@ -58,6 +60,16 @@ export function SessionArea({ onSignOut }: { onSignOut?: () => void }) {
 						label: m.common_nav_admin(),
 						icon: routeById("admin").icon,
 						href: "/admin",
+					},
+				]
+			: []),
+		...(install
+			? [
+					{ kind: "separator" as const },
+					{
+						label: m.pwa_install_label(),
+						icon: "download" as const,
+						onSelect: install,
 					},
 				]
 			: []),

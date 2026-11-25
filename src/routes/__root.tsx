@@ -25,6 +25,7 @@ import {
 } from "#/lib/motion";
 import { sessionQueryOptions } from "#/lib/query/session";
 import { parseTheme, THEME_COOKIE, type Theme } from "#/lib/theme";
+import { pwaHead } from "#/pwa/head";
 import appCss from "#/styles/app.css?url";
 
 type RenderPreferences = {
@@ -105,6 +106,7 @@ export const Route = createRootRouteWithContext<RouterContext>()({
 				fontPreload(latinFont),
 				...(getLocale() === "vi" ? [fontPreload(vietnameseFont)] : []),
 				{ rel: "stylesheet", href: appCss },
+				...pwaHead.links,
 			],
 		};
 	},
@@ -126,6 +128,10 @@ function RootDocument({ children }: { children: ReactNode }) {
 		>
 			<head>
 				<HeadContent />
+				{/* Written here because the head merger keeps one meta per name, and each scheme needs its own. */}
+				{pwaHead.meta.map((meta) => (
+					<meta key={meta.media} {...meta} />
+				))}
 			</head>
 			<body>
 				<MotionProvider initialPreference={motion}>
