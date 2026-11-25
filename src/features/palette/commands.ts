@@ -2,7 +2,8 @@ import { signInHref } from "#/app/access";
 import { helpControl } from "#/app/palette-control";
 import { getSingleKey, setSingleKey } from "#/app/shortcuts/single-key";
 import { m } from "#/i18n/paraglide/messages.js";
-import { getLocale, setLocale } from "#/i18n/paraglide/runtime.js";
+import { getLocale } from "#/i18n/paraglide/runtime.js";
+import { switchLocale } from "#/lib/locale/switch-locale";
 import { setMotionPreference } from "#/lib/motion";
 import { setTheme } from "#/lib/theme";
 import type { Command } from "./command";
@@ -34,7 +35,7 @@ export const commands: readonly Command[] = [
 		keywords: m.palette_cmd_locale_keywords,
 		icon: "language",
 		access: "any",
-		run: () => setLocale(getLocale() === "vi" ? "en" : "vi"),
+		run: () => switchLocale(getLocale() === "vi" ? "en" : "vi"),
 	},
 	{
 		id: "motion",

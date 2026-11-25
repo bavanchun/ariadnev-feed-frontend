@@ -4,12 +4,15 @@ import { NotFoundScreen } from "#/app/system-screens/not-found-screen";
 import { PendingScreen } from "#/app/system-screens/pending-screen";
 import { RouteError } from "#/app/system-screens/route-error";
 import { routeViewTransition } from "#/app/transitions/view-transition";
+import { pinRenderedLocale } from "#/lib/locale/rendered-locale";
 import { rootQueryOptions } from "#/lib/query/availability";
 import { createQueryClient } from "#/lib/query/query-client";
 import { sessionQueryOptions } from "#/lib/query/session";
 import { routeTree } from "./routeTree.gen";
 
 export function getRouter() {
+	// In the browser, before anything renders: the language is the one the server rendered.
+	pinRenderedLocale();
 	// A new client for every request on the server, so one visitor's data never reaches another.
 	const queryClient = createQueryClient();
 	const router = createRouter({

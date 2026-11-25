@@ -83,6 +83,49 @@ test("the language switch changes the text and survives a reload", async ({
 	);
 });
 
+test("a reload that left with the old language cookie comes back in one language", async ({
+	page,
+	context,
+}) => {
+	await page.goto("/status");
+	await waitForHydration(page);
+
+	// The switch stores English and reloads. A reload can leave before the browser's cookie
+	// store has the new value; this makes the reload request carry the old cookie, as that does.
+	await page.route("**/status", async (route) => {
+		const request = route.request();
+		if (!request.isNavigationRequest()) return route.continue();
+		const response = await route.fetch({
+			headers: { ...request.headers(), cookie: `${localeCookie}=vi` },
+		});
+		return route.fulfill({ response });
+	});
+	await page.getByTestId("locale-switch").click();
+	await page.waitForFunction(
+		() =>
+			performance.getEntriesByType("navigation")[0]?.toJSON().type === "reload",
+	);
+	await waitForHydration(page);
+
+	// The server rendered Vietnamese; the page keeps that language in its text and in <html lang>.
+	await expect(page.locator("html")).toHaveAttribute("lang", "vi");
+	await expect(page.getByTestId("status-message")).toHaveText(
+		"Ứng dụng đang chạy.",
+	);
+	await expect(page.getByTestId("current-locale")).toHaveText("Tiếng Việt");
+
+	// The choice itself was kept, so the next load honours it.
+	const cookies = await context.cookies();
+	expect(cookies.find((c) => c.name === localeCookie)?.value).toBe("en");
+	await page.unroute("**/status");
+	await page.reload();
+	await waitForHydration(page);
+	await expect(page.locator("html")).toHaveAttribute("lang", "en");
+	await expect(page.getByTestId("status-message")).toHaveText(
+		"The application is running.",
+	);
+});
+
 test("the page loads nothing from another origin", async ({
 	page,
 	baseURL,
