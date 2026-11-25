@@ -157,5 +157,21 @@
   "ui_display_unavailable_privacy_name": "Privacy controls",
   "ui_display_unavailable_privacy_does": "This screen will let you review consent, export your data and delete your account.",
   "ui_display_unavailable_profile_name": "Profile details",
-  "ui_display_unavailable_profile_does": "This screen will show your name, username and how you sign in."
+  "ui_display_unavailable_profile_does": "This screen will show your name, username and how you sign in.",
+  "ui_display_unavailable_admin_overview_name": "Admin overview",
+  "ui_display_unavailable_admin_overview_does": "This screen will show the stats, charts and items that need an admin.",
+  "ui_display_unavailable_admin_sources_name": "Source management",
+  "ui_display_unavailable_admin_sources_does": "This screen will list the RSS sources with their licence notes and fetch health, and let admins approve, edit or pause them.",
+  "ui_display_unavailable_admin_moderation_name": "Moderation queue",
+  "ui_display_unavailable_admin_moderation_does": "This screen will hold flagged items for an admin to hide, restore, approve or pin.",
+  "ui_display_unavailable_admin_users_name": "Users and roles",
+  "ui_display_unavailable_admin_users_does": "This screen will list members and admins with their roles and status, and let admins change them with a reason.",
+  "ui_display_unavailable_admin_digests_name": "Digest editing",
+  "ui_display_unavailable_admin_digests_does": "This screen will let admins edit, schedule and publish the daily digest.",
+  "ui_display_unavailable_admin_ingestion_name": "Ingestion health",
+  "ui_display_unavailable_admin_ingestion_does": "This screen will show how fresh and healthy the pipeline that collects the feeds is.",
+  "ui_display_unavailable_admin_api_name": "API usage",
+  "ui_display_unavailable_admin_api_does": "This screen will show requests, top clients and errors against their limits.",
+  "ui_display_unavailable_admin_audit_name": "Audit log",
+  "ui_display_unavailable_admin_audit_does": "This screen will record every action that changes data or permissions, including denied access."
 }
