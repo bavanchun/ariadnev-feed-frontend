@@ -10,13 +10,9 @@ export async function openWithWorker(page: Page, path = "/") {
 	await waitForHydration(page);
 	// The app registers the worker a few seconds after load, so it is not there yet. Wait for the
 	// state itself: an activated worker that controls this page.
-	await page.waitForFunction(async () => {
-		const registration = await navigator.serviceWorker.getRegistration();
-		return (
-			registration?.active?.state === "activated" &&
-			navigator.serviceWorker.controller !== null
-		);
-	});
+	await page.waitForFunction(
+		() => navigator.serviceWorker.controller?.state === "activated",
+	);
 }
 
 export type StoredRequest = { cache: string; url: string };
