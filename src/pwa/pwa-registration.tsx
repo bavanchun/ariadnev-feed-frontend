@@ -3,6 +3,11 @@ import { type ShowToast, useToast } from "#/components/ui/feedback/toast";
 import { m } from "#/i18n/paraglide/messages.js";
 import { IosInstallDialog } from "./ios-install-dialog";
 
+/** How long after the load event the worker waits before it looks for an idle moment. */
+const QUIET_PAUSE_MS = 3000;
+/** How much longer an idle moment is waited for before the worker is registered anyway. */
+const IDLE_DEADLINE_MS = 2000;
+
 /** Asks the waiting worker to take over, then loads the page again once it controls it. */
 function applyUpdate(waiting: ServiceWorker) {
 	navigator.serviceWorker.addEventListener(
@@ -60,9 +65,27 @@ export function PwaRegistration() {
 				)
 				.catch(() => undefined);
 		};
-		if (document.readyState === "complete") register();
-		else window.addEventListener("load", register, { once: true });
-		return () => window.removeEventListener("load", register);
+		// Installing the worker fetches every cached asset at once, which slows the page down while
+		// the reader is first using it. So it waits for a quiet moment: a short pause after the load
+		// event, then an idle browser, and at the latest a few seconds more.
+		let pause: number | undefined;
+		let idle: number | undefined;
+		const schedule = () => {
+			pause = window.setTimeout(() => {
+				idle = window.requestIdleCallback
+					? window.requestIdleCallback(register, { timeout: IDLE_DEADLINE_MS })
+					: window.setTimeout(register, IDLE_DEADLINE_MS);
+			}, QUIET_PAUSE_MS);
+		};
+		if (document.readyState === "complete") schedule();
+		else window.addEventListener("load", schedule, { once: true });
+		return () => {
+			window.removeEventListener("load", schedule);
+			window.clearTimeout(pause);
+			if (idle === undefined) return;
+			if (window.cancelIdleCallback) window.cancelIdleCallback(idle);
+			else window.clearTimeout(idle);
+		};
 	}, []);
 
 	useEffect(() => {

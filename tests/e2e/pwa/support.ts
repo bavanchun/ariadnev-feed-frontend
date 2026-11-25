@@ -8,17 +8,13 @@ import { waitForHydration } from "../support/hydration";
 export async function openWithWorker(page: Page, path = "/") {
 	await page.goto(path);
 	await waitForHydration(page);
-	await page.evaluate(async () => {
-		await navigator.serviceWorker.ready;
-		if (navigator.serviceWorker.controller) return;
-		await new Promise<void>((resolve) =>
-			navigator.serviceWorker.addEventListener(
-				"controllerchange",
-				() => resolve(),
-				{
-					once: true,
-				},
-			),
+	// The app registers the worker a few seconds after load, so it is not there yet. Wait for the
+	// state itself: an activated worker that controls this page.
+	await page.waitForFunction(async () => {
+		const registration = await navigator.serviceWorker.getRegistration();
+		return (
+			registration?.active?.state === "activated" &&
+			navigator.serviceWorker.controller !== null
 		);
 	});
 }
