@@ -34,6 +34,11 @@ export type FeatureScreenCoreProps<F extends Feature> = {
 	renderError: (error: unknown, retry: () => void) => ReactNode;
 };
 
+/** The query key a screen's view model is cached under, so a route loader can fill it first. */
+export function featureScreenKey(feature: Feature, params?: unknown) {
+	return ["feature-screen", feature, params ?? null] as const;
+}
+
 function Loaded<F extends Feature>({
 	feature,
 	source,
@@ -43,7 +48,7 @@ function Loaded<F extends Feature>({
 	source: FeatureSource<F>;
 }) {
 	const { data } = useSuspenseQuery({
-		queryKey: ["feature-screen", feature, params ?? null],
+		queryKey: featureScreenKey(feature, params),
 		queryFn: () => source.load(params),
 	});
 	return <>{render(data as ViewOf<F>)}</>;

@@ -13,6 +13,7 @@ import {
 	DIGEST_MAX_ENTRIES,
 	isDigestPage,
 	isOfflinePage,
+	isServerOnlyPath,
 	mayStoreDigestPage,
 	NAVIGATION_TIMEOUT_SECONDS,
 	OFFLINE_CACHE,
@@ -27,10 +28,10 @@ declare global {
 }
 declare const self: ServiceWorkerGlobalScope;
 
-// Page navigations: the network first, with the offline page when it does not answer in time.
-const livePages = new NetworkOnly({
-	networkTimeoutSeconds: NAVIGATION_TIMEOUT_SECONDS,
-});
+// Page navigations: the network, with the offline page only when the network fails. There is no
+// time limit: a slow server answer is still the server's answer, and giving up on it would show
+// "offline" to a reader who is online.
+const livePages = new NetworkOnly();
 
 // Public digest pages are kept for offline reading, and only when the server marks the response
 // public for this request. The worker never decides that a page is public by itself.
@@ -78,7 +79,8 @@ const serwist = new Serwist({
 	navigationPreload: false,
 	runtimeCaching: [
 		{
-			matcher: ({ request }) => request.mode === "navigate",
+			matcher: ({ request, url }) =>
+				request.mode === "navigate" && !isServerOnlyPath(url.pathname),
 			handler: {
 				async handle(options) {
 					const url = new URL(options.request.url);

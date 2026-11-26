@@ -56,6 +56,9 @@ test("a digest page without the public marker is not stored", async ({
 	await page.goto("/digest/2026-11-23");
 	await waitForHydration(page);
 	expect(await digestEntries(page)).toEqual([]);
+	// A request the worker made in the background can still be inside the route handler when the
+	// test ends; leaving the handler in place would report that as a failure of this test.
+	await page.context().unrouteAll({ behavior: "ignoreErrors" });
 });
 
 test("a private, no-store response is not stored even when it carries the public marker", async ({
