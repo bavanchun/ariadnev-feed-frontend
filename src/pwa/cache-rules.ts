@@ -16,6 +16,11 @@ export const DIGEST_CACHE = "digest-pages";
 
 export const DIGEST_MAX_ENTRIES = 14;
 export const DIGEST_MAX_AGE_SECONDS = 14 * 24 * 60 * 60;
+/**
+ * How long a digest page waits for the network before the saved copy is shown. Only the digest
+ * route has it: a slow answer there is replaced by a real earlier digest, so nothing is lost. A
+ * live page has no such limit, because waiting is always better than a wrong "offline".
+ */
 export const NAVIGATION_TIMEOUT_SECONDS = 3;
 
 // Paths whose responses belong to one visitor or to the server's internals. Nothing under them
@@ -30,6 +35,16 @@ const privatePrefixes = [
 
 function under(pathname: string, prefix: string): boolean {
 	return pathname === prefix || pathname.startsWith(`${prefix}/`);
+}
+
+// Routes the server alone answers: sign-in and everything behind it. A navigation to one of
+// them never goes through the worker, so it is never slowed, answered with the offline page or
+// cut off after the server has already acted (the sign-in callback uses its code once and sets the
+// session cookie on the answer the browser has to receive).
+const serverOnlyPrefixes = ["/sign-in", "/auth", "/_serverFn"] as const;
+
+export function isServerOnlyPath(pathname: string): boolean {
+	return serverOnlyPrefixes.some((prefix) => under(pathname, prefix));
 }
 
 export function isPrivatePath(pathname: string): boolean {
