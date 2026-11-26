@@ -3,6 +3,7 @@ import { Avatar } from "#/components/ui/display/avatar";
 import { Badge } from "#/components/ui/display/badge";
 import { Card } from "#/components/ui/display/card";
 import { m } from "#/i18n/paraglide/messages.js";
+import { CSRF_FORM_FIELD } from "#/lib/csrf-form";
 import type { SessionSummary } from "#/server/session/summary";
 
 /**
@@ -10,7 +11,14 @@ import type { SessionSummary } from "#/server/session/summary";
  * takes the session's summary, so it shows exactly what the browser may know about the person.
  * Sign-out posts to the server, which ends the session and answers with a redirect.
  */
-export function AccountProfile({ session }: { session: SessionSummary }) {
+export function AccountProfile({
+	session,
+	csrfToken,
+}: {
+	session: SessionSummary;
+	/** The session's CSRF token; the live screen passes it, a kit screen has none. */
+	csrfToken?: string | null;
+}) {
 	return (
 		<Card as="section" className="acc-me">
 			<Avatar
@@ -30,6 +38,9 @@ export function AccountProfile({ session }: { session: SessionSummary }) {
 				) : null}
 			</div>
 			<form method="post" action="/auth/sign-out">
+				{csrfToken ? (
+					<input type="hidden" name={CSRF_FORM_FIELD} value={csrfToken} />
+				) : null}
 				<Button type="submit" variant="secondary" iconStart="log-out">
 					{m.account_action_sign_out()}
 				</Button>

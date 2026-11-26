@@ -5,7 +5,7 @@ import { Button } from "#/components/ui/actions";
 import { UnavailableState } from "#/components/ui/states/unavailable-state";
 import { m } from "#/i18n/paraglide/messages.js";
 import type { Feature } from "#/lib/api/features";
-import { useSession } from "#/lib/query/session";
+import { useCsrfToken, useSession } from "#/lib/query/session";
 import { AccountPage } from "./account-page";
 import { AccountProfile } from "./account-profile";
 import { AiPage } from "./ai-view";
@@ -177,6 +177,7 @@ export function ImportStarsScreen() {
 
 export function ProfileScreen() {
 	const session = useSession();
+	const csrfToken = useCsrfToken(session !== null);
 	return (
 		<AccountPage
 			current="account"
@@ -184,7 +185,7 @@ export function ProfileScreen() {
 			lead={m.account_profile_lead()}
 		>
 			{session ? (
-				<AccountProfile session={session} />
+				<AccountProfile session={session} csrfToken={csrfToken} />
 			) : (
 				<UnavailableState feature="profile" />
 			)}

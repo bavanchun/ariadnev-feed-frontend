@@ -7,5 +7,10 @@ export const Route = createFileRoute("/_app/home")({ component: HomeRoute });
 
 function HomeRoute() {
 	const session = useSession();
-	return <HomeScreen userName={session?.displayName} />;
+	return (
+		<HomeScreen
+			userName={session?.displayName}
+			storageScope={session?.githubLogin}
+		/>
+	);
 }

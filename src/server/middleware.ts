@@ -1,5 +1,11 @@
 import "@tanstack/react-start/server-only";
-import { CSRF_HEADER, checkCsrf, isStateChanging } from "./csrf";
+import {
+	CSRF_FORM_FIELD,
+	CSRF_HEADER,
+	checkCsrf,
+	isStateChanging,
+	TOKEN_EXEMPT_PATH,
+} from "./csrf";
 import type { ServerEnv } from "./env";
 import type { RequestContext, RequestSession } from "./request-context";
 import { withSecurityHeaders } from "./security-headers";
@@ -12,6 +18,22 @@ export type Dependencies = {
 	store: SessionStore | null;
 	now?: () => number;
 };
+
+/** The token a form post carries in its hidden field, or null. The request itself stays unread. */
+async function readFormToken(request: Request): Promise<string | null> {
+	const type = request.headers.get("Content-Type") ?? "";
+	if (
+		!type.includes("application/x-www-form-urlencoded") &&
+		!type.includes("multipart/form-data")
+	)
+		return null;
+	try {
+		const value = (await request.clone().formData()).get(CSRF_FORM_FIELD);
+		return typeof value === "string" ? value : null;
+	} catch {
+		return null;
+	}
+}
 
 function problem(status: number, title: string, detail: string): Response {
 	return new Response(
@@ -55,12 +77,17 @@ export async function handleRequest(
 	const { session, staleCookie } = await loadSession(request, dependencies);
 
 	if (isStateChanging(request.method)) {
+		const url = new URL(request.url);
+		const headerToken = request.headers.get(CSRF_HEADER);
+		const tokenExempt = url.pathname === TOKEN_EXEMPT_PATH;
 		const verdict = checkCsrf({
 			origin: request.headers.get("Origin"),
 			secFetchSite: request.headers.get("Sec-Fetch-Site"),
-			headerToken: request.headers.get(CSRF_HEADER),
-			expectedOrigin:
-				dependencies.env.publicOrigin ?? new URL(request.url).origin,
+			headerToken,
+			formToken:
+				headerToken || tokenExempt ? null : await readFormToken(request),
+			tokenExempt,
+			expectedOrigin: dependencies.env.publicOrigin ?? url.origin,
 			sessionToken: session?.record.csrfToken ?? null,
 		});
 		if (!verdict.ok) {

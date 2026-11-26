@@ -7,7 +7,7 @@ import { routeViewTransition } from "#/app/transitions/view-transition";
 import { pinRenderedLocale } from "#/lib/locale/rendered-locale";
 import { rootQueryOptions } from "#/lib/query/availability";
 import { createQueryClient } from "#/lib/query/query-client";
-import { sessionQueryOptions } from "#/lib/query/session";
+import { csrfQueryOptions, sessionQueryOptions } from "#/lib/query/session";
 import { routeTree } from "./routeTree.gen";
 
 export function getRouter() {
@@ -39,6 +39,7 @@ export function getRouter() {
 	if (typeof document === "undefined") {
 		void queryClient.prefetchQuery(rootQueryOptions);
 		void queryClient.prefetchQuery(sessionQueryOptions);
+		void queryClient.prefetchQuery(csrfQueryOptions);
 	}
 	return router;
 }
