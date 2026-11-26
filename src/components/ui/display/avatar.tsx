@@ -14,7 +14,8 @@ type AvatarProps = {
 	className?: string;
 };
 
-function initialsOf(name: string): string {
+/** The letters an avatar shows when it has no picture. */
+export function initialsOf(name: string): string {
 	return name.trim().slice(0, 2).toUpperCase() || "?";
 }
 

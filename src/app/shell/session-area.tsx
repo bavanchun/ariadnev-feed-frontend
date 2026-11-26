@@ -1,7 +1,7 @@
 import { useLocation } from "@tanstack/react-router";
 import { Icon } from "#/components/icon/icon";
 import { Button, buttonVariants } from "#/components/ui/actions";
-import { Avatar } from "#/components/ui/display/avatar";
+import { Avatar, initialsOf } from "#/components/ui/display/avatar";
 import { Menu, type MenuEntry } from "#/components/ui/overlays/menu";
 import { m } from "#/i18n/paraglide/messages.js";
 import { cn } from "#/lib/cn";
@@ -114,7 +114,9 @@ export function SessionArea({ onSignOut }: { onSignOut?: () => void }) {
 					<button
 						type="button"
 						className="user-trigger"
-						aria-label={m.common_a11y_user_menu()}
+						// The initials are on screen, so the name starts with them: a reader who sees
+						// "DE" can say it, and the name still says what the button opens.
+						aria-label={`${initialsOf(session.displayName)}, ${m.common_a11y_user_menu()}`}
 					>
 						<Avatar
 							name={session.displayName}
