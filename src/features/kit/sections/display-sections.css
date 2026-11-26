@@ -1,0 +1,56 @@
+/*
+ * Sizes the two data display kit sections need. They are the prototype's own inline values
+ * (prototypes/depth-v2/kit.js, componentsSection: tile() minHeight, the table's maxHeight and
+ * the list's maxWidth), kept here as plain CSS so no length sits in a class string.
+ */
+.kit-display-tile {
+	min-height: 132px;
+}
+.kit-display-tile-figure {
+	font-size: var(--fs-2xl);
+}
+.kit-display-table {
+	max-height: 320px;
+}
+.kit-display-list {
+	max-width: 560px;
+}
+.kit-display-lang {
+	flex-wrap: nowrap;
+}
+
+/* The skeleton-to-content demo: both states fill a box of one size. */
+.kit-display-swap {
+	height: 144px;
+}
+.kit-display-swap > * {
+	height: 100%;
+}
+.kit-display-swap-card {
+	display: grid;
+	align-content: center;
+	gap: var(--sp-2);
+	height: 100%;
+	padding: var(--sp-5);
+}
+.kit-display-measure {
+	max-width: 560px;
+}
+
+/* The kit page styles every `code` element (kit.css, `:where(.kit) code`), as the prototype's
+   global `code` rule does. Code inside a code block is not inline code in the prototype
+   (`.code-block code` wins by specificity there); the kit's rule is outside the component
+   layer, so the block's own reset is repeated here for the kit page. */
+.kit .code-block code {
+	padding: 0;
+	border: 0;
+	background: none;
+	font-size: inherit;
+}
+
+/* The prototype's global `img, svg { max-width: 100% }` lets the sample sparkline shrink with its
+   table cell on a phone (components.css, line 79). */
+.kit-display-table .sparkline {
+	display: block;
+	max-width: 100%;
+}

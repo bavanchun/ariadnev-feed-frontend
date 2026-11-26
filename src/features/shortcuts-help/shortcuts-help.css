@@ -1,0 +1,31 @@
+/*
+ * The shortcuts list. The rows and headings repeat the inline styles of the approved design's
+ * shortcutsDialog (core.js): rows of 8 px padding with a hairline under them, headings 4 px above
+ * their rows. Every colour comes from a token.
+ */
+
+.shortcuts-help {
+	display: flex;
+	flex-direction: column;
+	gap: var(--sp-5);
+	min-width: 0;
+}
+.shortcuts-help__heading {
+	margin: 0 0 4px;
+	color: var(--fg-3);
+	font-size: var(--fs-sm);
+	font-weight: var(--fw-medium);
+	line-height: var(--lh-snug);
+}
+.shortcuts-help__row {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--sp-3);
+	min-width: 0;
+	padding: 8px 0;
+	border-bottom: 1px solid var(--line-1);
+}
+.shortcuts-help__label {
+	color: var(--fg);
+}

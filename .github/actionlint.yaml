@@ -1,0 +1,6 @@
+self-hosted-runner:
+  labels:
+    - ariadnev
+    - light
+    - heavy
+    - heavy-pr

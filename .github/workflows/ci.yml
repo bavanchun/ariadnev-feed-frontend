@@ -2,22 +2,29 @@ name: ci
 
 on:
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
     branches: [develop, main]
   push:
     branches: [develop, main]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 permissions: {}
 
 jobs:
   policy:
+    if: github.event_name != 'pull_request' || github.event.pull_request.draft == false
     permissions:
       contents: read
-    uses: bavanchun/ariadnev-feed/.github/workflows/policy.yml@a1d9e274cd1306791929905dc66aeb912b521cc6
+    uses: bavanchun/ariadnev-feed/.github/workflows/policy.yml@77a8ee8e664d7f273b8ce192993ef2c953f875e6
     with:
       repo-kind: node
 
   verify:
-    runs-on: ubuntu-latest
+    if: github.event_name != 'pull_request' || github.event.pull_request.draft == false
+    runs-on: [self-hosted, ariadnev, light]
     timeout-minutes: 15
     permissions:
       contents: read
@@ -38,7 +45,8 @@ jobs:
         run: pnpm build
 
   contract:
-    runs-on: ubuntu-latest
+    if: github.event_name != 'pull_request' || github.event.pull_request.draft == false
+    runs-on: [self-hosted, ariadnev, light]
     timeout-minutes: 15
     permissions:
       contents: read
@@ -71,10 +79,15 @@ jobs:
           fi
 
   e2e:
-    runs-on: ubuntu-latest
+    if: github.event_name != 'pull_request' || github.event.pull_request.draft == false
+    runs-on: ${{ github.event_name == 'pull_request' && fromJSON('["self-hosted","ariadnev","heavy-pr"]') || fromJSON('["self-hosted","ariadnev","heavy"]') }}
     timeout-minutes: 20
     permissions:
       contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4, 5]
     steps:
       - name: Check out
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -85,10 +98,26 @@ jobs:
       - name: Install Chromium
         run: pnpm exec playwright install --with-deps chromium
       - name: End-to-end tests
-        run: pnpm playwright test
+        env:
+          SHARD_INDEX: ${{ strategy.job-index }}
+          SHARD_TOTAL: ${{ strategy.job-total }}
+        run: |
+          E2E_PORT="${E2E_PORT:-$((4173 + (GITHUB_RUN_ID % 100) * 50 + SHARD_INDEX * 10))}" \
+          PROTOTYPE_PORT="${PROTOTYPE_PORT:-$((4174 + (GITHUB_RUN_ID % 100) * 50 + SHARD_INDEX * 10))}" \
+          pnpm playwright test --shard="$((SHARD_INDEX + 1))/${SHARD_TOTAL}"
+      - name: Upload the report of a failed shard
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: playwright-report-${{ matrix.shard }}
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 7
 
   licences:
-    runs-on: ubuntu-latest
+    if: github.event_name != 'pull_request' || github.event.pull_request.draft == false
+    runs-on: [self-hosted, ariadnev, light]
     timeout-minutes: 10
     permissions:
       contents: read
@@ -103,9 +132,9 @@ jobs:
         run: bash scripts/check-packages.sh
 
   required:
-    if: always()
+    if: always() && (github.event_name != 'pull_request' || github.event.pull_request.draft == false)
     needs: [policy, verify, contract, e2e, licences]
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, ariadnev, light]
     permissions: {}
     steps:
       - name: Every job succeeded

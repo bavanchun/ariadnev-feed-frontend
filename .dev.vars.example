@@ -1,0 +1,9 @@
+# Copy to .dev.vars for local development. Names only: never commit a value.
+# Backend API base URL. When empty the app runs in "API not configured" mode.
+API_BASE_URL=
+# Origin the app is served from, for example http://localhost:3000. Empty means the request's own origin.
+PUBLIC_ORIGIN=
+OIDC_ISSUER=
+OIDC_CLIENT_ID=
+# Secret. Locally, take it from the vault entry ARIADNEV_WEB_CLIENT_SECRET.
+OIDC_CLIENT_SECRET=

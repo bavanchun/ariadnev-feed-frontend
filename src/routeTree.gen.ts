@@ -9,50 +9,935 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as IndexRouteImport } from './routes/index'
+import { Route as AdminRouteImport } from './routes/_admin'
+import { Route as AppRouteImport } from './routes/_app'
+import { Route as BareRouteImport } from './routes/_bare'
+import { Route as StatusRouteImport } from './routes/status'
+import { Route as AdminAdminRouteImport } from './routes/_admin/admin'
+import { Route as AppCompareRouteImport } from './routes/_app/compare'
+import { Route as AppDigestRouteImport } from './routes/_app/digest'
+import { Route as AppFeedRouteImport } from './routes/_app/feed'
+import { Route as AppHomeRouteImport } from './routes/_app/home'
+import { Route as AppImportStarsRouteImport } from './routes/_app/import-stars'
+import { Route as AppKitRouteImport } from './routes/_app/kit'
+import { Route as AppNotificationsRouteImport } from './routes/_app/notifications'
+import { Route as AppRankingsRouteImport } from './routes/_app/rankings'
+import { Route as AppSavedRouteImport } from './routes/_app/saved'
+import { Route as AppSearchRouteImport } from './routes/_app/search'
+import { Route as BareIndexRouteImport } from './routes/_bare/index'
+import { Route as BareCheckEmailRouteImport } from './routes/_bare/check-email'
+import { Route as BareForgotPasswordRouteImport } from './routes/_bare/forgot-password'
+import { Route as BareOfflineRouteImport } from './routes/_bare/offline'
+import { Route as BareOnboardingRouteImport } from './routes/_bare/onboarding'
+import { Route as BareResetPasswordRouteImport } from './routes/_bare/reset-password'
+import { Route as BareSignInRouteImport } from './routes/_bare/sign-in'
+import { Route as BareSignUpRouteImport } from './routes/_bare/sign-up'
+import { Route as AdminAdminApiRouteImport } from './routes/_admin/admin.api'
+import { Route as AdminAdminAuditRouteImport } from './routes/_admin/admin.audit'
+import { Route as AdminAdminDigestsRouteImport } from './routes/_admin/admin.digests'
+import { Route as AdminAdminIngestionRouteImport } from './routes/_admin/admin.ingestion'
+import { Route as AdminAdminModerationRouteImport } from './routes/_admin/admin.moderation'
+import { Route as AdminAdminSourcesRouteImport } from './routes/_admin/admin.sources'
+import { Route as AdminAdminUsersRouteImport } from './routes/_admin/admin.users'
+import { Route as AppAccountIndexRouteImport } from './routes/_app/account.index'
+import { Route as AppAccountAiRouteImport } from './routes/_app/account.ai'
+import { Route as AppAccountApiKeysRouteImport } from './routes/_app/account.api-keys'
+import { Route as AppAccountPreferencesRouteImport } from './routes/_app/account.preferences'
+import { Route as AppAccountPrivacyRouteImport } from './routes/_app/account.privacy'
+import { Route as AppCollectionsIndexRouteImport } from './routes/_app/collections.index'
+import { Route as AppCollectionsCollectionIdRouteImport } from './routes/_app/collections.$collectionId'
+import { Route as AppDigestDateRouteImport } from './routes/_app/digest_.$date'
+import { Route as AppFeedItemIdRouteImport } from './routes/_app/feed_.$itemId'
+import { Route as KitScreensIndexRouteImport } from './routes/kit_.screens.index'
+import { Route as KitScreensScreenIdRouteImport } from './routes/kit_.screens.$screenId'
+import { Route as AppReposOwnerNameRouteImport } from './routes/_app/repos.$owner.$name'
 
-const IndexRoute = IndexRouteImport.update({
+const AdminRoute = AdminRouteImport.update({
+  id: '/_admin',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AppRoute = AppRouteImport.update({
+  id: '/_app',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BareRoute = BareRouteImport.update({
+  id: '/_bare',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const StatusRoute = StatusRouteImport.update({
+  id: '/status',
+  path: '/status',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminAdminRoute = AdminAdminRouteImport.update({
+  id: '/admin',
+  path: '/admin',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AppCompareRoute = AppCompareRouteImport.update({
+  id: '/compare',
+  path: '/compare',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppDigestRoute = AppDigestRouteImport.update({
+  id: '/digest',
+  path: '/digest',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppFeedRoute = AppFeedRouteImport.update({
+  id: '/feed',
+  path: '/feed',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppHomeRoute = AppHomeRouteImport.update({
+  id: '/home',
+  path: '/home',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppImportStarsRoute = AppImportStarsRouteImport.update({
+  id: '/import-stars',
+  path: '/import-stars',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppKitRoute = AppKitRouteImport.update({
+  id: '/kit',
+  path: '/kit',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppNotificationsRoute = AppNotificationsRouteImport.update({
+  id: '/notifications',
+  path: '/notifications',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppRankingsRoute = AppRankingsRouteImport.update({
+  id: '/rankings',
+  path: '/rankings',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppSavedRoute = AppSavedRouteImport.update({
+  id: '/saved',
+  path: '/saved',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppSearchRoute = AppSearchRouteImport.update({
+  id: '/search',
+  path: '/search',
+  getParentRoute: () => AppRoute,
+} as any)
+const BareIndexRoute = BareIndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => BareRoute,
+} as any)
+const BareCheckEmailRoute = BareCheckEmailRouteImport.update({
+  id: '/check-email',
+  path: '/check-email',
+  getParentRoute: () => BareRoute,
+} as any)
+const BareForgotPasswordRoute = BareForgotPasswordRouteImport.update({
+  id: '/forgot-password',
+  path: '/forgot-password',
+  getParentRoute: () => BareRoute,
+} as any)
+const BareOfflineRoute = BareOfflineRouteImport.update({
+  id: '/offline',
+  path: '/offline',
+  getParentRoute: () => BareRoute,
+} as any)
+const BareOnboardingRoute = BareOnboardingRouteImport.update({
+  id: '/onboarding',
+  path: '/onboarding',
+  getParentRoute: () => BareRoute,
+} as any)
+const BareResetPasswordRoute = BareResetPasswordRouteImport.update({
+  id: '/reset-password',
+  path: '/reset-password',
+  getParentRoute: () => BareRoute,
+} as any)
+const BareSignInRoute = BareSignInRouteImport.update({
+  id: '/sign-in',
+  path: '/sign-in',
+  getParentRoute: () => BareRoute,
+} as any)
+const BareSignUpRoute = BareSignUpRouteImport.update({
+  id: '/sign-up',
+  path: '/sign-up',
+  getParentRoute: () => BareRoute,
+} as any)
+const AdminAdminApiRoute = AdminAdminApiRouteImport.update({
+  id: '/api',
+  path: '/api',
+  getParentRoute: () => AdminAdminRoute,
+} as any)
+const AdminAdminAuditRoute = AdminAdminAuditRouteImport.update({
+  id: '/audit',
+  path: '/audit',
+  getParentRoute: () => AdminAdminRoute,
+} as any)
+const AdminAdminDigestsRoute = AdminAdminDigestsRouteImport.update({
+  id: '/digests',
+  path: '/digests',
+  getParentRoute: () => AdminAdminRoute,
+} as any)
+const AdminAdminIngestionRoute = AdminAdminIngestionRouteImport.update({
+  id: '/ingestion',
+  path: '/ingestion',
+  getParentRoute: () => AdminAdminRoute,
+} as any)
+const AdminAdminModerationRoute = AdminAdminModerationRouteImport.update({
+  id: '/moderation',
+  path: '/moderation',
+  getParentRoute: () => AdminAdminRoute,
+} as any)
+const AdminAdminSourcesRoute = AdminAdminSourcesRouteImport.update({
+  id: '/sources',
+  path: '/sources',
+  getParentRoute: () => AdminAdminRoute,
+} as any)
+const AdminAdminUsersRoute = AdminAdminUsersRouteImport.update({
+  id: '/users',
+  path: '/users',
+  getParentRoute: () => AdminAdminRoute,
+} as any)
+const AppAccountIndexRoute = AppAccountIndexRouteImport.update({
+  id: '/account/',
+  path: '/account/',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppAccountAiRoute = AppAccountAiRouteImport.update({
+  id: '/account/ai',
+  path: '/account/ai',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppAccountApiKeysRoute = AppAccountApiKeysRouteImport.update({
+  id: '/account/api-keys',
+  path: '/account/api-keys',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppAccountPreferencesRoute = AppAccountPreferencesRouteImport.update({
+  id: '/account/preferences',
+  path: '/account/preferences',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppAccountPrivacyRoute = AppAccountPrivacyRouteImport.update({
+  id: '/account/privacy',
+  path: '/account/privacy',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppCollectionsIndexRoute = AppCollectionsIndexRouteImport.update({
+  id: '/collections/',
+  path: '/collections/',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppCollectionsCollectionIdRoute =
+  AppCollectionsCollectionIdRouteImport.update({
+    id: '/collections/$collectionId',
+    path: '/collections/$collectionId',
+    getParentRoute: () => AppRoute,
+  } as any)
+const AppDigestDateRoute = AppDigestDateRouteImport.update({
+  id: '/digest_/$date',
+  path: '/digest/$date',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppFeedItemIdRoute = AppFeedItemIdRouteImport.update({
+  id: '/feed_/$itemId',
+  path: '/feed/$itemId',
+  getParentRoute: () => AppRoute,
+} as any)
+const KitScreensIndexRoute = KitScreensIndexRouteImport.update({
+  id: '/kit_/screens/',
+  path: '/kit/screens/',
   getParentRoute: () => rootRouteImport,
+} as any)
+const KitScreensScreenIdRoute = KitScreensScreenIdRouteImport.update({
+  id: '/kit_/screens/$screenId',
+  path: '/kit/screens/$screenId',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AppReposOwnerNameRoute = AppReposOwnerNameRouteImport.update({
+  id: '/repos/$owner/$name',
+  path: '/repos/$owner/$name',
+  getParentRoute: () => AppRoute,
 } as any)
 
 export interface FileRoutesByFullPath {
-  '/': typeof IndexRoute
+  '/': typeof BareIndexRoute
+  '/status': typeof StatusRoute
+  '/admin': typeof AdminAdminRouteWithChildren
+  '/compare': typeof AppCompareRoute
+  '/digest': typeof AppDigestRoute
+  '/feed': typeof AppFeedRoute
+  '/home': typeof AppHomeRoute
+  '/import-stars': typeof AppImportStarsRoute
+  '/kit': typeof AppKitRoute
+  '/notifications': typeof AppNotificationsRoute
+  '/rankings': typeof AppRankingsRoute
+  '/saved': typeof AppSavedRoute
+  '/search': typeof AppSearchRoute
+  '/check-email': typeof BareCheckEmailRoute
+  '/forgot-password': typeof BareForgotPasswordRoute
+  '/offline': typeof BareOfflineRoute
+  '/onboarding': typeof BareOnboardingRoute
+  '/reset-password': typeof BareResetPasswordRoute
+  '/sign-in': typeof BareSignInRoute
+  '/sign-up': typeof BareSignUpRoute
+  '/admin/api': typeof AdminAdminApiRoute
+  '/admin/audit': typeof AdminAdminAuditRoute
+  '/admin/digests': typeof AdminAdminDigestsRoute
+  '/admin/ingestion': typeof AdminAdminIngestionRoute
+  '/admin/moderation': typeof AdminAdminModerationRoute
+  '/admin/sources': typeof AdminAdminSourcesRoute
+  '/admin/users': typeof AdminAdminUsersRoute
+  '/account/ai': typeof AppAccountAiRoute
+  '/account/api-keys': typeof AppAccountApiKeysRoute
+  '/account/preferences': typeof AppAccountPreferencesRoute
+  '/account/privacy': typeof AppAccountPrivacyRoute
+  '/collections/$collectionId': typeof AppCollectionsCollectionIdRoute
+  '/digest/$date': typeof AppDigestDateRoute
+  '/feed/$itemId': typeof AppFeedItemIdRoute
+  '/kit/screens/$screenId': typeof KitScreensScreenIdRoute
+  '/account/': typeof AppAccountIndexRoute
+  '/collections/': typeof AppCollectionsIndexRoute
+  '/kit/screens/': typeof KitScreensIndexRoute
+  '/repos/$owner/$name': typeof AppReposOwnerNameRoute
 }
 export interface FileRoutesByTo {
-  '/': typeof IndexRoute
+  '/': typeof BareIndexRoute
+  '/status': typeof StatusRoute
+  '/admin': typeof AdminAdminRouteWithChildren
+  '/compare': typeof AppCompareRoute
+  '/digest': typeof AppDigestRoute
+  '/feed': typeof AppFeedRoute
+  '/home': typeof AppHomeRoute
+  '/import-stars': typeof AppImportStarsRoute
+  '/kit': typeof AppKitRoute
+  '/notifications': typeof AppNotificationsRoute
+  '/rankings': typeof AppRankingsRoute
+  '/saved': typeof AppSavedRoute
+  '/search': typeof AppSearchRoute
+  '/check-email': typeof BareCheckEmailRoute
+  '/forgot-password': typeof BareForgotPasswordRoute
+  '/offline': typeof BareOfflineRoute
+  '/onboarding': typeof BareOnboardingRoute
+  '/reset-password': typeof BareResetPasswordRoute
+  '/sign-in': typeof BareSignInRoute
+  '/sign-up': typeof BareSignUpRoute
+  '/admin/api': typeof AdminAdminApiRoute
+  '/admin/audit': typeof AdminAdminAuditRoute
+  '/admin/digests': typeof AdminAdminDigestsRoute
+  '/admin/ingestion': typeof AdminAdminIngestionRoute
+  '/admin/moderation': typeof AdminAdminModerationRoute
+  '/admin/sources': typeof AdminAdminSourcesRoute
+  '/admin/users': typeof AdminAdminUsersRoute
+  '/account/ai': typeof AppAccountAiRoute
+  '/account/api-keys': typeof AppAccountApiKeysRoute
+  '/account/preferences': typeof AppAccountPreferencesRoute
+  '/account/privacy': typeof AppAccountPrivacyRoute
+  '/collections/$collectionId': typeof AppCollectionsCollectionIdRoute
+  '/digest/$date': typeof AppDigestDateRoute
+  '/feed/$itemId': typeof AppFeedItemIdRoute
+  '/kit/screens/$screenId': typeof KitScreensScreenIdRoute
+  '/account': typeof AppAccountIndexRoute
+  '/collections': typeof AppCollectionsIndexRoute
+  '/kit/screens': typeof KitScreensIndexRoute
+  '/repos/$owner/$name': typeof AppReposOwnerNameRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
-  '/': typeof IndexRoute
+  '/_admin': typeof AdminRouteWithChildren
+  '/_app': typeof AppRouteWithChildren
+  '/_bare': typeof BareRouteWithChildren
+  '/status': typeof StatusRoute
+  '/_admin/admin': typeof AdminAdminRouteWithChildren
+  '/_app/compare': typeof AppCompareRoute
+  '/_app/digest': typeof AppDigestRoute
+  '/_app/feed': typeof AppFeedRoute
+  '/_app/home': typeof AppHomeRoute
+  '/_app/import-stars': typeof AppImportStarsRoute
+  '/_app/kit': typeof AppKitRoute
+  '/_app/notifications': typeof AppNotificationsRoute
+  '/_app/rankings': typeof AppRankingsRoute
+  '/_app/saved': typeof AppSavedRoute
+  '/_app/search': typeof AppSearchRoute
+  '/_bare/check-email': typeof BareCheckEmailRoute
+  '/_bare/forgot-password': typeof BareForgotPasswordRoute
+  '/_bare/offline': typeof BareOfflineRoute
+  '/_bare/onboarding': typeof BareOnboardingRoute
+  '/_bare/reset-password': typeof BareResetPasswordRoute
+  '/_bare/sign-in': typeof BareSignInRoute
+  '/_bare/sign-up': typeof BareSignUpRoute
+  '/_bare/': typeof BareIndexRoute
+  '/_admin/admin/api': typeof AdminAdminApiRoute
+  '/_admin/admin/audit': typeof AdminAdminAuditRoute
+  '/_admin/admin/digests': typeof AdminAdminDigestsRoute
+  '/_admin/admin/ingestion': typeof AdminAdminIngestionRoute
+  '/_admin/admin/moderation': typeof AdminAdminModerationRoute
+  '/_admin/admin/sources': typeof AdminAdminSourcesRoute
+  '/_admin/admin/users': typeof AdminAdminUsersRoute
+  '/_app/account/ai': typeof AppAccountAiRoute
+  '/_app/account/api-keys': typeof AppAccountApiKeysRoute
+  '/_app/account/preferences': typeof AppAccountPreferencesRoute
+  '/_app/account/privacy': typeof AppAccountPrivacyRoute
+  '/_app/collections/$collectionId': typeof AppCollectionsCollectionIdRoute
+  '/_app/digest_/$date': typeof AppDigestDateRoute
+  '/_app/feed_/$itemId': typeof AppFeedItemIdRoute
+  '/kit_/screens/$screenId': typeof KitScreensScreenIdRoute
+  '/_app/account/': typeof AppAccountIndexRoute
+  '/_app/collections/': typeof AppCollectionsIndexRoute
+  '/kit_/screens/': typeof KitScreensIndexRoute
+  '/_app/repos/$owner/$name': typeof AppReposOwnerNameRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/status'
+    | '/admin'
+    | '/compare'
+    | '/digest'
+    | '/feed'
+    | '/home'
+    | '/import-stars'
+    | '/kit'
+    | '/notifications'
+    | '/rankings'
+    | '/saved'
+    | '/search'
+    | '/check-email'
+    | '/forgot-password'
+    | '/offline'
+    | '/onboarding'
+    | '/reset-password'
+    | '/sign-in'
+    | '/sign-up'
+    | '/admin/api'
+    | '/admin/audit'
+    | '/admin/digests'
+    | '/admin/ingestion'
+    | '/admin/moderation'
+    | '/admin/sources'
+    | '/admin/users'
+    | '/account/ai'
+    | '/account/api-keys'
+    | '/account/preferences'
+    | '/account/privacy'
+    | '/collections/$collectionId'
+    | '/digest/$date'
+    | '/feed/$itemId'
+    | '/kit/screens/$screenId'
+    | '/account/'
+    | '/collections/'
+    | '/kit/screens/'
+    | '/repos/$owner/$name'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/status'
+    | '/admin'
+    | '/compare'
+    | '/digest'
+    | '/feed'
+    | '/home'
+    | '/import-stars'
+    | '/kit'
+    | '/notifications'
+    | '/rankings'
+    | '/saved'
+    | '/search'
+    | '/check-email'
+    | '/forgot-password'
+    | '/offline'
+    | '/onboarding'
+    | '/reset-password'
+    | '/sign-in'
+    | '/sign-up'
+    | '/admin/api'
+    | '/admin/audit'
+    | '/admin/digests'
+    | '/admin/ingestion'
+    | '/admin/moderation'
+    | '/admin/sources'
+    | '/admin/users'
+    | '/account/ai'
+    | '/account/api-keys'
+    | '/account/preferences'
+    | '/account/privacy'
+    | '/collections/$collectionId'
+    | '/digest/$date'
+    | '/feed/$itemId'
+    | '/kit/screens/$screenId'
+    | '/account'
+    | '/collections'
+    | '/kit/screens'
+    | '/repos/$owner/$name'
+  id:
+    | '__root__'
+    | '/_admin'
+    | '/_app'
+    | '/_bare'
+    | '/status'
+    | '/_admin/admin'
+    | '/_app/compare'
+    | '/_app/digest'
+    | '/_app/feed'
+    | '/_app/home'
+    | '/_app/import-stars'
+    | '/_app/kit'
+    | '/_app/notifications'
+    | '/_app/rankings'
+    | '/_app/saved'
+    | '/_app/search'
+    | '/_bare/check-email'
+    | '/_bare/forgot-password'
+    | '/_bare/offline'
+    | '/_bare/onboarding'
+    | '/_bare/reset-password'
+    | '/_bare/sign-in'
+    | '/_bare/sign-up'
+    | '/_bare/'
+    | '/_admin/admin/api'
+    | '/_admin/admin/audit'
+    | '/_admin/admin/digests'
+    | '/_admin/admin/ingestion'
+    | '/_admin/admin/moderation'
+    | '/_admin/admin/sources'
+    | '/_admin/admin/users'
+    | '/_app/account/ai'
+    | '/_app/account/api-keys'
+    | '/_app/account/preferences'
+    | '/_app/account/privacy'
+    | '/_app/collections/$collectionId'
+    | '/_app/digest_/$date'
+    | '/_app/feed_/$itemId'
+    | '/kit_/screens/$screenId'
+    | '/_app/account/'
+    | '/_app/collections/'
+    | '/kit_/screens/'
+    | '/_app/repos/$owner/$name'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
-  IndexRoute: typeof IndexRoute
+  AdminRoute: typeof AdminRouteWithChildren
+  AppRoute: typeof AppRouteWithChildren
+  BareRoute: typeof BareRouteWithChildren
+  StatusRoute: typeof StatusRoute
+  KitScreensScreenIdRoute: typeof KitScreensScreenIdRoute
+  KitScreensIndexRoute: typeof KitScreensIndexRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/': {
-      id: '/'
+    '/_admin': {
+      id: '/_admin'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof AdminRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_app': {
+      id: '/_app'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof AppRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_bare': {
+      id: '/_bare'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof BareRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/status': {
+      id: '/status'
+      path: '/status'
+      fullPath: '/status'
+      preLoaderRoute: typeof StatusRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_admin/admin': {
+      id: '/_admin/admin'
+      path: '/admin'
+      fullPath: '/admin'
+      preLoaderRoute: typeof AdminAdminRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/_app/compare': {
+      id: '/_app/compare'
+      path: '/compare'
+      fullPath: '/compare'
+      preLoaderRoute: typeof AppCompareRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/digest': {
+      id: '/_app/digest'
+      path: '/digest'
+      fullPath: '/digest'
+      preLoaderRoute: typeof AppDigestRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/feed': {
+      id: '/_app/feed'
+      path: '/feed'
+      fullPath: '/feed'
+      preLoaderRoute: typeof AppFeedRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/home': {
+      id: '/_app/home'
+      path: '/home'
+      fullPath: '/home'
+      preLoaderRoute: typeof AppHomeRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/import-stars': {
+      id: '/_app/import-stars'
+      path: '/import-stars'
+      fullPath: '/import-stars'
+      preLoaderRoute: typeof AppImportStarsRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/kit': {
+      id: '/_app/kit'
+      path: '/kit'
+      fullPath: '/kit'
+      preLoaderRoute: typeof AppKitRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/notifications': {
+      id: '/_app/notifications'
+      path: '/notifications'
+      fullPath: '/notifications'
+      preLoaderRoute: typeof AppNotificationsRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/rankings': {
+      id: '/_app/rankings'
+      path: '/rankings'
+      fullPath: '/rankings'
+      preLoaderRoute: typeof AppRankingsRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/saved': {
+      id: '/_app/saved'
+      path: '/saved'
+      fullPath: '/saved'
+      preLoaderRoute: typeof AppSavedRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/search': {
+      id: '/_app/search'
+      path: '/search'
+      fullPath: '/search'
+      preLoaderRoute: typeof AppSearchRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_bare/': {
+      id: '/_bare/'
       path: '/'
       fullPath: '/'
-      preLoaderRoute: typeof IndexRouteImport
+      preLoaderRoute: typeof BareIndexRouteImport
+      parentRoute: typeof BareRoute
+    }
+    '/_bare/check-email': {
+      id: '/_bare/check-email'
+      path: '/check-email'
+      fullPath: '/check-email'
+      preLoaderRoute: typeof BareCheckEmailRouteImport
+      parentRoute: typeof BareRoute
+    }
+    '/_bare/forgot-password': {
+      id: '/_bare/forgot-password'
+      path: '/forgot-password'
+      fullPath: '/forgot-password'
+      preLoaderRoute: typeof BareForgotPasswordRouteImport
+      parentRoute: typeof BareRoute
+    }
+    '/_bare/offline': {
+      id: '/_bare/offline'
+      path: '/offline'
+      fullPath: '/offline'
+      preLoaderRoute: typeof BareOfflineRouteImport
+      parentRoute: typeof BareRoute
+    }
+    '/_bare/onboarding': {
+      id: '/_bare/onboarding'
+      path: '/onboarding'
+      fullPath: '/onboarding'
+      preLoaderRoute: typeof BareOnboardingRouteImport
+      parentRoute: typeof BareRoute
+    }
+    '/_bare/reset-password': {
+      id: '/_bare/reset-password'
+      path: '/reset-password'
+      fullPath: '/reset-password'
+      preLoaderRoute: typeof BareResetPasswordRouteImport
+      parentRoute: typeof BareRoute
+    }
+    '/_bare/sign-in': {
+      id: '/_bare/sign-in'
+      path: '/sign-in'
+      fullPath: '/sign-in'
+      preLoaderRoute: typeof BareSignInRouteImport
+      parentRoute: typeof BareRoute
+    }
+    '/_bare/sign-up': {
+      id: '/_bare/sign-up'
+      path: '/sign-up'
+      fullPath: '/sign-up'
+      preLoaderRoute: typeof BareSignUpRouteImport
+      parentRoute: typeof BareRoute
+    }
+    '/_admin/admin/api': {
+      id: '/_admin/admin/api'
+      path: '/api'
+      fullPath: '/admin/api'
+      preLoaderRoute: typeof AdminAdminApiRouteImport
+      parentRoute: typeof AdminAdminRoute
+    }
+    '/_admin/admin/audit': {
+      id: '/_admin/admin/audit'
+      path: '/audit'
+      fullPath: '/admin/audit'
+      preLoaderRoute: typeof AdminAdminAuditRouteImport
+      parentRoute: typeof AdminAdminRoute
+    }
+    '/_admin/admin/digests': {
+      id: '/_admin/admin/digests'
+      path: '/digests'
+      fullPath: '/admin/digests'
+      preLoaderRoute: typeof AdminAdminDigestsRouteImport
+      parentRoute: typeof AdminAdminRoute
+    }
+    '/_admin/admin/ingestion': {
+      id: '/_admin/admin/ingestion'
+      path: '/ingestion'
+      fullPath: '/admin/ingestion'
+      preLoaderRoute: typeof AdminAdminIngestionRouteImport
+      parentRoute: typeof AdminAdminRoute
+    }
+    '/_admin/admin/moderation': {
+      id: '/_admin/admin/moderation'
+      path: '/moderation'
+      fullPath: '/admin/moderation'
+      preLoaderRoute: typeof AdminAdminModerationRouteImport
+      parentRoute: typeof AdminAdminRoute
+    }
+    '/_admin/admin/sources': {
+      id: '/_admin/admin/sources'
+      path: '/sources'
+      fullPath: '/admin/sources'
+      preLoaderRoute: typeof AdminAdminSourcesRouteImport
+      parentRoute: typeof AdminAdminRoute
+    }
+    '/_admin/admin/users': {
+      id: '/_admin/admin/users'
+      path: '/users'
+      fullPath: '/admin/users'
+      preLoaderRoute: typeof AdminAdminUsersRouteImport
+      parentRoute: typeof AdminAdminRoute
+    }
+    '/_app/account/': {
+      id: '/_app/account/'
+      path: '/account'
+      fullPath: '/account/'
+      preLoaderRoute: typeof AppAccountIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/account/ai': {
+      id: '/_app/account/ai'
+      path: '/account/ai'
+      fullPath: '/account/ai'
+      preLoaderRoute: typeof AppAccountAiRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/account/api-keys': {
+      id: '/_app/account/api-keys'
+      path: '/account/api-keys'
+      fullPath: '/account/api-keys'
+      preLoaderRoute: typeof AppAccountApiKeysRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/account/preferences': {
+      id: '/_app/account/preferences'
+      path: '/account/preferences'
+      fullPath: '/account/preferences'
+      preLoaderRoute: typeof AppAccountPreferencesRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/account/privacy': {
+      id: '/_app/account/privacy'
+      path: '/account/privacy'
+      fullPath: '/account/privacy'
+      preLoaderRoute: typeof AppAccountPrivacyRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/collections/': {
+      id: '/_app/collections/'
+      path: '/collections'
+      fullPath: '/collections/'
+      preLoaderRoute: typeof AppCollectionsIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/collections/$collectionId': {
+      id: '/_app/collections/$collectionId'
+      path: '/collections/$collectionId'
+      fullPath: '/collections/$collectionId'
+      preLoaderRoute: typeof AppCollectionsCollectionIdRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/digest_/$date': {
+      id: '/_app/digest_/$date'
+      path: '/digest/$date'
+      fullPath: '/digest/$date'
+      preLoaderRoute: typeof AppDigestDateRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/feed_/$itemId': {
+      id: '/_app/feed_/$itemId'
+      path: '/feed/$itemId'
+      fullPath: '/feed/$itemId'
+      preLoaderRoute: typeof AppFeedItemIdRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/kit_/screens/': {
+      id: '/kit_/screens/'
+      path: '/kit/screens'
+      fullPath: '/kit/screens/'
+      preLoaderRoute: typeof KitScreensIndexRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/kit_/screens/$screenId': {
+      id: '/kit_/screens/$screenId'
+      path: '/kit/screens/$screenId'
+      fullPath: '/kit/screens/$screenId'
+      preLoaderRoute: typeof KitScreensScreenIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_app/repos/$owner/$name': {
+      id: '/_app/repos/$owner/$name'
+      path: '/repos/$owner/$name'
+      fullPath: '/repos/$owner/$name'
+      preLoaderRoute: typeof AppReposOwnerNameRouteImport
+      parentRoute: typeof AppRoute
     }
   }
 }
 
+interface AdminAdminRouteChildren {
+  AdminAdminApiRoute: typeof AdminAdminApiRoute
+  AdminAdminAuditRoute: typeof AdminAdminAuditRoute
+  AdminAdminDigestsRoute: typeof AdminAdminDigestsRoute
+  AdminAdminIngestionRoute: typeof AdminAdminIngestionRoute
+  AdminAdminModerationRoute: typeof AdminAdminModerationRoute
+  AdminAdminSourcesRoute: typeof AdminAdminSourcesRoute
+  AdminAdminUsersRoute: typeof AdminAdminUsersRoute
+}
+
+const AdminAdminRouteChildren: AdminAdminRouteChildren = {
+  AdminAdminApiRoute: AdminAdminApiRoute,
+  AdminAdminAuditRoute: AdminAdminAuditRoute,
+  AdminAdminDigestsRoute: AdminAdminDigestsRoute,
+  AdminAdminIngestionRoute: AdminAdminIngestionRoute,
+  AdminAdminModerationRoute: AdminAdminModerationRoute,
+  AdminAdminSourcesRoute: AdminAdminSourcesRoute,
+  AdminAdminUsersRoute: AdminAdminUsersRoute,
+}
+
+const AdminAdminRouteWithChildren = AdminAdminRoute._addFileChildren(
+  AdminAdminRouteChildren,
+)
+
+interface AdminRouteChildren {
+  AdminAdminRoute: typeof AdminAdminRouteWithChildren
+}
+
+const AdminRouteChildren: AdminRouteChildren = {
+  AdminAdminRoute: AdminAdminRouteWithChildren,
+}
+
+const AdminRouteWithChildren = AdminRoute._addFileChildren(AdminRouteChildren)
+
+interface AppRouteChildren {
+  AppCompareRoute: typeof AppCompareRoute
+  AppDigestRoute: typeof AppDigestRoute
+  AppFeedRoute: typeof AppFeedRoute
+  AppHomeRoute: typeof AppHomeRoute
+  AppImportStarsRoute: typeof AppImportStarsRoute
+  AppKitRoute: typeof AppKitRoute
+  AppNotificationsRoute: typeof AppNotificationsRoute
+  AppRankingsRoute: typeof AppRankingsRoute
+  AppSavedRoute: typeof AppSavedRoute
+  AppSearchRoute: typeof AppSearchRoute
+  AppAccountAiRoute: typeof AppAccountAiRoute
+  AppAccountApiKeysRoute: typeof AppAccountApiKeysRoute
+  AppAccountPreferencesRoute: typeof AppAccountPreferencesRoute
+  AppAccountPrivacyRoute: typeof AppAccountPrivacyRoute
+  AppCollectionsCollectionIdRoute: typeof AppCollectionsCollectionIdRoute
+  AppDigestDateRoute: typeof AppDigestDateRoute
+  AppFeedItemIdRoute: typeof AppFeedItemIdRoute
+  AppAccountIndexRoute: typeof AppAccountIndexRoute
+  AppCollectionsIndexRoute: typeof AppCollectionsIndexRoute
+  AppReposOwnerNameRoute: typeof AppReposOwnerNameRoute
+}
+
+const AppRouteChildren: AppRouteChildren = {
+  AppCompareRoute: AppCompareRoute,
+  AppDigestRoute: AppDigestRoute,
+  AppFeedRoute: AppFeedRoute,
+  AppHomeRoute: AppHomeRoute,
+  AppImportStarsRoute: AppImportStarsRoute,
+  AppKitRoute: AppKitRoute,
+  AppNotificationsRoute: AppNotificationsRoute,
+  AppRankingsRoute: AppRankingsRoute,
+  AppSavedRoute: AppSavedRoute,
+  AppSearchRoute: AppSearchRoute,
+  AppAccountAiRoute: AppAccountAiRoute,
+  AppAccountApiKeysRoute: AppAccountApiKeysRoute,
+  AppAccountPreferencesRoute: AppAccountPreferencesRoute,
+  AppAccountPrivacyRoute: AppAccountPrivacyRoute,
+  AppCollectionsCollectionIdRoute: AppCollectionsCollectionIdRoute,
+  AppDigestDateRoute: AppDigestDateRoute,
+  AppFeedItemIdRoute: AppFeedItemIdRoute,
+  AppAccountIndexRoute: AppAccountIndexRoute,
+  AppCollectionsIndexRoute: AppCollectionsIndexRoute,
+  AppReposOwnerNameRoute: AppReposOwnerNameRoute,
+}
+
+const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)
+
+interface BareRouteChildren {
+  BareCheckEmailRoute: typeof BareCheckEmailRoute
+  BareForgotPasswordRoute: typeof BareForgotPasswordRoute
+  BareOfflineRoute: typeof BareOfflineRoute
+  BareOnboardingRoute: typeof BareOnboardingRoute
+  BareResetPasswordRoute: typeof BareResetPasswordRoute
+  BareSignInRoute: typeof BareSignInRoute
+  BareSignUpRoute: typeof BareSignUpRoute
+  BareIndexRoute: typeof BareIndexRoute
+}
+
+const BareRouteChildren: BareRouteChildren = {
+  BareCheckEmailRoute: BareCheckEmailRoute,
+  BareForgotPasswordRoute: BareForgotPasswordRoute,
+  BareOfflineRoute: BareOfflineRoute,
+  BareOnboardingRoute: BareOnboardingRoute,
+  BareResetPasswordRoute: BareResetPasswordRoute,
+  BareSignInRoute: BareSignInRoute,
+  BareSignUpRoute: BareSignUpRoute,
+  BareIndexRoute: BareIndexRoute,
+}
+
+const BareRouteWithChildren = BareRoute._addFileChildren(BareRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
-  IndexRoute: IndexRoute,
+  AdminRoute: AdminRouteWithChildren,
+  AppRoute: AppRouteWithChildren,
+  BareRoute: BareRouteWithChildren,
+  StatusRoute: StatusRoute,
+  KitScreensScreenIdRoute: KitScreensScreenIdRoute,
+  KitScreensIndexRoute: KitScreensIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

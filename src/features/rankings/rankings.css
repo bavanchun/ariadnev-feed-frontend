@@ -1,0 +1,557 @@
+/* Ported from prototypes/depth-v2/screens/core.css, rankings section (selectors keep their names);
+   lengths that no token names stay as the design draws them. */
+.core-rank {
+	padding-bottom: calc(var(--sp-11) + var(--sp-10));
+}
+.core-method-line {
+	margin-top: var(--sp-1);
+	max-width: 70ch;
+	line-height: var(--lh-body);
+}
+.core-method-link {
+	font-size: inherit;
+	font-weight: var(--fw-semibold);
+	vertical-align: baseline;
+}
+.core-method {
+	display: grid;
+	gap: var(--sp-3);
+	padding: var(--sp-4) var(--sp-5);
+}
+.core-method__list {
+	margin: 0;
+	padding-left: 1.1em;
+	display: grid;
+	gap: var(--sp-2);
+	color: var(--fg-2);
+	font-size: var(--fs-sm);
+	line-height: var(--lh-body);
+}
+/* The page header has no slot for a block under the title: the intro follows it and takes the
+   header's place in the page's rhythm. */
+.core-rank .page-header {
+	margin-bottom: var(--sp-2);
+}
+.core-rank__intro {
+	width: fit-content;
+	max-width: 100%;
+	margin-bottom: var(--sp-7);
+	display: grid;
+	gap: var(--sp-2);
+}
+
+.core-rank__toolbar .core-toolbar__sort,
+.core-rank__cmpmode,
+.core-rank__filterbtn {
+	display: none;
+}
+.core-rank__cmpmode[aria-pressed="true"] {
+	--btn-bg: var(--brand-soft);
+	--btn-line: var(--brand-line);
+	color: var(--brand-text);
+}
+.core-rank-legend {
+	display: grid;
+	gap: var(--sp-2);
+	margin: calc(var(--sp-1) * -1) 0 var(--sp-4);
+	max-width: 96ch;
+}
+.core-rank-legend .t-caption {
+	color: var(--fg-2);
+}
+.core-rank-legend__details > summary {
+	display: none;
+}
+@media (max-width: 639px) {
+	.core-rank-legend__details > summary {
+		display: inline-flex;
+		align-items: center;
+		gap: 6px;
+		min-height: var(--hit-min);
+		font-size: var(--fs-sm);
+		font-weight: var(--fw-medium);
+		color: var(--fg-2);
+		cursor: pointer;
+		list-style: none;
+	}
+	.core-rank-legend__details > summary::-webkit-details-marker {
+		display: none;
+	}
+	.core-rank-legend__details[open] > summary {
+		color: var(--fg);
+	}
+}
+
+.core-rank-table {
+	min-width: 900px;
+}
+/* The repository column takes what the figures leave; its name and description truncate. */
+.core-rank-table td.core-col-repo {
+	width: 100%;
+	max-width: 0;
+}
+.core-rank-table .core-col-save {
+	width: 1%;
+	padding-left: 0;
+}
+.core-rank-table .th-sort .icon:first-of-type:not(:last-child) {
+	color: var(--fg-3);
+}
+.core-rank-table td {
+	transition: background-color var(--dur-4) var(--ease-out);
+}
+.core-rank-table .core-col-select {
+	width: 44px;
+	padding-right: 0;
+}
+.core-rank-table .core-col-rank {
+	width: 1%;
+}
+.core-rank-table .core-col-trend {
+	width: 120px;
+}
+.core-rank-table tbody tr.is-selected {
+	background: var(--brand-soft);
+}
+.core-rank-table .av-checkbox {
+	width: 20px;
+	height: 20px;
+}
+.core-rankcell {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--sp-2);
+	white-space: nowrap;
+}
+.core-rankcell__n {
+	min-width: 2ch;
+	text-align: right;
+	font-weight: var(--fw-semibold);
+	color: var(--fg);
+}
+.core-rank__link {
+	display: block;
+	max-width: 38ch;
+	color: var(--fg);
+	text-decoration: none;
+	border-radius: var(--r-xs);
+}
+.core-rank__link:hover .core-rname__repo {
+	text-decoration: underline;
+	text-underline-offset: 0.22em;
+	text-decoration-thickness: 1px;
+}
+.core-rank__sub {
+	display: flex;
+	align-items: center;
+	gap: var(--sp-2);
+	min-width: 0;
+	max-width: 52ch;
+	margin-top: 3px;
+	font-size: var(--fs-sm);
+	color: var(--fg-3);
+}
+.core-rank__desc {
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+.core-col-trend .sparkline {
+	display: block;
+	width: 96px;
+	max-width: none;
+}
+
+/* The subtraction under every net gain: "+432 mới · −20 bỏ", mono and muted, and the
+   button that opens the row's detail. */
+.core-gainstack {
+	display: inline-grid;
+	justify-items: end;
+	gap: 2px;
+}
+.core-gainstack__net {
+	font-weight: var(--fw-semibold);
+}
+.core-split {
+	position: relative;
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	min-height: 20px;
+	margin: 0 calc(var(--sp-1) * -1);
+	padding: 0 var(--sp-1);
+	border: 0;
+	border-radius: var(--r-xs);
+	background: none;
+	color: var(--fg-3);
+	font-family: var(--font-mono);
+	font-size: var(--fs-xs);
+	font-variant-numeric: tabular-nums;
+	letter-spacing: -0.01em;
+	line-height: var(--lh-snug);
+	white-space: nowrap;
+	cursor: pointer;
+	transition:
+		color var(--dur-1) var(--ease-out),
+		background-color var(--dur-1) var(--ease-out);
+}
+.core-split:hover {
+	color: var(--fg);
+	background: var(--overlay-hover);
+}
+.core-split[aria-expanded="true"] {
+	color: var(--fg-2);
+}
+.core-split .icon {
+	width: 12px;
+	height: 12px;
+	flex: none;
+	transition: transform var(--dur-2) var(--ease-out);
+}
+.core-split[aria-expanded="true"] .icon {
+	transform: rotate(180deg);
+}
+/* Touch: the button is 24px tall and its hit area grows only down and sideways, so it never
+   reaches into the repository name above it (which keeps its own 24px). */
+@media (pointer: coarse) {
+	.core-split {
+		min-height: 24px;
+	}
+	.core-split::before {
+		content: "";
+		position: absolute;
+		inset: 0 -6px -10px;
+	}
+	.core-rrow__main .core-rank__link {
+		padding-block: 2px;
+	}
+	.core-rrow {
+		row-gap: var(--sp-1);
+	}
+}
+
+.core-rank .core-rank-table tbody tr[data-key]:focus-visible {
+	outline: 2px solid var(--focus);
+	outline-offset: -2px;
+}
+.core-rank-table tbody tr.is-open > td {
+	border-bottom-color: transparent;
+}
+.core-rank-table tbody tr.core-rdetail:hover {
+	background: none;
+}
+.core-rank-table tbody tr.core-rdetail > td {
+	padding: 0 var(--sp-3) var(--sp-4);
+}
+
+/* Row detail: the snapshot subtraction, the new-stars equation, 14 days of the split. */
+.core-rdetail__inner {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: flex-end;
+	gap: var(--sp-4) var(--sp-7);
+	padding: var(--sp-4) var(--sp-5);
+	border-radius: var(--r-md);
+	background: var(--surface-2);
+}
+.core-rdetail__calc {
+	display: grid;
+	gap: var(--sp-3);
+	min-width: 0;
+}
+.core-eq {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: flex-start;
+	gap: var(--sp-2) var(--sp-3);
+	margin: 0;
+}
+.core-eq__term {
+	display: grid;
+	gap: 2px;
+	min-width: 0;
+}
+.core-eq__num {
+	font-family: var(--font-mono);
+	font-size: var(--fs-xl);
+	font-weight: var(--fw-semibold);
+	line-height: var(--lh-snug);
+	letter-spacing: -0.02em;
+	font-variant-numeric: tabular-nums;
+	color: var(--fg);
+}
+.core-eq__cap {
+	max-width: 20ch;
+	font-size: var(--fs-xs);
+	line-height: var(--lh-snug);
+	color: var(--fg-3);
+}
+.core-eq__op {
+	font-family: var(--font-mono);
+	font-size: var(--fs-xl);
+	line-height: var(--lh-snug);
+	color: var(--fg-3);
+}
+.core-eq-split {
+	margin: 0;
+	font-size: var(--fs-sm);
+	line-height: var(--lh-snug);
+	color: var(--fg-2);
+}
+.core-eq-split .t-num {
+	font-family: var(--font-mono);
+	font-weight: var(--fw-semibold);
+}
+.core-eq-split .core-eq__op {
+	font-size: var(--fs-sm);
+}
+.core-rdetail__link {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	min-height: 32px;
+	margin-left: auto;
+	border-radius: var(--r-xs);
+	color: var(--brand-text);
+	font-size: var(--fs-sm);
+	font-weight: var(--fw-semibold);
+	text-decoration: none;
+}
+.core-rdetail__link:hover {
+	text-decoration: underline;
+	text-underline-offset: 0.22em;
+}
+@media (pointer: coarse) {
+	.core-rdetail__link {
+		min-height: var(--hit-min);
+	}
+}
+@media (max-width: 639px) {
+	.core-rdetail__inner {
+		flex-direction: column;
+		align-items: stretch;
+		gap: var(--sp-4);
+		padding: var(--sp-3) var(--sp-4);
+	}
+	.core-rdetail__link {
+		margin-left: 0;
+		align-self: flex-start;
+	}
+	.core-eq__num,
+	.core-eq__op {
+		font-size: var(--fs-lg);
+	}
+}
+
+/* Phone rankings: a two-line row per repository with the net gain always in view. */
+.core-rank-list {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+	border-top: 1px solid var(--line-1);
+}
+/* Line one: rank, name, net gain, save. Line two: language and growth, and the
+   subtraction (the disclosure) right under the net gain. The detail opens below. */
+.core-rrow {
+	display: grid;
+	grid-template-columns: 2.5rem minmax(0, 1fr) auto auto;
+	grid-template-areas: "rank main nums save" "rank sub sub save" "detail detail detail detail";
+	align-items: center;
+	gap: 2px var(--sp-3);
+	padding: var(--sp-3) 0;
+	border-bottom: 1px solid var(--line-1);
+	transition: background-color var(--dur-4) var(--ease-out);
+}
+.core-rank-list.is-compare .core-rrow {
+	grid-template-columns: auto 2.5rem minmax(0, 1fr) auto auto;
+	grid-template-areas: "sel rank main nums save" "sel rank sub sub save" ". . trend trend trend" "detail detail detail detail detail";
+}
+/* j/k focus a whole row (tabindex -1): it keeps a visible ring, unlike other tabindex -1 targets. */
+.core-rank .core-rrow[data-key]:focus-visible {
+	outline: 2px solid var(--focus);
+	outline-offset: 0;
+	border-radius: var(--r-sm);
+}
+.core-rrow.is-selected {
+	background: var(--brand-soft);
+}
+.core-rrow__sel {
+	grid-area: sel;
+	display: grid;
+	place-items: center;
+	width: var(--hit-min);
+	height: var(--hit-min);
+}
+.core-rrow__sel .av-checkbox {
+	width: 20px;
+	height: 20px;
+}
+.core-rrow__rank {
+	grid-area: rank;
+	display: grid;
+	justify-items: start;
+	gap: 2px;
+	align-self: start;
+}
+.core-rrow__rank .core-rankcell__n {
+	min-width: 0;
+	text-align: left;
+}
+.core-rrow__main {
+	grid-area: main;
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	gap: 2px;
+	min-width: 0;
+}
+.core-rrow__main .core-rank__link {
+	max-width: none;
+}
+.core-rrow__lang {
+	color: var(--fg-3);
+}
+.core-rrow__nums {
+	grid-area: nums;
+	display: grid;
+	justify-items: end;
+	gap: 2px;
+}
+.core-rrow__gain {
+	font-size: var(--fs-md);
+	font-weight: var(--fw-semibold);
+}
+.core-rrow__sub {
+	grid-area: sub;
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 0 var(--sp-2);
+	min-width: 0;
+}
+.core-rrow__meta {
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	font-size: var(--fs-sm);
+	color: var(--fg-3);
+}
+.core-rrow__sub .core-split {
+	margin-left: auto;
+}
+.core-rrow__detail {
+	grid-area: detail;
+	padding-top: var(--sp-3);
+	min-width: 0;
+}
+/* The save button stays inside the content gutter, with its 40px target. */
+.core-rrow__save {
+	grid-area: save;
+	display: grid;
+}
+.core-rrow__save button {
+	width: var(--hit-min);
+	height: var(--hit-min);
+}
+/* Saved on a phone row: a filled bookmark in cyan, no box around it. */
+.core-rrow__trend {
+	grid-area: trend;
+	display: flex;
+	align-items: center;
+	gap: var(--sp-3);
+	min-width: 0;
+	font-size: var(--fs-xs);
+	color: var(--fg-3);
+}
+.core-rrow__trend .sparkline {
+	flex: 1 1 auto;
+	min-width: 0;
+	max-width: 220px;
+}
+@media (max-width: 639px) {
+	/* One row: the period switch, and one summary button for everything else (a sheet). */
+	.core-rank__toolbar {
+		gap: var(--sp-2);
+		margin-bottom: var(--sp-3);
+	}
+	.core-rank__toolbar > .segmented {
+		flex: none;
+	}
+	.core-rank__filterbtn {
+		display: inline-flex;
+		flex: 1 1 0;
+		min-width: 0;
+		justify-content: flex-start;
+		height: auto;
+		min-height: var(--hit-min);
+		padding: 3px var(--sp-3);
+		text-align: left;
+	}
+	.core-rank__toolbar .core-toolbar__lang,
+	.core-rank__toolbar .core-toolbar__search {
+		display: none;
+	}
+	.core-rank__toolbar .core-toolbar__end {
+		flex: 1 1 100%;
+		justify-content: flex-end;
+		margin-left: 0;
+	}
+	/* Without a waiting-updates badge the row holds only the live count, kept for screen readers. */
+	.core-rank__toolbar .core-toolbar__end:not(:has(.badge:not([hidden]))) {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+		clip: rect(0 0 0 0);
+		white-space: nowrap;
+	}
+	.core-rank__toolbar .core-count {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+		clip: rect(0 0 0 0);
+		white-space: nowrap;
+	}
+	.core-rank-legend {
+		margin: var(--sp-4) 0 0;
+	}
+	.core-rank__intro {
+		margin-bottom: var(--sp-4);
+	}
+}
+.core-rank__filtertext {
+	display: grid;
+	min-width: 0;
+	line-height: 1.3;
+}
+.core-rank__filterlabel {
+	font-size: var(--fs-sm);
+	font-weight: var(--fw-semibold);
+}
+.core-rank__filtersep {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip: rect(0 0 0 0);
+	white-space: nowrap;
+}
+.core-rank__filtersum {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	font-size: var(--fs-xs);
+	font-weight: var(--fw-regular);
+	color: var(--fg-2);
+}
+.core-rank__filterbtn .count {
+	margin-left: auto;
+	flex: none;
+}
+.core-rank-sheet {
+	display: grid;
+	gap: var(--sp-4);
+}

@@ -1,0 +1,17 @@
+{
+  "pwa_update_ready": "A new version is ready",
+  "pwa_update_reload": "Reload",
+  "pwa_offline_toast": "You are offline. Pages you have not opened yet may not load.",
+  "pwa_install_label": "Install app",
+  "pwa_install_keywords": "install app add home screen pwa download cai dat ung dung man hinh chinh",
+  "pwa_ios_title": "Install AriadnevFeed",
+  "pwa_ios_text": "Safari adds the app to your home screen in three steps.",
+  "pwa_ios_step_share": "Tap the Share button in the Safari toolbar.",
+  "pwa_ios_step_add": "Choose Add to Home Screen.",
+  "pwa_ios_step_confirm": "Tap Add.",
+  "pwa_ios_done": "Got it",
+  "pwa_offline_h1": "You are offline",
+  "pwa_offline_text": "AriadnevFeed cannot reach the network. Pages that were already open keep working, and the rest load again when the connection is back.",
+  "pwa_offline_status": "No connection",
+  "pwa_offline_saved": "Saved for offline reading"
+}

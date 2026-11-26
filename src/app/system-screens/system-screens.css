@@ -1,0 +1,356 @@
+/*
+ * The system screens: the 404, the 403 and the error page, as the prototype draws them.
+ * Rules are copied from prototypes/depth-v2/screens/landing.css (the `.wi-head` header and the
+ * `.sx` rules) with their lengths; colours, radii, durations and easings are tokens. What the
+ * prototype animates on first paint (the chart line, the locked bars) is drawn at rest, because
+ * nothing on a first server-rendered paint moves.
+ */
+
+/* ===== screens/landing.css: .wi-head, the header of a page with no app chrome ===== */
+.wi-head {
+	display: flex;
+	align-items: center;
+	gap: var(--sp-3);
+	min-height: calc(var(--topbar-h) + var(--sp-2));
+	padding: var(--safe-top) var(--gutter-r) 0 var(--gutter-l);
+	background: var(--bg);
+	border-bottom: 1px solid var(--line-1);
+}
+.wi-head__brand {
+	flex: none;
+}
+.wi-head__spacer {
+	flex: 1;
+}
+.wi-head__end {
+	display: flex;
+	align-items: center;
+	gap: var(--sp-2);
+	margin-left: auto;
+	flex: none;
+}
+.wi-head .topbar-icon {
+	color: var(--fg-2);
+}
+.wi-head .topbar-icon:hover {
+	color: var(--fg);
+}
+@media (max-width: 559px) {
+	.wi-head .brand__word {
+		display: none;
+	}
+}
+
+/* ===== screens/landing.css: System screens ===== */
+/* ---------- System screens ---------- */
+.sx {
+	min-height: 100dvh;
+	display: grid;
+	grid-template-rows: auto 1fr auto;
+	background: var(--bg);
+}
+.sx-body {
+	width: 100%;
+	max-width: var(--content-max);
+	margin: 0 auto;
+	padding: var(--sp-9) var(--gutter-r) var(--sp-9) var(--gutter-l);
+	display: grid;
+	grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+	gap: var(--sp-8) var(--sp-10);
+	align-items: center;
+	min-width: 0;
+}
+/* screens/landing.css: the display face for the system screens' headline and the locked board's ranks. */
+.sx-h1,
+.sx-locked__rank {
+	font-family: var(--font-display);
+	font-optical-sizing: auto;
+}
+.sx-copy {
+	display: grid;
+	gap: var(--sp-4);
+	justify-items: start;
+	min-width: 0;
+}
+.sx-h1 {
+	font-size: clamp(
+		var(--fs-4xl),
+		calc(var(--fs-xl) + 3.4vw),
+		calc(var(--fs-6xl) * 1.2)
+	);
+	font-weight: var(--fw-heavy);
+	line-height: 1.08;
+	letter-spacing: 0;
+	padding-top: 0.05em;
+	text-wrap: balance;
+}
+.sx-lead {
+	font-size: var(--fs-lg);
+	line-height: var(--lh-body);
+	color: var(--fg-2);
+	max-width: var(--prose-max);
+	overflow-wrap: anywhere;
+}
+.sx-actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--sp-2);
+	margin-top: var(--sp-2);
+}
+.sx-art {
+	min-width: 0;
+}
+@media (max-width: 899px) {
+	.sx-body {
+		grid-template-columns: minmax(0, 1fr);
+		padding-top: var(--sp-7);
+		align-items: start;
+	}
+}
+
+.sx-figure {
+	margin: 0;
+	display: grid;
+	gap: var(--sp-3);
+	min-width: 0;
+	padding: var(--sp-5);
+	border: 1px solid var(--line-2);
+	border-radius: var(--r-xl);
+	background: var(--surface-1);
+}
+.sx-figure__head {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--sp-2) var(--sp-4);
+	font-size: var(--fs-sm);
+	color: var(--fg-2);
+	min-width: 0;
+}
+.sx-figure__head > * {
+	min-width: 0;
+	overflow-wrap: anywhere;
+}
+.sx-figure__zero {
+	color: var(--neg-text);
+	font-weight: var(--fw-semibold);
+}
+.sx-figure__axis {
+	display: flex;
+	justify-content: space-between;
+	font-size: var(--fs-xs);
+	color: var(--fg-3);
+}
+.sx-cliff {
+	display: block;
+	width: 100%;
+	height: auto;
+	overflow: hidden;
+}
+.sx-cliff__grid {
+	stroke: var(--chart-grid);
+	stroke-width: 1;
+}
+.sx-cliff__axis {
+	stroke: var(--chart-axis);
+	stroke-width: 1;
+}
+.sx-cliff__line {
+	fill: none;
+	stroke: var(--data-1);
+	stroke-width: 2.5;
+	stroke-linejoin: round;
+	stroke-linecap: round;
+}
+.sx-cliff__fall {
+	fill: none;
+	stroke: var(--data-4);
+	stroke-width: 2.5;
+	stroke-linejoin: round;
+	stroke-linecap: round;
+}
+.sx-cliff__dots circle {
+	fill: var(--data-1);
+}
+.sx-cliff__today {
+	stroke: var(--data-4);
+	stroke-width: 1.5;
+	stroke-dasharray: 3 4;
+}
+.sx-cliff__zero {
+	fill: var(--bg);
+	stroke: var(--data-4);
+	stroke-width: 2;
+}
+
+.sx-suggest {
+	width: 100%;
+	display: grid;
+	gap: var(--sp-2);
+	margin-top: var(--sp-4);
+	padding-top: var(--sp-4);
+	border-top: 1px solid var(--line-1);
+}
+.sx-suggest__h {
+	font-size: var(--fs-sm);
+	font-weight: var(--fw-semibold);
+	color: var(--fg-2);
+}
+.sx-suggest ul {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+	display: grid;
+	gap: var(--sp-1);
+}
+.sx-suggest a {
+	display: flex;
+	align-items: center;
+	gap: var(--sp-2);
+	min-height: var(--hit-min);
+	padding: 0 var(--sp-2);
+	border-radius: var(--r-md);
+	color: var(--fg);
+	text-decoration: none;
+	min-width: 0;
+}
+.sx-suggest a:hover {
+	background: var(--overlay-hover);
+}
+.sx-suggest a .icon {
+	color: var(--fg-3);
+	flex: none;
+}
+.sx-suggest__route {
+	margin-left: auto;
+	padding-left: var(--sp-3);
+	font-family: var(--font-mono);
+	font-size: var(--fs-xs);
+	color: var(--fg-3);
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+.sx-locked__title {
+	font-weight: var(--fw-semibold);
+	color: var(--fg);
+}
+.sx-locked__badge {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--sp-1);
+	font-size: var(--fs-xs);
+	font-weight: var(--fw-semibold);
+	color: var(--warn-text);
+}
+.sx-locked__rows {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+	display: grid;
+}
+.sx-locked__row {
+	display: grid;
+	grid-template-columns: var(--sp-7) minmax(0, 1fr) var(--sp-7);
+	align-items: center;
+	gap: var(--sp-3);
+	min-height: var(--sp-9);
+	border-bottom: 1px solid var(--line-1);
+}
+.sx-locked__rank {
+	font-size: var(--fs-2xl);
+	font-weight: var(--fw-heavy);
+	color: var(--fg-3);
+	line-height: 1;
+}
+.sx-locked__bar {
+	height: var(--sp-5);
+	border-radius: var(--r-xs);
+	background: var(--line-strong);
+	clip-path: inset(0 calc(100% - var(--w, 50%)) 0 0);
+}
+.sx-locked__num {
+	justify-self: end;
+	color: var(--fg-3);
+}
+.sx-locked__cap {
+	font-size: var(--fs-md);
+	color: var(--fg-2);
+}
+
+.sx-broken {
+	border: 1.5px dashed var(--neg);
+}
+.sx-broken__status {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--sp-1);
+	color: var(--neg-text);
+	font-weight: var(--fw-semibold);
+}
+.sx-broken__frame {
+	display: grid;
+	gap: var(--sp-2);
+	padding: var(--sp-4);
+	border-radius: var(--r-lg);
+	background: var(--surface-2);
+	min-width: 0;
+}
+.sx-broken__line {
+	display: block;
+	height: var(--sp-3);
+	border-radius: var(--r-xs);
+	background: var(--surface-4);
+}
+.sx-broken__line--short {
+	width: 55%;
+}
+.sx-broken__msg {
+	display: block;
+	margin-top: var(--sp-2);
+	padding: var(--sp-3);
+	border: 1px solid var(--neg-soft);
+	border-radius: var(--r-md);
+	background: var(--neg-soft);
+	color: var(--neg-text);
+	font-size: var(--fs-sm);
+	white-space: pre-wrap;
+	overflow-wrap: anywhere;
+}
+.sx-details {
+	width: 100%;
+}
+.sx-details summary {
+	display: flex;
+	align-items: center;
+	gap: var(--sp-1);
+	min-height: var(--hit-min);
+	cursor: pointer;
+	color: var(--fg-2);
+	font-size: var(--fs-sm);
+	list-style: none;
+}
+.sx-details summary::-webkit-details-marker {
+	display: none;
+}
+.sx-details summary .icon {
+	transition: transform var(--dur-2) var(--ease-out);
+}
+.sx-details[open] summary .icon {
+	transform: rotate(90deg);
+}
+.sx-details pre {
+	margin-top: var(--sp-2);
+	max-height: calc(var(--sp-12) * 2.5);
+}
+
+/* Product addition: the kit shows a system screen inside a card, without the page's own height or header. */
+.sx--embedded {
+	min-height: 0;
+	grid-template-rows: auto;
+}
+.sx--embedded .sx-body {
+	padding-inline: 0;
+}

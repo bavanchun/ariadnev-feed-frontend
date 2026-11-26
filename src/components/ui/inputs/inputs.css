@@ -1,0 +1,603 @@
+/*
+ * Form controls, selection controls, segmented control and tabs. Every colour, radius,
+ * shadow, duration and easing is a token. The plain lengths (18 px checkbox, 36 x 20 switch,
+ * 28 px segment, 40 px tab, 34 px select padding and so on) are the prototype's own, copied
+ * from prototypes/depth-v2/components.css sections 4 and 5 (.input, .select, .field,
+ * .checkbox, .radio, .check, .switch, .segmented, .tabs, .tab).
+ * `is-focus` and `is-hover` force a state so the kit can show it still; the product never
+ * sets them.
+ */
+@layer components {
+	/* ---- inputs, textarea, select trigger ---- */
+	.av-input,
+	.av-textarea,
+	.av-select {
+		display: block;
+		width: 100%;
+		min-width: 0;
+		/* min-height, not height: enlarged text grows the control instead of clipping. */
+		min-height: var(--control-h);
+		padding: 0 var(--sp-3);
+		border: 1px solid var(--line-2);
+		border-radius: var(--r-md);
+		background: var(--surface-2);
+		color: var(--fg);
+		font-family: var(--font-sans);
+		font-size: var(--fs-md);
+		line-height: var(--lh-ui);
+		transition:
+			border-color var(--dur-1) var(--ease-out),
+			background-color var(--dur-1) var(--ease-out);
+	}
+	.av-input::placeholder,
+	.av-textarea::placeholder {
+		color: var(--fg-3);
+		opacity: 1;
+	}
+	.av-input:hover,
+	.av-textarea:hover,
+	.av-select:hover {
+		border-color: var(--line-3);
+	}
+	.av-input.is-focus {
+		border-color: var(--brand-line);
+		outline: 2px solid var(--focus);
+		outline-offset: 1px;
+	}
+	.av-input:focus-visible,
+	.av-textarea:focus-visible,
+	.av-select:focus-visible,
+	.av-select[data-popup-open] {
+		border-color: var(--brand-line);
+		outline-offset: 1px;
+	}
+	.av-input[aria-invalid="true"],
+	.av-textarea[aria-invalid="true"],
+	.av-select[aria-invalid="true"] {
+		border-color: var(--neg);
+	}
+	.av-input[aria-invalid="true"]:focus-visible,
+	.av-textarea[aria-invalid="true"]:focus-visible {
+		outline-color: var(--neg);
+	}
+	.av-input:disabled,
+	.av-textarea:disabled,
+	.av-select:disabled,
+	.av-select[data-disabled] {
+		opacity: 0.55;
+		cursor: not-allowed;
+		background: var(--surface-1);
+	}
+	/* The clear button of SearchInput replaces the browser's own. */
+	.av-input[type="search"]::-webkit-search-cancel-button {
+		display: none;
+	}
+	.av-input[readonly] {
+		background: var(--surface-1);
+	}
+	.av-input--sm,
+	.av-select--sm {
+		min-height: var(--control-h-sm);
+		font-size: var(--fs-sm);
+		border-radius: var(--r-sm);
+	}
+	.av-input--lg {
+		min-height: var(--control-h-lg);
+		font-size: var(--fs-base);
+	}
+	.av-input--mono {
+		font-family: var(--font-mono);
+		font-size: var(--fs-sm);
+	}
+	.av-textarea {
+		min-height: 96px;
+		padding: var(--sp-2) var(--sp-3);
+		line-height: var(--lh-body);
+		resize: vertical;
+	}
+	.av-select {
+		display: flex;
+		align-items: center;
+		text-align: left;
+		padding-right: 34px;
+		cursor: pointer;
+	}
+	.av-select > span:first-child {
+		min-width: 0;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+
+	.av-select-wrap,
+	.av-input-wrap {
+		position: relative;
+		display: block;
+		min-width: 0;
+	}
+	.av-select-wrap > .av-select__icon {
+		position: absolute;
+		right: 10px;
+		top: 50%;
+		transform: translateY(-50%);
+		color: var(--fg-3);
+		pointer-events: none;
+	}
+	.av-input-wrap > .av-input-wrap__lead {
+		position: absolute;
+		left: 11px;
+		top: 50%;
+		transform: translateY(-50%);
+		color: var(--fg-3);
+		pointer-events: none;
+	}
+	.av-input-wrap--end > .av-input {
+		padding-right: 76px;
+	}
+	.av-input-wrap > .av-input-wrap__lead + .av-input {
+		padding-left: 36px;
+	}
+	.av-input-wrap__end {
+		position: absolute;
+		right: 4px;
+		top: 50%;
+		transform: translateY(-50%);
+		display: flex;
+		align-items: center;
+		gap: 2px;
+	}
+
+	/* ---- field ---- */
+	.av-field {
+		display: grid;
+		gap: 6px;
+		min-width: 0;
+		align-content: start;
+	}
+	.av-field__label {
+		font-size: var(--fs-sm);
+		font-weight: var(--fw-medium);
+		color: var(--fg);
+		line-height: var(--lh-snug);
+	}
+	.av-field__optional {
+		color: var(--fg-3);
+		font-weight: var(--fw-regular);
+	}
+	.av-field__foot {
+		display: flex;
+		align-items: flex-start;
+		justify-content: space-between;
+		gap: var(--sp-3);
+	}
+	.av-field__help {
+		font-size: var(--fs-xs);
+		color: var(--fg-3);
+		line-height: var(--lh-snug);
+	}
+	.av-field__foot > .av-field__help {
+		flex: 1;
+		min-width: 0;
+	}
+	.av-field__counter {
+		margin-left: auto;
+		flex: none;
+		font-family: var(--font-mono);
+		font-size: var(--fs-xs);
+		font-variant-numeric: tabular-nums;
+		color: var(--fg-3);
+		line-height: var(--lh-snug);
+	}
+	.av-field__counter[data-over] {
+		color: var(--neg-text);
+	}
+	.av-field__error {
+		display: flex;
+		align-items: flex-start;
+		gap: 6px;
+		font-size: var(--fs-xs);
+		color: var(--neg-text);
+		line-height: var(--lh-snug);
+	}
+	.av-field__error > svg {
+		margin-top: 1px;
+		flex: none;
+	}
+
+	/* ---- checkbox and radio ---- */
+	.av-checkbox,
+	.av-radio {
+		flex: none;
+		width: 18px;
+		height: 18px;
+		margin: 0;
+		margin-top: 1px;
+		padding: 0;
+		display: inline-grid;
+		place-content: center;
+		border: 1.5px solid var(--line-strong);
+		border-radius: var(--r-check);
+		background: var(--surface-2);
+		cursor: pointer;
+		transition:
+			background-color var(--dur-1) var(--ease-out),
+			border-color var(--dur-1) var(--ease-out),
+			transform var(--dur-1) var(--ease-out);
+	}
+	.av-radio {
+		border-radius: 50%;
+	}
+	.av-checkbox:hover,
+	.av-radio:hover {
+		border-color: var(--fg-3);
+	}
+	.av-checkbox[data-checked],
+	.av-checkbox[data-indeterminate],
+	.av-radio[data-checked] {
+		background: var(--brand);
+		border-color: var(--brand);
+	}
+	.av-checkbox[data-disabled],
+	.av-radio[data-disabled] {
+		opacity: 0.45;
+		cursor: not-allowed;
+	}
+	.av-checkbox[aria-invalid="true"] {
+		border-color: var(--neg);
+	}
+	.av-checkbox__mark {
+		width: 10px;
+		height: 10px;
+		background: var(--on-brand);
+		clip-path: polygon(14% 44%, 0 65%, 50% 100%, 100% 16%, 80% 0%, 43% 62%);
+		transform: scale(0);
+		transition: transform var(--dur-1) var(--ease-out);
+	}
+	.av-checkbox[data-indeterminate] .av-checkbox__mark {
+		clip-path: none;
+		height: 2px;
+		border-radius: var(--r-hair);
+	}
+	.av-checkbox[data-checked] .av-checkbox__mark,
+	.av-checkbox[data-indeterminate] .av-checkbox__mark {
+		transform: scale(1);
+	}
+	.av-radio__dot {
+		width: 8px;
+		height: 8px;
+		border-radius: 50%;
+		background: var(--on-brand);
+		transform: scale(0);
+		transition: transform var(--dur-1) var(--ease-out);
+	}
+	.av-radio[data-checked] .av-radio__dot {
+		transform: scale(1);
+	}
+
+	/* The Base UI field around a check row adds no box of its own. */
+	.av-check-root {
+		display: contents;
+	}
+	.av-check {
+		display: inline-flex;
+		align-items: flex-start;
+		gap: 10px;
+		min-width: 0;
+		cursor: pointer;
+	}
+	.av-check[data-disabled] {
+		cursor: not-allowed;
+	}
+	.av-check__text {
+		display: grid;
+		gap: 2px;
+		min-width: 0;
+	}
+	.av-check__label {
+		font-size: var(--fs-md);
+		color: var(--fg);
+		line-height: var(--lh-snug);
+	}
+	.av-check__help {
+		font-size: var(--fs-xs);
+		color: var(--fg-3);
+		line-height: var(--lh-snug);
+	}
+	.av-cluster {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: var(--sp-3);
+	}
+
+	/* ---- switch ---- */
+	.av-switch {
+		position: relative;
+		flex: none;
+		width: 36px;
+		height: 20px;
+		margin: 0;
+		margin-top: 1px;
+		padding: 0;
+		border: 1px solid var(--line-2);
+		border-radius: var(--r-full);
+		background: var(--surface-4);
+		cursor: pointer;
+		transition:
+			background-color var(--dur-2) var(--ease-out),
+			border-color var(--dur-2) var(--ease-out);
+	}
+	.av-switch[data-checked] {
+		background: var(--brand);
+		border-color: transparent;
+	}
+	.av-switch[data-disabled] {
+		opacity: 0.45;
+		cursor: not-allowed;
+	}
+	.av-switch__thumb {
+		position: absolute;
+		top: 2px;
+		left: 2px;
+		width: 14px;
+		height: 14px;
+		border-radius: 50%;
+		background: var(--fg-2);
+		box-shadow: var(--shadow-1);
+		transition:
+			transform var(--dur-2) var(--ease-spring),
+			background-color var(--dur-2) var(--ease-out);
+	}
+	.av-switch[data-checked] .av-switch__thumb {
+		transform: translateX(16px);
+		background: var(--knob);
+	}
+
+	/* ---- segmented control ---- */
+	.av-segmented {
+		position: relative;
+		display: inline-flex;
+		max-width: 100%;
+		gap: 2px;
+		padding: 3px;
+		border: 1px solid var(--line-1);
+		border-radius: var(--r-md);
+		background: var(--surface-2);
+		overflow-x: auto;
+		scrollbar-width: none;
+	}
+	.av-segmented::-webkit-scrollbar {
+		display: none;
+	}
+	.av-segmented__item {
+		position: relative;
+		z-index: 1;
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		gap: 6px;
+		height: 28px;
+		padding: 0 var(--sp-3);
+		border: 0;
+		border-radius: var(--r-sm);
+		background: transparent;
+		color: var(--fg-2);
+		font-family: var(--font-sans);
+		font-size: var(--fs-sm);
+		font-weight: var(--fw-medium);
+		white-space: nowrap;
+		cursor: pointer;
+		transition:
+			color var(--dur-1) var(--ease-out),
+			transform var(--dur-1) var(--ease-out);
+	}
+	.av-segmented__item:hover {
+		color: var(--fg);
+	}
+	.av-segmented__item[data-pressed] {
+		color: var(--fg);
+	}
+	.av-segmented__item:active:not([data-disabled]) {
+		transform: scale(0.97);
+	}
+	.av-segmented__item[data-disabled] {
+		opacity: 0.45;
+		cursor: not-allowed;
+	}
+	.av-segmented__thumb {
+		/* The thumb sits inside the chosen item but is drawn as the prototype's, a child of the
+		   control, so it carries the control's text settings. */
+		font-size: var(--fs-md);
+		font-weight: var(--fw-regular);
+		line-height: var(--lh-ui);
+		position: absolute;
+		inset: 0;
+		z-index: -1;
+		border-radius: var(--r-sm);
+		background: var(--surface-4);
+		box-shadow:
+			var(--shadow-1),
+			inset 0 1px 0 0 var(--highlight);
+		pointer-events: none;
+	}
+	.av-segmented--sm .av-segmented__item {
+		height: 24px;
+		padding: 0 var(--sp-2);
+		font-size: var(--fs-xs);
+	}
+
+	/* ---- tabs ---- */
+	.av-tabs {
+		display: flex;
+		gap: var(--sp-1);
+		border-bottom: 1px solid var(--line-1);
+		overflow-x: auto;
+		scrollbar-width: none;
+		min-width: 0;
+	}
+	.av-tabs::-webkit-scrollbar {
+		display: none;
+	}
+	.av-tab {
+		position: relative;
+		flex: none;
+		display: inline-flex;
+		align-items: center;
+		gap: var(--sp-2);
+		height: 40px;
+		padding: 0 var(--sp-3);
+		border: 0;
+		background: transparent;
+		color: var(--fg-2);
+		font-family: var(--font-sans);
+		font-size: var(--fs-md);
+		font-weight: var(--fw-medium);
+		white-space: nowrap;
+		cursor: pointer;
+		transition: color var(--dur-1) var(--ease-out);
+	}
+	.av-tab:hover,
+	.av-tab[data-active] {
+		color: var(--fg);
+	}
+	.av-tab:focus-visible {
+		outline-offset: -2px;
+		border-radius: var(--r-sm);
+	}
+	.av-tab__bar {
+		position: absolute;
+		left: var(--sp-3);
+		right: var(--sp-3);
+		bottom: -1px;
+		height: 2px;
+		background: var(--brand);
+		pointer-events: none;
+	}
+	.av-tab__count {
+		display: inline-grid;
+		place-items: center;
+		min-width: 18px;
+		height: 18px;
+		padding: 0 5px;
+		border-radius: var(--r-full);
+		background: var(--surface-4);
+		color: var(--fg-2);
+		font-family: var(--font-mono);
+		font-size: var(--fs-kbd);
+		font-weight: var(--fw-bold);
+		line-height: 1;
+		font-variant-numeric: tabular-nums;
+		transition:
+			background-color var(--dur-1) var(--ease-out),
+			color var(--dur-1) var(--ease-out);
+	}
+	.av-tab[data-active] .av-tab__count {
+		background: var(--brand-soft);
+		color: var(--brand-text);
+	}
+
+	/* ---- select popup ---- */
+	.av-select-popup {
+		min-width: var(--anchor-width);
+		max-width: min(320px, calc(100vw - 24px));
+		max-height: min(440px, var(--available-height));
+		overflow: auto;
+		padding: 6px;
+		border: 1px solid var(--glass-line);
+		border-radius: var(--r-lg);
+		background: var(--glass-bg);
+		-webkit-backdrop-filter: blur(var(--blur-md))
+			saturate(var(--glass-saturate));
+		backdrop-filter: blur(var(--blur-md)) saturate(var(--glass-saturate));
+		box-shadow: var(--shadow-3);
+		color: var(--fg);
+		outline: none;
+		transform-origin: var(--transform-origin);
+		transition:
+			opacity var(--dur-2) var(--ease-out),
+			transform var(--dur-2) var(--ease-out);
+	}
+	@supports not (
+			(backdrop-filter: blur(1px)) or
+			(-webkit-backdrop-filter: blur(1px))
+		) {
+		.av-select-popup {
+			background: var(--surface-3);
+		}
+	}
+	.av-select-popup[data-starting-style] {
+		opacity: 0;
+		transform: translateY(-4px);
+	}
+	.av-select-popup[data-ending-style] {
+		opacity: 0;
+		transition-duration: var(--dur-1);
+		transition-timing-function: var(--ease-in);
+	}
+	.av-select-popup[data-side="top"][data-starting-style] {
+		transform: translateY(4px);
+	}
+	.av-select-item {
+		display: flex;
+		align-items: center;
+		gap: 10px;
+		min-height: 34px;
+		padding: 6px 10px;
+		border-radius: var(--r-sm);
+		color: var(--fg);
+		font-size: var(--fs-md);
+		font-weight: var(--fw-medium);
+		line-height: var(--lh-snug);
+		cursor: pointer;
+		outline: none;
+	}
+	.av-select-item[data-highlighted] {
+		background: var(--overlay-press);
+		box-shadow: inset 0 0 0 2px var(--focus);
+	}
+	.av-select-item[data-disabled] {
+		opacity: 0.45;
+		cursor: default;
+	}
+	.av-select-item__text {
+		flex: 1;
+		min-width: 0;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+	.av-select-item__check {
+		display: grid;
+		color: var(--brand-text);
+	}
+
+	/* ---- touch: every control reaches the minimum hit size ---- */
+	@media (pointer: coarse) {
+		.av-input.av-input,
+		.av-select.av-select {
+			min-height: var(--hit-min);
+		}
+		/* The box itself reaches 24 px; its label row carries the rest. */
+		.av-checkbox.av-checkbox,
+		.av-radio.av-radio {
+			width: 24px;
+			height: 24px;
+		}
+		.av-segmented__item.av-segmented__item {
+			height: var(--hit-min);
+		}
+		.av-check {
+			min-height: var(--hit-min);
+			align-items: center;
+		}
+	}
+}
+
+/* A responsive grid of fields: as many 260 px columns as fit (prototype .form-grid). */
+@layer components {
+	.av-form-grid {
+		display: grid;
+		gap: var(--sp-5);
+		grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+	}
+}

@@ -1,0 +1,215 @@
+/*
+ * Toasts and banners. Ported from the approved design's components.css (selectors .toast-stack,
+ * .toast, .toast__*, .banner, .banner__*); the lengths that file hard-codes are copied as they
+ * are, every colour, shadow, radius, duration and easing is a token.
+ */
+
+/* ----- Toast stack ----- */
+.toast-stack {
+	position: fixed;
+	z-index: var(--z-toast);
+	right: var(--gutter-r);
+	bottom: calc(var(--safe-bottom) + var(--sp-4));
+	display: flex;
+	flex-direction: column-reverse;
+	gap: var(--sp-2);
+	width: min(400px, calc(100vw - 32px));
+	pointer-events: none;
+	outline: none;
+}
+.toast-slot {
+	pointer-events: none;
+}
+@media (max-width: 767px) {
+	.toast-stack {
+		left: var(--gutter-l);
+		right: var(--gutter-r);
+		width: auto;
+		bottom: calc(var(--safe-bottom) + var(--sp-3));
+	}
+	/* Above the tab bar, on a screen that has one. */
+	.has-tabbar .toast-stack {
+		bottom: calc(var(--tabbar-h) + var(--safe-bottom) + var(--sp-3));
+	}
+}
+/* While a dialog is open the stack moves clear of it: to the place that covers none of its
+   controls (then the least of the dialog). */
+html .toast-stack.toast-stack--top {
+	top: calc(var(--safe-top) + var(--sp-3));
+	bottom: auto;
+	flex-direction: column;
+}
+html .toast-stack.toast-stack--narrow {
+	right: calc(var(--gutter-r) + var(--sp-10));
+}
+@media (min-width: 768px) {
+	html .toast-stack.toast-stack--start {
+		left: var(--gutter-l);
+		right: auto;
+	}
+}
+
+.toast {
+	display: flex;
+	align-items: center;
+	gap: var(--sp-3);
+	min-width: 0;
+	padding: 10px 10px 10px 14px;
+	border: 1px solid var(--line-2);
+	border-radius: var(--r-lg);
+	background: var(--surface-4);
+	color: var(--fg);
+	box-shadow: var(--shadow-3);
+	pointer-events: auto;
+	opacity: 1;
+	transform: translate(
+		var(--toast-swipe-movement-x, 0px),
+		var(--toast-swipe-movement-y, 0px)
+	);
+	transition:
+		opacity var(--dur-3) var(--ease-out),
+		transform var(--dur-3) var(--ease-out);
+}
+.toast[data-starting-style] {
+	opacity: 0;
+	transform: translateY(8px);
+}
+.toast[data-ending-style] {
+	opacity: 0;
+	transform: translate(
+		var(--toast-swipe-movement-x, 0px),
+		calc(var(--toast-swipe-movement-y, 0px) + 8px)
+	);
+	transition-duration: var(--dur-2);
+	transition-timing-function: var(--ease-in);
+}
+.toast[data-swipe-direction="right"][data-ending-style] {
+	transform: translate(calc(var(--toast-swipe-movement-x) + 120%), 0);
+}
+.toast[data-swiping] {
+	transition: none;
+}
+.toast__icon {
+	flex: none;
+	color: var(--fg-2);
+}
+.toast--pos .toast__icon {
+	color: var(--pos-text);
+}
+.toast--neg .toast__icon {
+	color: var(--neg-text);
+}
+.toast--warn .toast__icon {
+	color: var(--warn-text);
+}
+.toast--info .toast__icon {
+	color: var(--info-text);
+}
+.toast__msg {
+	flex: 1;
+	min-width: 0;
+	margin: 0;
+	font-size: var(--fs-md);
+	line-height: var(--lh-snug);
+}
+.toast__action {
+	color: var(--brand-text);
+}
+.toast__copy {
+	display: grid;
+	gap: var(--sp-2);
+}
+.toast__code {
+	justify-self: start;
+	max-width: 100%;
+	overflow-wrap: anywhere;
+	user-select: all;
+	font-family: var(--font-mono);
+	font-size: 0.9em;
+	padding: 1px 5px;
+	border: 1px solid var(--line-1);
+	border-radius: var(--r-xs);
+	background: var(--surface-3);
+}
+
+/* ----- Banner ----- */
+.banner {
+	--tone: var(--fg-3);
+	--tone-text: var(--fg-2);
+	display: flex;
+	align-items: flex-start;
+	gap: var(--sp-3);
+	min-width: 0;
+	padding: var(--sp-3) var(--sp-4);
+	border: 1px solid var(--line-2);
+	border-radius: var(--r-lg);
+	background: var(--surface-2);
+	color: var(--fg);
+}
+.banner--info {
+	--tone: var(--info);
+	--tone-text: var(--info-text);
+}
+.banner--pos {
+	--tone: var(--pos);
+	--tone-text: var(--pos-text);
+}
+.banner--warn {
+	--tone: var(--warn);
+	--tone-text: var(--warn-text);
+}
+.banner--neg {
+	--tone: var(--neg);
+	--tone-text: var(--neg-text);
+}
+.banner--info,
+.banner--pos,
+.banner--warn,
+.banner--neg {
+	background: color-mix(in oklab, var(--tone) 9%, var(--surface-1));
+	border-color: color-mix(in oklab, var(--tone) 32%, transparent);
+}
+.banner__icon {
+	flex: none;
+	margin-top: 2px;
+	color: var(--tone-text);
+}
+.banner__body {
+	flex: 1;
+	min-width: 0;
+	display: grid;
+	gap: 2px;
+}
+.banner__title {
+	font-weight: var(--fw-semibold);
+	line-height: var(--lh-snug);
+}
+.banner__text {
+	color: color-mix(in oklab, var(--fg-2) 86%, var(--tone-text));
+	line-height: var(--lh-ui);
+}
+.banner__actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--sp-2);
+	margin-top: var(--sp-2);
+}
+.banner__close {
+	margin: -6px -8px -6px 0;
+}
+
+/* ----- Copy: the icon swaps to a check with a small spring ----- */
+.copy-check {
+	display: inline-flex;
+	animation: copy-pop var(--dur-2) var(--ease-spring);
+}
+@keyframes copy-pop {
+	from {
+		opacity: 0;
+		transform: scale(0.6);
+	}
+	to {
+		opacity: 1;
+		transform: none;
+	}
+}

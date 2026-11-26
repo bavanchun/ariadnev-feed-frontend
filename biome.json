@@ -14,12 +14,18 @@
       "!!dist",
       "!!.policy",
       "!!openapi",
+      "!!prototypes",
       "!!pnpm-lock.yaml"
     ]
   },
   "formatter": {
     "enabled": true,
     "indentStyle": "tab"
+  },
+  "css": {
+    "parser": {
+      "tailwindDirectives": true
+    }
   },
   "json": {
     "formatter": {

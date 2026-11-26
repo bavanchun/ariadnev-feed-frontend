@@ -1,0 +1,137 @@
+/*
+ * Search. Copied from the approved design's prototypes/depth-v2/screens/core.css, section
+ * "Search", under the same selectors; lengths that no token names stay as the design draws them.
+ */
+.core-search__box {
+	display: grid;
+	gap: var(--sp-2);
+	margin-bottom: var(--sp-4);
+}
+.core-search__box .av-input-wrap__lead {
+	left: 14px;
+}
+.core-search__box .av-input-wrap__lead + .av-input {
+	padding-left: 44px;
+}
+.core-search__input {
+	font-size: var(--fs-lg);
+}
+/* The design keeps the browser's own clear button in this field. */
+.core-search__box .av-input[type="search"]::-webkit-search-cancel-button {
+	display: block;
+}
+.core-search__types {
+	margin-bottom: var(--sp-4);
+}
+.core-search__results {
+	display: grid;
+	gap: var(--sp-5);
+}
+.core-search__results:empty {
+	display: none;
+}
+.core-sr__group {
+	display: grid;
+	gap: 2px;
+}
+.core-sr__glabel {
+	display: flex;
+	align-items: center;
+	gap: var(--sp-2);
+	padding: 0 var(--sp-3) var(--sp-2);
+	font-size: var(--fs-sm);
+	font-weight: var(--fw-semibold);
+	color: var(--fg-2);
+}
+.core-sr__glabel .count {
+	background: var(--surface-4);
+	color: var(--fg-2);
+}
+.core-sr__item {
+	display: flex;
+	align-items: center;
+	gap: var(--sp-3);
+	min-height: 52px;
+	padding: var(--sp-2) var(--sp-3);
+	border-radius: var(--r-md);
+	cursor: pointer;
+	color: inherit;
+	text-decoration: none;
+}
+.core-sr__item[aria-selected="true"] {
+	background: var(--overlay-press);
+	box-shadow: inset 0 0 0 1px var(--brand-line);
+}
+.core-sr__icon {
+	flex: none;
+	display: grid;
+	color: var(--fg-3);
+}
+.core-sr__item[aria-selected="true"] .core-sr__icon {
+	color: var(--brand-text);
+}
+.core-sr__main {
+	flex: 1;
+	min-width: 0;
+	display: grid;
+	gap: 2px;
+}
+.core-sr__label {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	font-weight: var(--fw-medium);
+	line-height: var(--lh-snug);
+	color: var(--fg);
+}
+.core-sr__label.t-repo {
+	font-family: var(--font-mono);
+}
+.core-sr__morelabel {
+	color: var(--brand-text);
+	font-weight: var(--fw-semibold);
+}
+.core-sr__sub {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	font-size: var(--fs-sm);
+	color: var(--fg-3);
+	line-height: var(--lh-snug);
+}
+.core-sr__end {
+	flex: none;
+	font-size: var(--fs-sm);
+}
+.core-sr__gain {
+	display: inline-flex;
+	align-items: baseline;
+	gap: 6px;
+}
+.core-sr__gain .core-muted {
+	font-size: var(--fs-xs);
+}
+/* Matches keep full text contrast on the selected row's overlay: weight and a soft tint mark them. */
+.core-sr__item mark,
+.core-search mark {
+	background: var(--brand-soft);
+	color: var(--fg);
+	font-weight: var(--fw-semibold);
+	border-radius: var(--r-mark, 2px);
+}
+.core-search__extra {
+	display: grid;
+	gap: var(--sp-5);
+}
+.core-suggest {
+	display: grid;
+	gap: var(--sp-7);
+	padding-top: var(--sp-2);
+}
+.core-suggest__block {
+	display: grid;
+	gap: var(--sp-3);
+}
+.core-suggest__block .av-chip {
+	height: 32px;
+}

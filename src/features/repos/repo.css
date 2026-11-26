@@ -1,0 +1,295 @@
+/*
+ * One repository's screen. Copied from the approved design's prototypes/depth-v2/screens/core.css,
+ * section "Repository detail", under the same selectors where a product component draws the same
+ * part; lengths that no token names stay as the design draws them.
+ */
+.core-repo .breadcrumbs {
+	margin-bottom: var(--sp-4);
+}
+.core-repo__head {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: flex-start;
+	justify-content: space-between;
+	gap: var(--sp-5);
+	margin-bottom: var(--sp-6);
+}
+.core-repo__titles {
+	flex: 1 1 440px;
+	min-width: 0;
+	display: grid;
+	gap: var(--sp-3);
+}
+.core-repo__title {
+	font-size: var(--fs-3xl);
+	font-weight: var(--fw-bold);
+	line-height: var(--lh-heading);
+	letter-spacing: -0.02em;
+	min-width: 0;
+}
+.core-repo__title .core-rname {
+	white-space: normal;
+	overflow-wrap: anywhere;
+	font-weight: var(--fw-semibold);
+	letter-spacing: -0.03em;
+}
+.core-repo__desc {
+	max-width: 60ch;
+}
+.core-repo__meta {
+	--gap: var(--sp-2) var(--sp-3);
+}
+/* prototypes/depth-v2/components.css: a.chip */
+.core-repo__meta .av-chip {
+	cursor: pointer;
+	text-decoration: none;
+	font-family: var(--font-mono);
+	font-size: var(--fs-xs);
+}
+.core-repo__meta .av-chip:hover {
+	border-color: var(--line-3);
+	color: var(--fg);
+}
+.core-repo__rank {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--sp-2);
+}
+.core-repo__actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--sp-2);
+}
+.core-repo__body {
+	display: grid;
+	gap: var(--sp-5);
+}
+.core-repo__stats {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr));
+	border: 1px solid var(--line-1);
+	border-radius: var(--r-lg);
+	background: var(--surface-1);
+	overflow: hidden;
+}
+/* Each figure sits in a wrapper that colours it by the direction of its change. */
+.core-repo__stat {
+	display: contents;
+}
+.core-repo__stat--up .stat__value {
+	color: var(--pos-text);
+}
+.core-repo__stat--down .stat__value {
+	color: var(--neg-text);
+}
+.core-repo__stat--flat .stat__value {
+	color: var(--fg-3);
+}
+.core-repo__stat > .stat {
+	padding: var(--sp-4) var(--sp-5);
+	box-shadow:
+		-1px 0 0 0 var(--line-1),
+		0 -1px 0 0 var(--line-1);
+}
+.core-repo__grid {
+	display: grid;
+	gap: var(--sp-5);
+	grid-template-columns: minmax(0, 1fr);
+}
+@media (min-width: 1000px) {
+	.core-repo__grid {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+	.core-repo__wide {
+		grid-column: 1 / -1;
+	}
+}
+
+/* Repository micro charts: new stars against unstars, and the weekly rank as steps. */
+.core-micro {
+	display: grid;
+	gap: var(--sp-2);
+	margin: 0;
+	min-width: 0;
+}
+.core-micro__legend {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: var(--sp-2) var(--sp-4);
+	font-size: var(--fs-xs);
+	color: var(--fg-2);
+}
+.core-key {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+}
+.core-key::before {
+	content: "";
+	width: 10px;
+	height: 10px;
+	border-radius: var(--r-mark, 2px);
+	background: var(--fg-3);
+}
+.core-key--up::before {
+	background: var(--pos);
+}
+.core-key--down::before {
+	background: var(--neg);
+}
+.core-key--net::before {
+	width: 12px;
+	height: 2px;
+	border-radius: 0;
+	background: var(--fg);
+}
+.core-micro__plot {
+	position: relative;
+	display: grid;
+	grid-template-columns: 6.5ch minmax(0, 1fr);
+	height: 200px;
+	margin-top: var(--sp-2);
+	border-radius: var(--r-sm);
+	touch-action: pan-y;
+	cursor: crosshair;
+}
+.core-micro__plot:focus-visible {
+	outline: 2px solid var(--focus);
+	outline-offset: 4px;
+}
+.core-micro__y {
+	position: relative;
+	font-family: var(--font-mono);
+	font-size: var(--fs-xs);
+	color: var(--fg-3);
+	font-variant-numeric: tabular-nums;
+}
+.core-micro__y > span {
+	position: absolute;
+	right: var(--sp-2);
+	transform: translateY(-50%);
+	white-space: nowrap;
+}
+.core-micro__svg {
+	display: block;
+	width: 100%;
+	height: 100%;
+	overflow: visible;
+}
+.core-micro__x {
+	display: flex;
+	justify-content: space-between;
+	padding-left: 6.5ch;
+	font-size: var(--fs-xs);
+	color: var(--fg-3);
+}
+.core-micro__readout {
+	min-height: 1.5em;
+	color: var(--fg-2);
+	font-variant-numeric: tabular-nums;
+}
+.core-micro__band {
+	fill: var(--overlay-hover);
+}
+.core-micro__zero {
+	stroke: var(--line-strong);
+	stroke-width: 1;
+	vector-effect: non-scaling-stroke;
+}
+.core-micro__grid {
+	stroke: var(--line-1);
+	stroke-width: 1;
+	vector-effect: non-scaling-stroke;
+}
+.core-flow__up {
+	fill: var(--pos);
+}
+.core-flow__down {
+	fill: var(--neg);
+}
+.core-flow__net {
+	stroke: var(--fg);
+	stroke-width: 2;
+	vector-effect: non-scaling-stroke;
+}
+.core-step__flat {
+	stroke: var(--fg-2);
+	stroke-width: 2;
+	vector-effect: non-scaling-stroke;
+}
+.core-step__rise {
+	stroke: var(--fg-3);
+	stroke-width: 2;
+	vector-effect: non-scaling-stroke;
+}
+.core-step__rise.is-up {
+	stroke: var(--pos);
+}
+.core-step__rise.is-down {
+	stroke: var(--neg);
+}
+
+.core-newslist,
+.core-related {
+	list-style: none;
+	margin: 0 calc(var(--sp-3) * -1);
+	padding: 0;
+	display: grid;
+}
+.core-newslist__row {
+	display: grid;
+	gap: 6px;
+	padding: var(--sp-3);
+	border-radius: var(--r-md);
+	color: inherit;
+	text-decoration: none;
+}
+.core-newslist__row:hover,
+.core-related__row:hover {
+	background: var(--overlay-hover);
+}
+.core-newslist__meta {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: var(--sp-2);
+}
+.core-newslist__title {
+	font-weight: var(--fw-medium);
+	line-height: var(--lh-snug);
+	color: var(--fg);
+}
+.core-related__row {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) auto 9ch;
+	align-items: center;
+	gap: var(--sp-3);
+	padding: var(--sp-3);
+	border-radius: var(--r-md);
+	color: inherit;
+	text-decoration: none;
+}
+.core-related__main {
+	display: grid;
+	gap: 2px;
+	min-width: 0;
+}
+.core-related__gain {
+	text-align: right;
+	font-size: var(--fs-sm);
+}
+@media (max-width: 479px) {
+	.core-related__row .sparkline {
+		display: none;
+	}
+	.core-related__row {
+		grid-template-columns: minmax(0, 1fr) auto;
+	}
+}
+/* prototypes/depth-v2/components.css: .t-truncate */
+.core-related__desc {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}

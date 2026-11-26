@@ -1,0 +1,983 @@
+/*
+ * Specimen styles for /kit. Nothing outside the kit imports this file.
+ *
+ * Layout rules come from prototypes/depth-v2/kit.css; the `ks-` rules are the prototype's
+ * components.css rules for the specimens the foundation sections show, under a prefix so they
+ * cannot be taken for product components. Lengths here are the prototype's own, copied as they
+ * are (a source comment names the file and selector); every colour, shadow, radius, duration
+ * and easing is a token. Widths at which the layout changes use the named breakpoints.
+ */
+@reference "../../styles/theme.css";
+
+/* ===== prototypes/depth-v2/components.css ===== */
+/* components.css .stack */
+.ks-stack {
+	display: flex;
+	flex-direction: column;
+	gap: var(--gap, var(--sp-4));
+	min-width: 0;
+}
+/* components.css .cluster */
+.ks-cluster {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: var(--gap, var(--sp-2));
+	min-width: 0;
+}
+/* components.css .cluster > *, .stack > * */
+.ks-cluster > *,
+.ks-stack > * {
+	min-width: 0;
+}
+/* components.css .spread */
+.ks-spread {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--sp-3);
+	min-width: 0;
+}
+
+/* components.css @media (pointer: coarse) */
+@media (pointer: coarse) {
+	button.ks-chip::after,
+	a.ks-chip::after,
+	.ks-chip__remove::after {
+		content: "";
+		position: absolute;
+		left: 50%;
+		top: 50%;
+		width: max(100%, var(--hit-min));
+		height: max(100%, var(--hit-min));
+		transform: translate(-50%, -50%);
+	}
+}
+/* components.css .chip */
+.ks-chip {
+	--c: var(--fg-3);
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	height: 28px;
+	padding: 0 var(--sp-3);
+	border: 1px solid var(--line-2);
+	border-radius: var(--r-full);
+	background: var(--surface-2);
+	color: var(--fg-2);
+	font-size: var(--fs-sm);
+	font-weight: var(--fw-medium);
+	line-height: 1;
+	white-space: nowrap;
+	text-decoration: none;
+	transition:
+		background-color var(--dur-1) var(--ease-out),
+		border-color var(--dur-1) var(--ease-out),
+		color var(--dur-1) var(--ease-out);
+}
+/* components.css button.chip, a.chip */
+button.ks-chip,
+a.ks-chip {
+	position: relative;
+	cursor: pointer;
+}
+/* components.css button.chip:hover, a.chip:hover, .chip.is-hover */
+button.ks-chip:hover,
+a.ks-chip:hover,
+.ks-chip.is-hover {
+	border-color: var(--line-3);
+	color: var(--fg);
+}
+/* components.css .chip[aria-pressed="true"], .chip[aria-checked="true"], .chip.is-selected, button.chip[aria-pressed="true"]:hover */
+.ks-chip[aria-pressed="true"],
+.ks-chip[aria-checked="true"],
+.ks-chip.is-selected,
+button.ks-chip[aria-pressed="true"]:hover {
+	background: var(--brand-soft);
+	border-color: var(--brand-line);
+	color: var(--fg);
+}
+/* components.css .chip__dot */
+.ks-chip__dot {
+	width: 8px;
+	height: 8px;
+	border-radius: 50%;
+	background: var(--c);
+	flex: none;
+}
+/* components.css .chip.c-0, .chip.c-1, .chip.c-2, .chip.c-3, .chip.c-4, .chip.c-5 */
+.ks-chip.ks-c-0,
+.ks-chip.ks-c-1,
+.ks-chip.ks-c-2,
+.ks-chip.ks-c-3,
+.ks-chip.ks-c-4,
+.ks-chip.ks-c-5 {
+	--c: var(--cc);
+}
+/* components.css .chip .icon */
+.ks-chip .icon {
+	width: 14px;
+	height: 14px;
+}
+/* components.css .chip__check */
+.ks-chip__check {
+	display: none;
+	flex: none;
+	margin-left: -2px;
+	color: var(--brand-text);
+}
+/* components.css .chip__check .icon */
+.ks-chip__check .icon {
+	width: 12px;
+	height: 12px;
+}
+/* components.css .chip[aria-pressed="true"] > .chip__check, .chip[aria-checked="true"] > .chip__check, .chip.is-selected > .chip__check */
+.ks-chip[aria-pressed="true"] > .ks-chip__check,
+.ks-chip[aria-checked="true"] > .ks-chip__check,
+.ks-chip.is-selected > .ks-chip__check {
+	display: inline-grid;
+}
+/* components.css .chip > .chip__check:not(:first-child) */
+.ks-chip > .ks-chip__check:not(:first-child) {
+	display: none;
+}
+/* components.css .chip__remove */
+.ks-chip__remove {
+	position: relative;
+	display: grid;
+	place-items: center;
+	width: 18px;
+	height: 18px;
+	margin-right: -6px;
+	border: 0;
+	border-radius: 50%;
+	background: transparent;
+	color: var(--fg-3);
+	cursor: pointer;
+}
+/* components.css .chip__remove:hover */
+.ks-chip__remove:hover {
+	background: var(--overlay-press);
+	color: var(--fg);
+}
+/* components.css .chip__remove .icon */
+.ks-chip__remove .icon {
+	width: 12px;
+	height: 12px;
+}
+/* components.css .chip--sm */
+.ks-chip--sm {
+	height: 24px;
+	padding: 0 var(--sp-2);
+	font-size: var(--fs-xs);
+}
+/* components.css .c-0 */
+.ks-c-0 {
+	--cc: var(--data-0);
+	--cc-text: var(--data-0-text);
+	--cc-soft: var(--data-0-soft);
+	--cc-line: var(--data-0-line);
+	--cc-tint: var(--tint-0);
+	--cc-fill: var(--fill-0);
+}
+/* components.css .c-1 */
+.ks-c-1 {
+	--cc: var(--data-1);
+	--cc-text: var(--data-1-text);
+	--cc-soft: var(--data-1-soft);
+	--cc-line: var(--data-1-line);
+	--cc-tint: var(--tint-1);
+	--cc-fill: var(--fill-1);
+}
+/* components.css .c-2 */
+.ks-c-2 {
+	--cc: var(--data-2);
+	--cc-text: var(--data-2-text);
+	--cc-soft: var(--data-2-soft);
+	--cc-line: var(--data-2-line);
+	--cc-tint: var(--tint-2);
+	--cc-fill: var(--fill-2);
+}
+/* components.css .c-3 */
+.ks-c-3 {
+	--cc: var(--data-3);
+	--cc-text: var(--data-3-text);
+	--cc-soft: var(--data-3-soft);
+	--cc-line: var(--data-3-line);
+	--cc-tint: var(--tint-3);
+	--cc-fill: var(--fill-3);
+}
+/* components.css .c-4 */
+.ks-c-4 {
+	--cc: var(--data-4);
+	--cc-text: var(--data-4-text);
+	--cc-soft: var(--data-4-soft);
+	--cc-line: var(--data-4-line);
+	--cc-tint: var(--tint-4);
+	--cc-fill: var(--fill-4);
+}
+/* components.css .c-5 */
+.ks-c-5 {
+	--cc: var(--data-5);
+	--cc-text: var(--data-5-text);
+	--cc-soft: var(--data-5-soft);
+	--cc-line: var(--data-5-line);
+	--cc-tint: var(--tint-5);
+	--cc-fill: var(--fill-5);
+}
+/* components.css .card */
+.ks-card {
+	position: relative;
+	min-width: 0;
+	border: 1px solid var(--line-1);
+	border-radius: var(--r-lg);
+	background: var(--surface-1);
+	box-shadow: inset 0 1px 0 0 var(--highlight);
+}
+/* components.css .card--2 */
+.ks-card--2 {
+	background: var(--surface-2);
+}
+/* components.css .card--3 */
+.ks-card--3 {
+	background: var(--surface-3);
+}
+/* components.css .card--pad */
+.ks-card--pad {
+	padding: var(--sp-5);
+}
+/* components.css .card--flush */
+.ks-card--flush {
+	overflow: hidden;
+}
+/* components.css .card__header */
+.ks-card__header {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--sp-3);
+	min-height: 52px;
+	padding: var(--sp-3) var(--sp-5);
+}
+/* components.css .card__header > * */
+.ks-card__header > * {
+	min-width: 0;
+}
+/* components.css .card__title */
+.ks-card__title {
+	font-size: var(--fs-md);
+	font-weight: var(--fw-semibold);
+	line-height: var(--lh-snug);
+}
+/* components.css .card__subtitle */
+.ks-card__subtitle {
+	font-size: var(--fs-sm);
+	color: var(--fg-3);
+}
+/* components.css .card__body */
+.ks-card__body {
+	padding: 0 var(--sp-5) var(--sp-5);
+	min-width: 0;
+}
+/* components.css .card__footer */
+.ks-card__footer {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--sp-3);
+	padding: var(--sp-3) var(--sp-5);
+	border-top: 1px solid var(--line-1);
+}
+/* components.css .card--interactive */
+.ks-card--interactive {
+	cursor: pointer;
+	transition:
+		background-color var(--dur-1) var(--ease-out),
+		border-color var(--dur-1) var(--ease-out),
+		transform var(--dur-2) var(--ease-out);
+}
+/* components.css .card--interactive:hover, .card--interactive.is-hover */
+.ks-card--interactive:hover,
+.ks-card--interactive.is-hover {
+	background: var(--surface-2);
+	border-color: var(--line-2);
+}
+/* components.css .card--interactive:active */
+.ks-card--interactive:active {
+	transform: scale(0.995);
+}
+/* components.css .table-wrap */
+.ks-table-wrap {
+	position: relative;
+	max-width: 100%;
+	overflow: auto;
+	border: 1px solid var(--line-1);
+	border-radius: var(--r-lg);
+	background: var(--surface-1);
+}
+/* components.css .table-wrap--scroll */
+.ks-table-wrap--scroll {
+	max-height: min(70vh, 640px);
+}
+/* components.css .table */
+.ks-table {
+	width: 100%;
+	border-collapse: separate;
+	border-spacing: 0;
+	font-size: var(--fs-md);
+	font-variant-numeric: tabular-nums;
+}
+/* components.css .table th */
+.ks-table th {
+	position: sticky;
+	top: 0;
+	z-index: 1;
+	padding: 10px var(--sp-3);
+	border-bottom: 1px solid var(--line-1);
+	background: var(--surface-2);
+	color: var(--fg-3);
+	font-size: var(--fs-xs);
+	font-weight: var(--fw-medium);
+	line-height: var(--lh-snug);
+	text-align: left;
+	white-space: nowrap;
+}
+/* components.css .table td */
+.ks-table td {
+	padding: var(--sp-3);
+	border-bottom: 1px solid var(--line-1);
+	vertical-align: middle;
+}
+/* components.css .table tbody tr:last-child td */
+.ks-table tbody tr:last-child td {
+	border-bottom: 0;
+}
+/* components.css .table tbody tr */
+.ks-table tbody tr {
+	transition: background-color var(--dur-1) var(--ease-out);
+}
+/* components.css .table tbody tr:hover */
+.ks-table tbody tr:hover {
+	background: var(--overlay-hover);
+}
+/* components.css .table tbody tr[aria-selected="true"] */
+.ks-table tbody tr[aria-selected="true"] {
+	background: var(--brand-soft);
+}
+/* components.css .table .num, .table th.num */
+.ks-table .num,
+.ks-table th.num {
+	text-align: right;
+}
+/* components.css .table td.num */
+.ks-table td.num {
+	font-family: var(--font-mono);
+	font-size: var(--fs-sm);
+}
+/* components.css .table--compact td */
+.ks-table--compact td {
+	padding-block: var(--sp-2);
+}
+/* components.css .table .col-shrink */
+.ks-table .col-shrink {
+	width: 1%;
+	white-space: nowrap;
+}
+/* components.css .banner */
+.ks-banner {
+	--tone: var(--fg-3);
+	--tone-text: var(--fg-2);
+	display: flex;
+	align-items: flex-start;
+	gap: var(--sp-3);
+	min-width: 0;
+	padding: var(--sp-3) var(--sp-4);
+	border: 1px solid var(--line-2);
+	border-radius: var(--r-lg);
+	background: var(--surface-2);
+	color: var(--fg);
+}
+/* components.css .banner--info */
+.ks-banner--info {
+	--tone: var(--info);
+	--tone-text: var(--info-text);
+}
+/* components.css .banner--pos */
+.ks-banner--pos {
+	--tone: var(--pos);
+	--tone-text: var(--pos-text);
+}
+/* components.css .banner--warn */
+.ks-banner--warn {
+	--tone: var(--warn);
+	--tone-text: var(--warn-text);
+}
+/* components.css .banner--neg */
+.ks-banner--neg {
+	--tone: var(--neg);
+	--tone-text: var(--neg-text);
+}
+/* components.css .banner--info, .banner--pos, .banner--warn, .banner--neg */
+.ks-banner--info,
+.ks-banner--pos,
+.ks-banner--warn,
+.ks-banner--neg {
+	background: color-mix(in oklab, var(--tone) 9%, var(--surface-1));
+	border-color: color-mix(in oklab, var(--tone) 32%, transparent);
+}
+/* components.css .banner__icon */
+.ks-banner__icon {
+	flex: none;
+	margin-top: 2px;
+	color: var(--tone-text);
+}
+/* components.css .banner__body */
+.ks-banner__body {
+	flex: 1;
+	min-width: 0;
+	display: grid;
+	gap: 2px;
+}
+/* components.css .banner__title */
+.ks-banner__title {
+	font-weight: var(--fw-semibold);
+	line-height: var(--lh-snug);
+}
+/* components.css .banner__text */
+.ks-banner__text {
+	color: color-mix(in oklab, var(--fg-2) 86%, var(--tone-text));
+	line-height: var(--lh-ui);
+}
+/* components.css .banner__actions */
+.ks-banner__actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--sp-2);
+	margin-top: var(--sp-2);
+}
+/* components.css .banner__close */
+.ks-banner__close {
+	margin: -6px -8px -6px 0;
+}
+/* components.css .hero-light */
+.ks-hero-light {
+	position: relative;
+	isolation: isolate;
+}
+/* components.css .hero-light::before */
+.ks-hero-light::before {
+	content: "";
+	position: absolute;
+	inset: 0;
+	z-index: -1;
+	pointer-events: none;
+	background: radial-gradient(
+		900px circle at var(--mx, 50%) var(--my, 0%),
+		var(--light-color),
+		transparent 70%
+	);
+}
+/* components.css .theme-scope */
+.ks-theme-scope {
+	background: var(--bg);
+	color: var(--fg);
+}
+
+/* ===== prototypes/depth-v2/kit.css ===== */
+.kit {
+	display: block;
+}
+.kit > * {
+	min-width: 0;
+}
+.kit code {
+	justify-self: start;
+}
+.kit-measure {
+	max-width: var(--prose-max);
+}
+.kit-nav {
+	position: sticky;
+	top: calc(var(--topbar-h) + var(--safe-top));
+	z-index: var(--z-raised);
+	margin: 0 calc(-1 * var(--gutter-r)) var(--sp-9) calc(-1 * var(--gutter-l));
+	padding: var(--sp-2) var(--gutter-r) var(--sp-2) var(--gutter-l);
+	background: var(--bg);
+	border-bottom: 1px solid var(--line-1);
+}
+.kit-nav__inner {
+	display: flex;
+	gap: var(--sp-2);
+	overflow-x: auto;
+	scrollbar-width: none;
+	padding: 2px;
+}
+.kit-nav__inner::-webkit-scrollbar {
+	display: none;
+}
+.kit-nav .ks-chip {
+	flex: none;
+}
+/* A scrolling strip clips what sticks out of it: give the chips' 40px touch boxes room without moving anything. */
+@media (pointer: coarse) {
+	.kit-nav__inner {
+		padding-block: 8px;
+		margin-block: -6px;
+	}
+}
+.kit-section {
+	display: grid;
+	gap: var(--sp-6);
+	scroll-margin-top: calc(var(--topbar-h) + 72px);
+	min-width: 0;
+}
+.kit-section + .kit-section {
+	margin-top: var(--sp-11);
+	padding-top: var(--sp-9);
+	border-top: 1px solid var(--line-1);
+}
+.kit-section__head {
+	display: grid;
+	gap: var(--sp-2);
+}
+.kit-sub {
+	display: grid;
+	gap: var(--sp-4);
+	min-width: 0;
+}
+.kit-sub > *,
+.kit-section > * {
+	min-width: 0;
+}
+.kit-sub__head {
+	display: grid;
+	gap: var(--sp-1);
+}
+.kit-demo {
+	min-width: 0;
+	padding: var(--sp-5) 0 0;
+	border-top: 1px solid var(--line-1);
+}
+.kit-row {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: var(--sp-3);
+	min-width: 0;
+}
+.kit-row > * {
+	min-width: 0;
+}
+.kit-state {
+	display: inline-grid;
+	justify-items: start;
+	gap: 6px;
+}
+.kit-state__label {
+	font-size: var(--fs-xs);
+	color: var(--fg-3);
+}
+.kit-grid-2 {
+	display: grid;
+	gap: var(--sp-5);
+	grid-template-columns: minmax(0, 1fr);
+	align-items: start;
+}
+.ks-stack > .kit-state {
+	display: grid;
+	justify-items: stretch;
+}
+.kit-grid-2 {
+	@variant tablet {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+}
+.kit-themes {
+	display: grid;
+	gap: var(--sp-4);
+	grid-template-columns: minmax(0, 1fr);
+}
+.kit-themes {
+	@variant tablet {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+}
+.kit-theme {
+	display: grid;
+	gap: var(--sp-4);
+	align-content: start;
+	padding: var(--sp-5);
+	border: 1px solid var(--line-2);
+	border-radius: var(--r-xl);
+	min-width: 0;
+}
+.kit-theme__summary {
+	display: grid;
+	gap: var(--sp-4);
+	padding: var(--sp-4) 0;
+	border-top: 1px solid var(--line-1);
+	border-bottom: 1px solid var(--line-1);
+}
+.kit-palette {
+	display: grid;
+	gap: var(--sp-3);
+	grid-template-columns: repeat(auto-fill, minmax(min(100%, 170px), 1fr));
+}
+.kit-palette__item {
+	border: 1px solid var(--line-1);
+	border-radius: var(--r-lg);
+	overflow: hidden;
+	background: var(--surface-1);
+}
+.kit-palette__fill {
+	height: 72px;
+	background: var(--cc);
+}
+.kit-palette__meta {
+	display: grid;
+	gap: 2px;
+	padding: var(--sp-3);
+}
+.kit-token-table td {
+	vertical-align: middle;
+}
+.kit-token-table code {
+	white-space: nowrap;
+}
+.kit-group-row th {
+	background: var(--surface-1);
+	color: var(--fg);
+	font-size: var(--fs-sm);
+	font-weight: var(--fw-semibold);
+	position: static;
+}
+.kit-token-cell {
+	display: flex;
+	align-items: center;
+	gap: var(--sp-2);
+	flex-wrap: wrap;
+	min-width: 220px;
+	padding: 4px 8px;
+	border-radius: var(--r-sm);
+	background: var(--surface-1);
+	color: var(--fg);
+}
+.kit-chip-swatch {
+	width: 20px;
+	height: 20px;
+	border-radius: var(--r-xs);
+	border: 1px solid var(--line-2);
+	flex: none;
+}
+.kit-pair {
+	display: inline-grid;
+	place-items: center;
+	min-width: 40px;
+	height: 26px;
+	padding: 0 var(--sp-2);
+	border-radius: var(--r-sm);
+	font-weight: var(--fw-bold);
+}
+.kit-families {
+	display: grid;
+	gap: var(--sp-4);
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+}
+.kit-family-sample {
+	font-size: var(--fs-2xl);
+	font-weight: var(--fw-semibold);
+	letter-spacing: -0.01em;
+}
+.kit-type {
+	display: grid;
+	border-top: 1px solid var(--line-1);
+}
+.kit-type__row {
+	display: grid;
+	gap: var(--sp-2) var(--sp-6);
+	grid-template-columns: minmax(0, 1fr);
+	padding: var(--sp-5) 0;
+	border-bottom: 1px solid var(--line-1);
+}
+.kit-type__row {
+	@variant laptop-s {
+		grid-template-columns: 180px minmax(0, 1fr) minmax(0, 1fr);
+		align-items: baseline;
+	}
+}
+.kit-type__meta {
+	display: grid;
+	gap: 2px;
+	align-content: start;
+}
+.kit-type__sample {
+	min-width: 0;
+	overflow-wrap: anywhere;
+}
+.kit-space {
+	display: grid;
+	gap: var(--sp-2);
+}
+.kit-space__row {
+	display: grid;
+	grid-template-columns: 72px 48px minmax(0, 1fr);
+	align-items: center;
+	gap: var(--sp-3);
+}
+.kit-space__bar {
+	height: 12px;
+	border-radius: var(--r-tick);
+	background: var(--brand-soft);
+	border: 1px solid var(--brand-line);
+}
+.kit-radii {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--sp-5);
+}
+.kit-radius {
+	display: grid;
+	justify-items: center;
+	gap: var(--sp-2);
+}
+.kit-radius__box {
+	width: 64px;
+	height: 64px;
+	background: var(--surface-3);
+	border: 1px solid var(--line-2);
+}
+/* Tiny-mark radii read only at the size they are used for. */
+.kit-radius__box--tiny {
+	width: 16px;
+	height: 16px;
+	margin-block: 24px;
+}
+/* Draws the invisible 40px touch box that chips get on coarse pointers (kit illustration only). */
+.kit-hit {
+	display: inline-flex;
+	padding: 8px 4px;
+}
+.kit-hit button.av-chip::after {
+	content: "";
+	position: absolute;
+	left: 50%;
+	top: 50%;
+	width: max(100%, var(--hit-min));
+	height: max(100%, var(--hit-min));
+	transform: translate(-50%, -50%);
+	border: 1px dashed var(--line-strong);
+	border-radius: var(--r-sm);
+}
+.kit-tiers {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr));
+	border: 1px solid var(--line-1);
+	border-radius: var(--r-lg);
+	overflow: hidden;
+}
+.kit-tier {
+	display: grid;
+	gap: 4px;
+	align-content: end;
+	min-height: 120px;
+	padding: var(--sp-4);
+}
+.kit-tier + .kit-tier {
+	border-left: 1px solid var(--line-1);
+}
+.kit-shadows {
+	display: grid;
+	gap: var(--sp-6);
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
+	padding: var(--sp-2) 0 var(--sp-4);
+}
+.kit-shadow {
+	display: grid;
+	gap: 4px;
+	align-content: end;
+	min-height: 110px;
+	padding: var(--sp-4);
+	border-radius: var(--r-lg);
+	background: var(--surface-2);
+	border: 1px solid var(--line-1);
+}
+.kit-light {
+	display: grid;
+	gap: var(--sp-2);
+	align-content: center;
+	min-height: 220px;
+	padding: var(--sp-8) var(--sp-6);
+	border-radius: var(--r-xl);
+	border: 1px solid var(--line-1);
+	background: var(--surface-1);
+	overflow: hidden;
+}
+.kit-motion {
+	display: grid;
+	gap: var(--sp-3);
+}
+.kit-motion__row {
+	display: grid;
+	gap: var(--sp-2) var(--sp-5);
+	grid-template-columns: minmax(0, 1fr);
+	align-items: center;
+}
+.kit-motion__row {
+	@variant tablet {
+		grid-template-columns: 320px minmax(0, 1fr);
+	}
+}
+.kit-motion__meta {
+	display: grid;
+	gap: 2px;
+}
+.kit-motion__track,
+.kit-layout__track {
+	position: relative;
+	height: 28px;
+	border-radius: var(--r-full);
+	background: var(--surface-2);
+	border: 1px solid var(--line-1);
+	padding: 3px;
+}
+.kit-motion__dot,
+.kit-layout__dot {
+	display: block;
+	width: 20px;
+	height: 20px;
+	border-radius: 50%;
+	background: var(--brand);
+}
+.kit-icons {
+	display: grid;
+	gap: var(--sp-2);
+	grid-template-columns: repeat(auto-fill, minmax(min(100%, 124px), 1fr));
+}
+.kit-icon {
+	display: grid;
+	justify-items: center;
+	gap: var(--sp-2);
+	padding: var(--sp-4) var(--sp-2);
+	border: 1px solid var(--line-1);
+	border-radius: var(--r-md);
+	background: var(--surface-1);
+	color: var(--fg);
+}
+.kit-icon code {
+	font-size: var(--fs-xs);
+	background: none;
+	border: 0;
+	padding: 0;
+	color: var(--fg-3);
+}
+.kit-bento {
+	display: grid;
+	gap: var(--bento-gap);
+	grid-template-columns: repeat(auto-fill, minmax(min(100%, 180px), 1fr));
+}
+.kit-static-menu {
+	position: static;
+	max-width: 300px;
+	justify-self: start;
+	align-self: start;
+}
+.kit-stats {
+	display: grid;
+	gap: var(--sp-6);
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+}
+.kit-sparks {
+	display: grid;
+	gap: var(--sp-4);
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+}
+.kit-sparks .sparkline {
+	width: 100%;
+	height: auto;
+}
+.kit-family-sample--display {
+	font-family: var(--font-display);
+	font-weight: var(--fw-heavy);
+	letter-spacing: 0;
+}
+.kit-display-sample {
+	font-family: var(--font-display);
+	font-size: var(--fs-4xl);
+	font-weight: var(--fw-heavy);
+	line-height: var(--lh-display);
+}
+.kit-rules {
+	display: grid;
+	gap: var(--sp-5);
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+.kit-rule {
+	display: grid;
+	grid-template-columns: var(--sp-7) minmax(0, 1fr);
+	gap: var(--sp-3);
+	align-items: start;
+}
+.kit-rule__n {
+	display: inline-grid;
+	place-items: center;
+	width: var(--sp-7);
+	height: var(--sp-7);
+	border: 1px solid var(--line-2);
+	border-radius: var(--r-full);
+	color: var(--fg-2);
+	font-size: var(--fs-sm);
+}
+.kit-rule__body {
+	display: grid;
+	gap: var(--sp-2);
+	min-width: 0;
+	justify-items: start;
+}
+.kit-rule__body code {
+	max-width: 100%;
+	overflow-wrap: anywhere;
+}
+.kit-change {
+	display: inline-flex;
+	align-items: center;
+	gap: 2px;
+}
+
+/* ===== Element rules the prototype sets globally, scoped to the kit page ===== */
+/* components.css: p, h1..h6, svg, code. Zero specificity beyond the element, as in the prototype, so the
+   kit's own rules for these elements still win. */
+:where(.kit) p {
+	margin: 0;
+	text-wrap: pretty;
+}
+:where(.kit) :is(h1, h2, h3, h4, h5, h6) {
+	margin: 0;
+	font-weight: var(--fw-semibold);
+	text-wrap: balance;
+}
+:where(.kit) svg {
+	overflow: visible;
+}
+:where(.kit) code {
+	font-family: var(--font-mono);
+	font-size: 0.9em;
+	padding: 1px 5px;
+	border: 1px solid var(--line-1);
+	border-radius: var(--r-xs);
+	background: var(--surface-3);
+	color: var(--fg);
+}
+
+/* ===== The page frame ===== */
+/* The page keeps the width the app shell will give it: the shell's first column is the rail from
+   components.css .shell (768px up) and the sidebar from 1100px up. Until the shell exists the
+   frame reserves that space, so the sections measure what they will measure inside it and the
+   comparison with the prototype holds. */
+.kit-frame {
+	min-width: 0;
+}
+.kit-banner {
+	margin-bottom: var(--sp-7);
+}

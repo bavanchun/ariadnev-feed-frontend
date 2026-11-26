@@ -1,0 +1,692 @@
+/*
+ * The app shell: skip link, top bar, sidebar and rail, phone tab bar, admin strip, page frame,
+ * page header and the system screens.
+ *
+ * Every rule is the prototype's own, copied with its lengths (a source comment names the file
+ * and the selector group); colours, shadows, radii, durations and easings are tokens. The top
+ * bar's scrolled state and the sliding nav indicator are the only additions: they add motion,
+ * never a new look.
+ */
+
+/* ===== prototypes/depth-v2/components.css: .page and .page-header ===== */
+.page {
+	width: 100%;
+	max-width: var(--content-max);
+	margin-inline: auto;
+	padding: var(--sp-7) var(--gutter-r) var(--sp-11) var(--gutter-l);
+	min-width: 0;
+}
+.page--wide {
+	max-width: var(--content-wide);
+}
+.page--narrow {
+	max-width: calc(var(--content-narrow) + 2 * var(--gutter));
+}
+.page-header {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: flex-end;
+	justify-content: space-between;
+	gap: var(--sp-4) var(--sp-6);
+	margin-bottom: var(--sp-7);
+	min-width: 0;
+}
+.page-header > * {
+	min-width: 0;
+}
+.page-header__text {
+	display: grid;
+	gap: var(--sp-2);
+}
+.page-header__actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--sp-2);
+}
+
+/* ===== prototypes/depth-v2/components.css: .tabs and .tab (the admin strip) ===== */
+.tabs {
+	display: flex;
+	gap: var(--sp-1);
+	border-bottom: 1px solid var(--line-1);
+	overflow-x: auto;
+	scrollbar-width: none;
+	min-width: 0;
+}
+.tabs::-webkit-scrollbar {
+	display: none;
+}
+.tab {
+	position: relative;
+	flex: none;
+	display: inline-flex;
+	align-items: center;
+	gap: var(--sp-2);
+	height: 40px;
+	padding: 0 var(--sp-3);
+	border: 0;
+	background: transparent;
+	color: var(--fg-2);
+	font-size: var(--fs-md);
+	font-weight: var(--fw-medium);
+	text-decoration: none;
+	white-space: nowrap;
+	transition: color var(--dur-1) var(--ease-out);
+}
+.tab:hover {
+	color: var(--fg);
+}
+.tab[aria-selected="true"],
+.tab[aria-current="page"] {
+	color: var(--fg);
+}
+.tab::after {
+	content: "";
+	position: absolute;
+	left: var(--sp-3);
+	right: var(--sp-3);
+	bottom: -1px;
+	height: 2px;
+	background: var(--brand);
+	transform: scaleX(0);
+	transition: transform var(--dur-2) var(--ease-out);
+}
+.tab[aria-selected="true"]::after,
+.tab[aria-current="page"]::after {
+	transform: scaleX(1);
+}
+.tab .count {
+	background: var(--surface-4);
+	color: var(--fg-2);
+}
+.tab[aria-selected="true"] .count {
+	background: var(--brand-soft);
+	color: var(--brand-text);
+}
+.tab:focus-visible {
+	outline-offset: -2px;
+	border-radius: var(--r-sm);
+}
+
+/* ===== prototypes/depth-v2/components.css: section 10, App shell ===== */
+/* ===== 10 App shell ===== */
+.skip-link {
+	position: fixed;
+	top: calc(var(--safe-top) + 8px);
+	left: var(--gutter-l);
+	z-index: var(--z-tooltip);
+	/* Fully above the viewport, notch strip included, until focused. */
+	transform: translateY(calc(-100% - var(--safe-top) - var(--sp-4)));
+}
+.skip-link:focus-visible {
+	transform: none;
+}
+
+/* Sticky at 0 and padded by the safe area, so scrolled content never shows above it on notched phones.
+   Offsets below it keep using calc(var(--topbar-h) + var(--safe-top)). */
+.topbar {
+	position: sticky;
+	top: 0;
+	z-index: var(--z-sticky);
+	display: flex;
+	align-items: center;
+	gap: var(--sp-2);
+	height: calc(var(--topbar-h) + var(--safe-top));
+	padding-top: var(--safe-top);
+	padding-left: var(--gutter-l);
+	padding-right: var(--gutter-r);
+	background: var(--glass-bg);
+	-webkit-backdrop-filter: blur(var(--blur-md)) saturate(var(--glass-saturate));
+	backdrop-filter: blur(var(--blur-md)) saturate(var(--glass-saturate));
+	border-bottom: 1px solid var(--line-1);
+	/* Added motion: once content sits under the bar its hairline firms up and a shadow fades in. */
+	box-shadow: none;
+	transition:
+		border-color var(--dur-2) var(--ease-out),
+		box-shadow var(--dur-2) var(--ease-out);
+}
+.topbar[data-scrolled] {
+	border-bottom-color: var(--glass-line);
+	box-shadow: var(--shadow-1);
+}
+@supports not (
+		(backdrop-filter: blur(1px)) or
+		(-webkit-backdrop-filter: blur(1px))
+	) {
+	.topbar {
+		background: var(--surface-1);
+	}
+}
+.topbar__start {
+	display: flex;
+	align-items: center;
+	gap: var(--sp-2);
+	min-width: 0;
+}
+.topbar__search {
+	flex: 1;
+	display: flex;
+	justify-content: center;
+	min-width: 0;
+}
+.topbar__end {
+	display: flex;
+	align-items: center;
+	gap: var(--sp-2);
+	margin-left: auto;
+	flex: none;
+}
+.topbar .topbar-icon {
+	color: var(--fg-2);
+}
+.topbar .topbar-icon:hover {
+	color: var(--fg);
+}
+
+.brand {
+	display: inline-flex;
+	align-items: center;
+	gap: 10px;
+	color: var(--fg);
+	text-decoration: none;
+	min-width: 0;
+	border-radius: var(--r-sm);
+}
+.brand__mark {
+	flex: none;
+	color: var(--brand);
+}
+.brand__mark-ink {
+	color: var(--on-brand);
+}
+.brand__word {
+	font-size: var(--fs-base);
+	font-weight: var(--fw-bold);
+	letter-spacing: -0.02em;
+	white-space: nowrap;
+}
+.brand__word span {
+	color: var(--fg-3);
+	font-weight: var(--fw-semibold);
+}
+
+.search-trigger {
+	display: flex;
+	align-items: center;
+	gap: var(--sp-2);
+	width: min(440px, 100%);
+	min-height: 36px;
+	padding: 0 6px 0 var(--sp-3);
+	border: 1px solid var(--line-2);
+	border-radius: var(--r-md);
+	background: var(--surface-2);
+	color: var(--fg-3);
+	font-size: var(--fs-md);
+	text-align: left;
+	transition:
+		border-color var(--dur-1) var(--ease-out),
+		background-color var(--dur-1) var(--ease-out);
+}
+.search-trigger:hover {
+	border-color: var(--line-3);
+	color: var(--fg-2);
+}
+.search-trigger__text {
+	flex: 1;
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.locale-switch {
+	height: 32px;
+}
+.locale-switch > .av-segmented__item {
+	height: 24px;
+	padding: 0 8px;
+	font-family: var(--font-sans);
+	font-size: var(--fs-xs);
+	font-weight: var(--fw-semibold);
+}
+
+.icon-dot {
+	position: relative;
+}
+.icon-dot::after {
+	content: "";
+	position: absolute;
+	top: 7px;
+	right: 7px;
+	width: 8px;
+	height: 8px;
+	border-radius: 50%;
+	background: var(--brand);
+	outline: 2px solid var(--surface-1);
+}
+.user-trigger {
+	padding: 2px;
+	border-radius: 50%;
+	border: 0;
+	background: transparent;
+}
+
+.shell {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	min-height: calc(100dvh - var(--topbar-h) - var(--safe-top));
+}
+.sidebar {
+	display: none;
+}
+.main {
+	min-width: 0;
+	outline: none;
+}
+.screen {
+	min-width: 0;
+}
+
+@media (min-width: 768px) {
+	.shell {
+		grid-template-columns: var(--rail-w) minmax(0, 1fr);
+	}
+	.sidebar {
+		position: sticky;
+		top: calc(var(--topbar-h) + var(--safe-top));
+		z-index: var(--z-sidebar);
+		display: flex;
+		flex-direction: column;
+		height: calc(100dvh - var(--topbar-h) - var(--safe-top));
+		padding: var(--sp-3) var(--sp-2);
+		padding-left: max(var(--sp-2), env(safe-area-inset-left, 0px));
+		border-right: 1px solid var(--line-1);
+		background: var(--bg);
+		padding-bottom: calc(var(--safe-bottom) + 60px);
+		overflow-y: auto;
+		overflow-x: hidden;
+		scrollbar-width: none;
+	}
+	.sidebar::-webkit-scrollbar {
+		display: none;
+	}
+}
+@media (min-width: 1100px) {
+	.shell:not(.is-rail) {
+		grid-template-columns: var(--sidebar-w) minmax(0, 1fr);
+	}
+}
+.nav-group {
+	display: grid;
+	gap: 0;
+}
+.nav-group + .nav-group {
+	margin-top: var(--sp-5);
+}
+.nav-group__label {
+	padding: 0 var(--sp-3) var(--sp-1);
+	color: var(--fg-3);
+	font-size: var(--fs-xs);
+	font-weight: var(--fw-medium);
+	white-space: nowrap;
+}
+.nav-item {
+	position: relative;
+	display: flex;
+	align-items: center;
+	gap: var(--sp-3);
+	height: 36px;
+	padding: 0 var(--sp-3);
+	border-radius: var(--r-md);
+	color: var(--fg-2);
+	font-size: var(--fs-md);
+	font-weight: var(--fw-medium);
+	text-decoration: none;
+	white-space: nowrap;
+	transition:
+		background-color var(--dur-1) var(--ease-out),
+		color var(--dur-1) var(--ease-out);
+}
+button.nav-item {
+	width: 100%;
+	border: 0;
+	background: transparent;
+	font-family: inherit;
+	text-align: left;
+}
+.nav-item .icon {
+	flex: none;
+	color: var(--fg-3);
+	transition: color var(--dur-1) var(--ease-out);
+}
+.tabbar__item .icon {
+	transition: transform var(--dur-1) var(--ease-out);
+}
+.nav-item__end .icon {
+	width: 14px;
+	height: 14px;
+}
+.nav-item:hover {
+	background: var(--overlay-hover);
+	color: var(--fg);
+}
+.nav-item:hover .icon {
+	color: var(--fg-2);
+}
+.nav-item[aria-current="page"] {
+	color: var(--fg);
+}
+/* Added motion: the active background is one element that slides between items. It copies the
+   item's own padding, gap and radius so it measures as the prototype's active item. */
+.nav-indicator {
+	position: absolute;
+	inset: 0;
+	z-index: 0;
+	padding: inherit;
+	gap: inherit;
+	border-radius: var(--r-md);
+	background: var(--surface-3);
+	pointer-events: none;
+}
+.nav-item > :where(:not(.nav-indicator, .sr-only)) {
+	position: relative;
+	z-index: 1;
+}
+.nav-item[aria-current="page"] .icon {
+	color: var(--brand-text);
+}
+.nav-item__label {
+	flex: 1;
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+.nav-item__end {
+	color: var(--fg-3);
+}
+.sidebar__footer {
+	margin-top: auto;
+	padding-top: var(--sp-4);
+	display: grid;
+	gap: 0;
+}
+
+/* Rail: icon-only sidebar (tablet widths, or collapsed by the user). */
+.shell .nav-item__end,
+.shell .nav-group__label {
+	display: none;
+}
+.shell .nav-item__label {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	margin: -1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+}
+.shell .nav-item {
+	justify-content: center;
+	padding: 0;
+	width: 44px;
+	margin-inline: auto;
+}
+.shell .nav-group__divider {
+	display: block;
+	height: 1px;
+	margin: 0 var(--sp-3) var(--sp-2);
+	background: var(--line-1);
+}
+@media (min-width: 1100px) {
+	.shell:not(.is-rail) .nav-item__label {
+		position: static;
+		width: auto;
+		height: auto;
+		margin: 0;
+		clip-path: none;
+	}
+	.shell:not(.is-rail) .nav-item__end {
+		display: block;
+	}
+	.shell:not(.is-rail) .nav-group__label {
+		display: block;
+	}
+	.shell:not(.is-rail) .nav-group__divider {
+		display: none;
+	}
+	.shell:not(.is-rail) .nav-item {
+		justify-content: flex-start;
+		padding: 0 var(--sp-3);
+		width: auto;
+		margin-inline: 0;
+	}
+}
+.rail-toggle {
+	display: none;
+}
+@media (min-width: 1100px) {
+	.rail-toggle {
+		display: flex;
+	}
+}
+
+.tabbar {
+	position: fixed;
+	left: 0;
+	right: 0;
+	bottom: 0;
+	z-index: var(--z-tabbar);
+	display: grid;
+	grid-auto-flow: column;
+	grid-auto-columns: minmax(0, 1fr);
+	height: calc(var(--tabbar-h) + var(--safe-bottom));
+	padding: 0 var(--gutter-r) var(--safe-bottom) var(--gutter-l);
+	border-top: 1px solid var(--line-1);
+	background: var(--surface-1);
+}
+.tabbar__item {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	gap: 3px;
+	min-width: 0;
+	border: 0;
+	background: transparent;
+	color: var(--fg-3);
+	font-size: var(--fs-xs);
+	font-weight: var(--fw-medium);
+	line-height: 1.2;
+	text-decoration: none;
+	transition: color var(--dur-1) var(--ease-out);
+}
+.tabbar__item span {
+	max-width: 100%;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+.tabbar__item[aria-current="page"] {
+	color: var(--fg);
+}
+.tabbar__item[aria-current="page"] .icon {
+	color: var(--brand-text);
+}
+.tabbar__item:active .icon {
+	transform: scale(0.92);
+}
+.tabbar__item:focus-visible {
+	outline-offset: -4px;
+	border-radius: var(--r-md);
+}
+@media (min-width: 768px) {
+	.tabbar {
+		display: none;
+	}
+}
+@media (max-width: 767px) {
+	.app--tabbed .main {
+		padding-bottom: calc(var(--tabbar-h) + var(--safe-bottom));
+	}
+}
+
+.admin-subnav {
+	position: sticky;
+	top: calc(var(--topbar-h) + var(--safe-top));
+	z-index: calc(var(--z-sticky) - 1);
+	background: var(--bg);
+	border-bottom: 1px solid var(--line-1);
+}
+/* The sidebar carries the admin group from 768px up; the strip is for phones only. */
+@media (min-width: 768px) {
+	.admin-subnav {
+		display: none;
+	}
+}
+.admin-subnav__inner {
+	position: relative;
+}
+.admin-subnav .tabs {
+	border-bottom: 0;
+	padding: 0 var(--gutter-r) 0 var(--gutter-l);
+	scroll-padding-inline: var(--sp-8);
+}
+.admin-subnav .tab {
+	height: 44px;
+}
+/* Faded edges and scroll buttons appear only on the side that has more links. */
+.admin-subnav__inner::before,
+.admin-subnav__inner::after {
+	content: "";
+	position: absolute;
+	top: 0;
+	bottom: 0;
+	z-index: 1;
+	width: var(--sp-10);
+	pointer-events: none;
+	opacity: 0;
+	transition: opacity var(--dur-1) var(--ease-out);
+}
+.admin-subnav__inner::before {
+	left: 0;
+	background: linear-gradient(to right, var(--bg) 35%, transparent);
+}
+.admin-subnav__inner::after {
+	right: 0;
+	background: linear-gradient(to left, var(--bg) 35%, transparent);
+}
+.admin-subnav.has-start .admin-subnav__inner::before,
+.admin-subnav.has-end .admin-subnav__inner::after {
+	opacity: 1;
+}
+.admin-subnav__btn {
+	position: absolute;
+	top: 0;
+	bottom: 0;
+	z-index: 2;
+	display: none;
+	place-items: center;
+	width: var(--sp-8);
+	padding: 0;
+	border: 0;
+	background: transparent;
+	color: var(--fg-2);
+}
+.admin-subnav__btn:hover {
+	color: var(--fg);
+}
+.admin-subnav__btn--prev {
+	left: 0;
+}
+.admin-subnav__btn--next {
+	right: 0;
+}
+.admin-subnav.has-start .admin-subnav__btn--prev,
+.admin-subnav.has-end .admin-subnav__btn--next {
+	display: grid;
+}
+
+/* ===== Product additions (no prototype counterpart) ===== */
+.app {
+	position: relative;
+}
+/* One pixel at the very top of the page; when it leaves the viewport, content is under the bar. */
+.topbar-sentinel {
+	position: absolute;
+	top: 0;
+	left: 0;
+	width: 1px;
+	height: 1px;
+	pointer-events: none;
+}
+.main--bare {
+	display: block;
+}
+/* components.css .divider and the sheet's button row: the prototype spaces them with --sp-2 and --sp-3 (core.js openMoreSheet). */
+.sheet-actions {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: var(--sp-2);
+	margin-bottom: var(--sp-3);
+}
+.sheet-divider {
+	margin: var(--sp-2) 0;
+}
+/* screens/core.css .core-repo .breadcrumbs: the gap under breadcrumbs that sit above a page header. */
+.page-breadcrumbs {
+	margin-bottom: var(--sp-4);
+}
+/* components.css base: the main region and a heading that takes focus after navigation show no ring. */
+.main:focus,
+.main:focus-visible,
+.page [tabindex="-1"]:focus,
+.page [tabindex="-1"]:focus-visible,
+.sx [tabindex="-1"]:focus {
+	outline: none;
+}
+/* Product additions for the kit's screens area. */
+.kit-screen-banner {
+	margin-bottom: var(--sp-7);
+}
+.screen-host > .kit-screen-banner {
+	margin-bottom: 0;
+	padding: var(--sp-4) var(--gutter-r) 0 var(--gutter-l);
+}
+.kit-screens-area {
+	display: grid;
+	gap: var(--sp-3);
+	margin-top: var(--sp-8);
+}
+/* Added motion: when the sidebar opens from the rail, the labels fade in over --dur-3. */
+@keyframes av-rail-label {
+	from {
+		opacity: 0;
+	}
+}
+.shell[data-rail-opening] .nav-item__label,
+.shell[data-rail-opening] .nav-group__label {
+	animation: av-rail-label var(--dur-3) var(--ease-out) both;
+}
+/* components.css base: show-only-on-phone and hide-on-phone helpers (unlayered, so they win over utility classes). */
+@media (max-width: 639px) {
+	.hide-sm {
+		display: none;
+	}
+}
+@media (min-width: 640px) {
+	.only-sm {
+		display: none;
+	}
+}
+/* components.css .t-h1 on the page header's title. Written here because the kit page sets a
+   zero-specificity weight on its headings outside every layer, which a utility class cannot beat. */
+.page-header h1 {
+	font-size: var(--fs-3xl);
+	font-weight: var(--fw-bold);
+	line-height: var(--lh-heading);
+	letter-spacing: var(--tracking-heading);
+}
+/* components.css .tabbar__item: the prototype leaves a button's default padding (1px 6px) on its More item. */
+button.tabbar__item {
+	padding: 1px 6px;
+}
