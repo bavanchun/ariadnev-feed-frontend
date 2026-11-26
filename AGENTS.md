@@ -1,6 +1,6 @@
 # AriadnevFeed frontend
 
-The web app of AriadnevFeed, a public bilingual (Vietnamese/English) developer feed at `feed.ariadnev.com`. It is a TanStack Start app rendered on the server and deployed on Cloudflare Workers. At this stage it holds a toolchain, a contract-driven API client, the server side (data layer, session store, request protections), the design tokens, fonts, theme and motion settings, and one status page; components and features come later. AI agents write the code; the project owner reviews it.
+The web app of AriadnevFeed, a public bilingual (Vietnamese/English) developer feed at `feed.ariadnev.com`. It is a TanStack Start app rendered on the server and deployed on Cloudflare Workers. It holds the app's screens, GitHub sign-in through the server, the live feed, the design system and the installable app with its offline page. AI agents write the code; the project owner reviews it.
 
 This repo is one of four (workspace, backend, frontend, infra). The rulebook lives in the workspace repo under `docs/rules/`; the shared core rules are copied here as `.policy/core.md`.
 
@@ -47,7 +47,7 @@ Run them with the Node version in `.nvmrc`; pnpm switches to the version pinned 
 | `openapi/`                  | The committed contract `v1.json` and `SOURCE` (origin and SHA-256)                                                                                                             |
 | `prototypes/`               | Design prototypes; never imported from `src/`                                                                                                                                  |
 | `scripts/`                  | `api-sync.sh`, `check-packages.sh`, `serve-prototype.mjs`                                                                                                                      |
-| `tests/unit/`, `tests/e2e/` | Vitest and Playwright; `tests/e2e/support/` holds the comparison, geometry, axe, motion and sign-in setup helpers; `journey/` and `auth-flow/` need the local backend (README) |
+| `tests/unit/`, `tests/e2e/` | Vitest, Playwright; helpers in `tests/e2e/support/`; `journey/`, `auth-flow/`, `signed-in/` need the local backend (or, for `signed-in/`, a state file); CI skips them         |
 | `.policy/`                  | Generated shared policy bundle; never edit it                                                                                                                                  |
 
 ## Rules that bite most often
@@ -58,7 +58,8 @@ Run them with the Node version in `.nvmrc`; pnpm switches to the version pinned 
 - The browser never calls the backend and never sees a token. Call the API from server functions through the generated client, return view models, and never import `src/server/**` or `src/lib/api/client.ts` from client code (the build fails when you do). Environment names, modes and the session cookie are in [the README](README.md#server-side-data-session-and-request-protections).
 - A screen asks `useFeature(feature)` whether the API offers a feature and renders the designed unavailable state when it does not; a new feature adds one relation to `src/lib/api/features.ts`.
 - Every state-changing request needs the session's `X-CSRF-Token` header. Sessions are created only by sign-in.
-- The service worker stores a response only when the server marked it `X-AV-Cacheable: public`, and never one that is `private` or `no-store`, sets a cookie or sits under `/auth`, `/account`, `/admin`, `/api` or `/_serverFn`. The rules are in `src/pwa/cache-rules.ts`; change them only together with their tests. How to try the worker offline is in [the README](README.md#installable-app).
+- The service worker stores a response only when the server marked it `X-AV-Cacheable: public`, and never one that is `private` or `no-store`, sets a cookie or sits under `/auth`, `/account`, `/admin`, `/api` or `/_serverFn`. The rules are in `src/pwa/cache-rules.ts`; change them only together with their tests. Navigations to `/sign-in`, `/auth/*` and `/_serverFn` never go through the worker. A live page has no network time limit; only digest pages have one. How to try the worker offline is in [the README](README.md#installable-app).
+- Switch language only through `switchLocale` in `src/lib/locale/switch-locale.ts`, never by calling Paraglide's `setLocale` and reloading yourself. The page keeps the language the server rendered it in until the reload.
 - Format numbers and dates with `src/lib/format/`, never with `Intl` in a component. Animate with the `m.*` elements from `motion/react-m` inside `MotionProvider`, and read durations and easings from `src/lib/motion/tokens.ts`.
 - The client under `src/lib/api/generated/` is regenerated, not edited. The `contract` CI job fails on any difference.
 - Nothing in `src/` imports from `prototypes/`; Biome fails the build when it does.
