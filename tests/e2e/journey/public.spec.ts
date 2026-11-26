@@ -23,11 +23,12 @@ test("the feed lists real items, loads more, and opens a story with its original
 	const first = await links.count();
 	expect(first).toBeGreaterThan(0);
 
-	const more = page.locator(".core-feed-host").getByRole("button");
-	if ((await more.count()) > 0) {
-		await more.first().click();
-		await expect.poll(() => links.count()).toBeGreaterThan(first);
-	}
+	const more = page
+		.locator(".core-feed-host .cursor-pager")
+		.getByRole("button");
+	await expect(more).toHaveCount(1);
+	await more.click();
+	await expect.poll(() => links.count()).toBeGreaterThan(first);
 
 	await links.first().click();
 	await page.waitForURL(/\/feed\/[0-9a-f-]{36}$/);
@@ -39,10 +40,14 @@ test("the feed lists real items, loads more, and opens a story with its original
 	expect(foreign).toEqual([]);
 });
 
-test("an unknown story shows the not-found screen", async ({ page }) => {
+test("an unknown story answers 404 and shows the not-found screen", async ({
+	page,
+}) => {
 	const response = await page.goto(
 		"/feed/0192f6a0-0000-7000-8000-000000000000",
 	);
-	expect([404, 200]).toContain(response?.status());
-	await expect(page.locator(".sx-h1")).toBeVisible();
+	expect(response?.status()).toBe(404);
+	await expect(page.locator(".sx-h1")).toHaveText(
+		"Trang này rơi khỏi bảng xếp hạng.",
+	);
 });

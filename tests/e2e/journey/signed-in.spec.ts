@@ -6,12 +6,35 @@ import { waitForHydration } from "../support/hydration";
 
 test("sign in, use the app, sign out", async ({ page, context, baseURL }) => {
 	const appOrigin = new URL(baseURL ?? "").origin;
-	const foreign: string[] = [];
+	const issuer = process.env.OIDC_ISSUER;
+	if (!issuer) throw new Error("OIDC_ISSUER must be set for the journey.");
+	const issuerOrigin = new URL(issuer).origin;
+	// The sign-in sends the browser to the issuer and, from there, to the provider the issuer
+	// names. Only those top-level navigations are expected; the provider's origin is read from
+	// the issuer's own redirect, not written down.
+	const upstreamOrigins = new Set<string>();
+	let signingIn = false;
+	const foreign: { url: string; navigation: boolean; signingIn: boolean }[] =
+		[];
 	const bodies: string[] = [];
 	page.on("request", (request) => {
 		const url = new URL(request.url());
 		if (url.protocol.startsWith("http") && url.origin !== appOrigin)
-			foreign.push(request.url());
+			foreign.push({
+				url: request.url(),
+				navigation: request.isNavigationRequest(),
+				signingIn,
+			});
+	});
+	page.on("response", (response) => {
+		const location = response.headers().location;
+		if (
+			new URL(response.url()).origin === issuerOrigin &&
+			response.status() >= 300 &&
+			response.status() < 400 &&
+			location
+		)
+			upstreamOrigins.add(new URL(location, response.url()).origin);
 	});
 	page.on("response", async (response) => {
 		if (new URL(response.url()).origin !== appOrigin) return;
@@ -22,10 +45,12 @@ test("sign in, use the app, sign out", async ({ page, context, baseURL }) => {
 
 	await page.goto("/sign-in");
 	await waitForHydration(page);
+	signingIn = true;
 	await page
 		.locator('form[action="/auth/github"] button[type="submit"]')
 		.click();
 	await page.waitForURL("**/home");
+	signingIn = false;
 	await waitForHydration(page);
 
 	// The avatar menu opens and shows the account links.
@@ -72,7 +97,19 @@ test("sign in, use the app, sign out", async ({ page, context, baseURL }) => {
 	);
 	for (const body of bodies)
 		expect(body).not.toMatch(/eyJ[\w-]+\.[\w-]+\.[\w-]+/);
-	expect(foreign).toEqual([]);
+	// Every other request the browser made went to the app's own origin: a script or fetch
+	// outside the sign-in navigations never reaches the issuer or anyone else.
+	const unexpected = foreign
+		.filter((request) => {
+			const { origin } = new URL(request.url);
+			return !(
+				request.navigation &&
+				request.signingIn &&
+				(origin === issuerOrigin || upstreamOrigins.has(origin))
+			);
+		})
+		.map((request) => request.url);
+	expect(unexpected).toEqual([]);
 
 	// Every page rendered with a session is private.
 	const withSession = await page.request.get("/home");

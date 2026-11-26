@@ -69,8 +69,15 @@ test("opening the callback address a second time lands on expired and creates no
 	const before = (await context.cookies()).find(
 		(c) => c.name === "__Host-av-session",
 	)?.value;
+	// The callback answers expired; the sign-in page then sends a signed-in member home.
+	const replay = page.waitForResponse(
+		(response) => response.url() === callbackUrl,
+	);
 	await page.goto(callbackUrl);
-	await page.waitForURL("**/sign-in?error=expired");
+	const answer = await replay;
+	expect(answer.status()).toBe(302);
+	expect(answer.headers().location).toBe("/sign-in?error=expired");
+	await page.waitForURL("**/home");
 	const after = (await context.cookies()).find(
 		(c) => c.name === "__Host-av-session",
 	)?.value;
