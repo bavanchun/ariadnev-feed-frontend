@@ -4,7 +4,12 @@ import { waitForHydration } from "../support/hydration";
 // Runs only in the `journey` project against a backend started with the development sign-in.
 // One signed-in person goes through the whole path, and the security checks run inside it.
 
-test("sign in, use the app, sign out", async ({ page, context, baseURL }) => {
+test("sign in, use the app, sign out", async ({
+	page,
+	context,
+	baseURL,
+	request,
+}) => {
 	const appOrigin = new URL(baseURL ?? "").origin;
 	const issuer = process.env.OIDC_ISSUER;
 	if (!issuer) throw new Error("OIDC_ISSUER must be set for the journey.");
@@ -129,9 +134,17 @@ test("sign in, use the app, sign out", async ({ page, context, baseURL }) => {
 		),
 	).toBeUndefined();
 
-	await context.addCookies([
-		{ name: "__Host-av-session", value: old, url: appOrigin, secure: true },
-	]);
-	await page.goto("/home");
+	// The old cookie is sent by hand in a header. `addCookies` cannot plant it: Playwright turns
+	// the url into a Domain attribute, and Chromium refuses a `__Host-` cookie that has one.
+	const replay = await request.get("/account", {
+		headers: { cookie: `__Host-av-session=${old}` },
+		maxRedirects: 0,
+	});
+	expect(replay.status()).toBe(307);
+	expect(new URL(replay.headers().location ?? "", appOrigin).pathname).toBe(
+		"/sign-in",
+	);
+	// The browser itself is a guest too.
+	await page.goto("/account");
 	await page.waitForURL("**/sign-in**");
 });
