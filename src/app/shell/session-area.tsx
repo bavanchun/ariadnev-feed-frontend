@@ -5,22 +5,27 @@ import { Avatar } from "#/components/ui/display/avatar";
 import { Menu, type MenuEntry } from "#/components/ui/overlays/menu";
 import { m } from "#/i18n/paraglide/messages.js";
 import { cn } from "#/lib/cn";
-import { useSession } from "#/lib/query/session";
+import { useCsrfToken, useSession } from "#/lib/query/session";
 import { useInstallAction } from "#/pwa/use-install-action";
 import { isAdmin, signInHref } from "../access";
 import { AppLink } from "../app-link";
 import { accountNav, routeById } from "../route-manifest";
 import { navLabel } from "../route-titles";
 import { NavTooltip } from "./nav-tooltip";
+import { submitSignOut } from "./sign-out";
 
 /**
  * Who is using the app. A guest sees Sign in (which returns here afterwards) and Get started;
- * a member sees the notifications bell and the account menu. Signing out is wired when sign-in
- * exists: the menu shows the item only when it is given a handler.
+ * a member sees the notifications bell and the account menu. Signing out posts the session's
+ * CSRF token to the server; the item shows once the token is known, or whenever the caller
+ * gives a handler of its own.
  */
 export function SessionArea({ onSignOut }: { onSignOut?: () => void }) {
 	const session = useSession();
 	const location = useLocation();
+	const csrfToken = useCsrfToken(session !== null);
+	const signOut =
+		onSignOut ?? (csrfToken ? () => submitSignOut(csrfToken) : undefined);
 	const here = `${location.pathname}${location.searchStr}`;
 	const install = useInstallAction();
 
@@ -73,14 +78,14 @@ export function SessionArea({ onSignOut }: { onSignOut?: () => void }) {
 					},
 				]
 			: []),
-		...(onSignOut
+		...(signOut
 			? [
 					{ kind: "separator" as const },
 					{
 						label: m.common_user_sign_out(),
 						icon: "log-out" as const,
 						tone: "danger" as const,
-						onSelect: onSignOut,
+						onSelect: signOut,
 					},
 				]
 			: []),

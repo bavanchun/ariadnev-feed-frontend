@@ -36,7 +36,7 @@ export function FeedPreviewList({ view }: { view: FeedPreviewView }) {
 					<AppLink
 						className="wl-item__title"
 						lang={item.lang}
-						href={`/feed?item=${item.id}`}
+						href={`/feed/${encodeURIComponent(item.id)}`}
 					>
 						{item.title}
 					</AppLink>

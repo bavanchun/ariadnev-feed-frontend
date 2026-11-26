@@ -22,7 +22,10 @@ export type SessionTokens = {
  */
 export type RedeemRefreshToken = (
 	refreshToken: string,
-) => Promise<SessionTokens | null>;
+) => Promise<RefreshedTokens | null>;
+
+/** The rotated tokens, and the person as the API describes them now when it answered. */
+export type RefreshedTokens = SessionTokens & { user?: UserSummary };
 
 export type NewSession = SessionTokens & { user: UserSummary };
 

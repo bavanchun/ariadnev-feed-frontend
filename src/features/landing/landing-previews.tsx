@@ -39,6 +39,7 @@ export function FeedPreview() {
 	return (
 		<FeatureScreen
 			feature="feed"
+			params={{ projection: "landing-preview" }}
 			unavailable={<FeedPreviewIllustration />}
 			render={(view) =>
 				isFeedPreviewView(view) ? (

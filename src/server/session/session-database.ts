@@ -8,8 +8,8 @@ import {
 import type {
 	AuthTransaction,
 	NewSession,
+	RefreshedTokens,
 	SessionRecord,
-	SessionTokens,
 } from "./types";
 
 /** The slice of the Durable Object SQL API this file needs; node:sqlite is adapted to it in tests. */
@@ -112,7 +112,8 @@ export class SessionDatabase {
 		return record;
 	}
 
-	updateTokens(tokens: SessionTokens): SessionRecord | null {
+	/** Replaces the three tokens together, and the person's summary when the refresh brought one. */
+	updateTokens(tokens: RefreshedTokens): SessionRecord | null {
 		if (!this.read()) return null;
 		this.sql.exec(
 			`UPDATE session SET access_token = ?, access_token_expires_at = ?, refresh_token = ?, id_token = ? WHERE id = 1`,
@@ -121,6 +122,11 @@ export class SessionDatabase {
 			tokens.refreshToken,
 			tokens.idToken,
 		);
+		if (tokens.user)
+			this.sql.exec(
+				`UPDATE session SET user = ? WHERE id = 1`,
+				JSON.stringify(tokens.user),
+			);
 		return this.load();
 	}
 

@@ -27,6 +27,8 @@ function greeting(now: Date, name: string): string {
 export type HomeScreenProps = {
 	/** Who is greeted; the page title is used when nobody is signed in. */
 	userName?: string;
+	/** Tells one person's saved layout from another's on a shared device (their GitHub login). */
+	storageScope?: string;
 	/** A kit screen passes the tiles' data here and draws populated bodies from it. */
 	views?: HomeTileViews;
 	/** False for a kit screen: edits stay on the page and never reach the device. */
@@ -46,6 +48,7 @@ export type HomeScreenProps = {
  */
 export function HomeScreen({
 	userName,
+	storageScope,
 	views,
 	persist = true,
 	meta,
@@ -53,7 +56,7 @@ export function HomeScreen({
 	liveStream,
 }: HomeScreenProps) {
 	const now = useNow();
-	const board = useHomeBoard({ persist });
+	const board = useHomeBoard({ persist, storageScope });
 	const title = userName ? greeting(now, userName) : m.common_route_home();
 	return (
 		<Page

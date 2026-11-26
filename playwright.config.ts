@@ -10,6 +10,15 @@ const signedIn =
 	process.argv.some((argument) => argument.includes("signed-in-visual"));
 const memberState = process.env.E2E_MEMBER_STATE ?? process.env.E2E_ADMIN_STATE;
 
+// The journeys and the sign-in flow need a local backend with the development sign-in, which CI
+// does not have, so they exist only when asked for by path or with E2E_BACKEND=1.
+const backend =
+	process.env.E2E_BACKEND === "1" ||
+	process.argv.some(
+		(argument) =>
+			argument.includes("journey") || argument.includes("auth-flow"),
+	);
+
 // The runner gives each shard a fixed share of the machine and exports it here; unset keeps
 // Playwright's own default.
 const workersFromRunner = process.env.PLAYWRIGHT_WORKERS;
@@ -49,23 +58,55 @@ export default defineConfig({
 		{
 			name: "chromium",
 			use: { ...devices["Desktop Chrome"] },
-			testIgnore: ["**/motion/**", "**/signed-in/**"],
+			testIgnore: [
+				"**/motion/**",
+				"**/signed-in/**",
+				"**/journey/**",
+				"**/auth-flow/**",
+				"**/support/*.setup.ts",
+			],
 			grepInvert: /@motion/,
 		},
 		{
 			name: "reduced-motion",
 			use: { ...devices["Desktop Chrome"], reducedMotion: "reduce" },
-			testIgnore: ["**/signed-in/**"],
+			testIgnore: [
+				"**/signed-in/**",
+				"**/journey/**",
+				"**/auth-flow/**",
+				"**/support/*.setup.ts",
+			],
 			grep: /@motion/,
 		},
+		...(backend
+			? [
+					{
+						name: "journey",
+						use: { ...devices["Desktop Chrome"] },
+						testMatch: ["**/journey/**/*.spec.ts", "**/auth-flow/**/*.spec.ts"],
+					},
+				]
+			: []),
+		// Signs in once through the development sign-in and writes the state the signed-in
+		// project uses; E2E_MEMBER_STATE points at a ready-made file instead and skips it.
+		...(signedIn && !memberState
+			? [
+					{
+						name: "signed-in-setup",
+						use: { ...devices["Desktop Chrome"] },
+						testMatch: "**/support/sign-in.setup.ts",
+					},
+				]
+			: []),
 		...(signedIn
 			? [
 					{
 						name: "signed-in-visual",
 						use: {
 							...devices["Desktop Chrome"],
-							...(memberState ? { storageState: memberState } : {}),
+							storageState: memberState ?? ".auth/member.json",
 						},
+						...(memberState ? {} : { dependencies: ["signed-in-setup"] }),
 						testMatch: "**/signed-in/**/*.spec.ts",
 					},
 				]
