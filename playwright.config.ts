@@ -31,6 +31,22 @@ if (
 	);
 }
 
+// On a pull request whose changes cannot reach /kit or its prototype, CI sets
+// E2E_SKIP_KIT_COMPARISONS=1 (decided by scripts/kit-comparison-inputs.mjs) and the design kit
+// comparisons wait for the full run after the merge. Unset or 0 runs them.
+const skipKitFromRunner = process.env.E2E_SKIP_KIT_COMPARISONS;
+if (
+	skipKitFromRunner !== undefined &&
+	skipKitFromRunner !== "0" &&
+	skipKitFromRunner !== "1"
+) {
+	throw new Error(
+		`E2E_SKIP_KIT_COMPARISONS must be 0 or 1, got "${skipKitFromRunner}"`,
+	);
+}
+const kitComparisons =
+	skipKitFromRunner === "1" ? ["**/visual/kit-*.visual.spec.ts"] : [];
+
 // The end-to-end tests run against the production build served by the Workers runtime, next to
 // a static server for the approved prototype. An already-running server on either port is an
 // error, not something to reuse: the tests must hit the build they just made.
@@ -64,6 +80,7 @@ export default defineConfig({
 				"**/journey/**",
 				"**/auth-flow/**",
 				"**/support/*.setup.ts",
+				...kitComparisons,
 			],
 			grepInvert: /@motion/,
 		},
@@ -75,6 +92,7 @@ export default defineConfig({
 				"**/journey/**",
 				"**/auth-flow/**",
 				"**/support/*.setup.ts",
+				...kitComparisons,
 			],
 			grep: /@motion/,
 		},

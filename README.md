@@ -163,9 +163,11 @@ To try it offline: `pnpm build && pnpm preview`, open the app in Chromium, wait 
 | `policy`   | The shared workflow from the workspace repo at a pinned commit                      |
 | `verify`   | Frozen install, `biome ci`, `tsc --noEmit`, `vitest run`, `vite build`              |
 | `contract` | Hash in `openapi/SOURCE` matches `v1.json`; regenerating the client changes nothing |
-| `e2e`      | Playwright on Chromium against the production build                                 |
+| `e2e`      | Playwright on Chromium against the production build, in two shards                  |
 | `licences` | `scripts/check-packages.sh`                                                         |
 | `required` | Fails unless every job above succeeded; the branch ruleset requires this one        |
+
+On a pull request, `e2e` leaves out the design kit comparisons (`tests/e2e/visual/kit-*.visual.spec.ts`) when [`scripts/kit-comparison-inputs.mjs`](scripts/kit-comparison-inputs.mjs) finds no changed file that can reach `/kit` or its prototype. The script follows the imports of the kit route and the app shell, and treats unknown files outside `src/` as inputs. Pushes to `develop` and `main` always run the full suite, so a missed input still shows up after the merge.
 
 [`scripts/check-packages.sh`](scripts/check-packages.sh) checks resolved package names and licences. Packages reachable from `dependencies` use the library tier. Development and build tools use the standalone tier. A valid SPDX `OR` needs one allowed alternative, and an `AND` needs every term allowed. Parentheses set the grouping. A `WITH` term needs both the base licence and the exact `X WITH exception` entry in that tier. A deny entry overrides an approval for the affected term. Unknown identifiers and malformed expressions fail the check.
 
