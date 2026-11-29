@@ -1,7 +1,7 @@
 ---
 
 source: README.md
-source_sha256: 97fca6f0c5848b7b0161e72ac9de111177c41328ece3cfd69678cb09182372ea
+source_sha256: a861a2d3c0e96d6a81d9f993bc104178ee34fde3f5421ae2cd1c8471ac87e062
 ---
 
 # Frontend AriadnevFeed
@@ -169,7 +169,7 @@ Mỗi phép so ghi ảnh prototype, sản phẩm và ảnh khác biệt vào bá
 | `policy`   | Workflow dùng chung từ repo workspace tại một commit đã ghim                       |
 | `verify`   | Cài với lockfile đóng băng, `biome ci`, `tsc --noEmit`, `vitest run`, `vite build` |
 | `contract` | Mã băm trong `openapi/SOURCE` khớp `v1.json`; sinh lại client không đổi gì         |
-| `e2e`      | Playwright trên Chromium với bản build production, chia hai shard                  |
+| `e2e`      | Playwright trên Chromium với bản build production                                  |
 | `licences` | `scripts/check-packages.sh`                                                        |
 | `required` | Đỏ trừ khi mọi job ở trên thành công; ruleset của nhánh yêu cầu job này            |
 

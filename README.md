@@ -163,7 +163,7 @@ To try it offline: `pnpm build && pnpm preview`, open the app in Chromium, wait 
 | `policy`   | The shared workflow from the workspace repo at a pinned commit                      |
 | `verify`   | Frozen install, `biome ci`, `tsc --noEmit`, `vitest run`, `vite build`              |
 | `contract` | Hash in `openapi/SOURCE` matches `v1.json`; regenerating the client changes nothing |
-| `e2e`      | Playwright on Chromium against the production build, in two shards                  |
+| `e2e`      | Playwright on Chromium against the production build                                 |
 | `licences` | `scripts/check-packages.sh`                                                         |
 | `required` | Fails unless every job above succeeded; the branch ruleset requires this one        |
 
