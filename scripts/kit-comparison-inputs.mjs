@@ -11,7 +11,7 @@
 // file runs the comparisons rather than skipping them. An empty list runs them too.
 
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
-import { dirname, join, normalize, relative, sep } from "node:path";
+import { basename, dirname, join, normalize, relative, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = normalize(join(dirname(fileURLToPath(import.meta.url)), ".."));
@@ -164,6 +164,9 @@ export function touchesKit(changedPaths) {
 			fixedInputFiles.has(path) ||
 			fixedInputPrefixes.some((prefix) => path.startsWith(prefix))
 		) {
+			return true;
+		}
+		if (path.startsWith("tests/e2e/") && basename(path).startsWith("kit-")) {
 			return true;
 		}
 		if (path.startsWith("src/i18n/messages/")) {

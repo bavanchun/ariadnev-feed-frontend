@@ -1,7 +1,7 @@
 ---
 
 source: README.md
-source_sha256: 2b52a6d1b9af3c4ba332073f40003a74ec3a2c786aafcfeac2a5c11dd466b89b
+source_sha256: 97fca6f0c5848b7b0161e72ac9de111177c41328ece3cfd69678cb09182372ea
 ---
 
 # Frontend AriadnevFeed
@@ -173,7 +173,7 @@ Mỗi phép so ghi ảnh prototype, sản phẩm và ảnh khác biệt vào bá
 | `licences` | `scripts/check-packages.sh`                                                        |
 | `required` | Đỏ trừ khi mọi job ở trên thành công; ruleset của nhánh yêu cầu job này            |
 
-Trên pull request, `e2e` bỏ qua các bài so sánh của design kit (`tests/e2e/visual/kit-*.visual.spec.ts`) khi [`scripts/kit-comparison-inputs.mjs`](../../../scripts/kit-comparison-inputs.mjs) không thấy file thay đổi nào có thể ảnh hưởng tới `/kit` hoặc bản prototype của nó. Script đi theo các import của route kit và khung app, và coi các file lạ nằm ngoài `src/` là đầu vào. Push vào `develop` và `main` luôn chạy đủ bộ test, nên một đầu vào bị sót vẫn lộ ra sau khi merge.
+Trên pull request, `e2e` bỏ qua các bài so sánh của design kit (các file `kit-*.visual.spec.ts` trong `tests/e2e/`) khi [`scripts/kit-comparison-inputs.mjs`](../../../scripts/kit-comparison-inputs.mjs) không thấy file thay đổi nào có thể ảnh hưởng tới `/kit` hoặc bản prototype của nó. Script đi theo các import của route kit và khung app, và coi các file lạ nằm ngoài `src/` là đầu vào. Push vào `develop` và `main` luôn chạy đủ bộ test, nên một đầu vào bị sót vẫn lộ ra sau khi merge.
 
 [`scripts/check-packages.sh`](../../../scripts/check-packages.sh) kiểm tra tên và giấy phép của các gói đã resolve. Gói truy cập được từ `dependencies` dùng tầng thư viện. Công cụ phát triển và build dùng tầng độc lập. Biểu thức SPDX `OR` hợp lệ cần ít nhất một vế được phép, còn `AND` cần tất cả các vế được phép. Dấu ngoặc xác định cách nhóm các vế. Biểu thức `WITH` cần cả giấy phép gốc và mục chứa đúng cặp `X WITH exception` trong tầng tương ứng. Danh sách cấm có hiệu lực ưu tiên nếu cùng một điều khoản đã được cho phép. Mã định danh chưa biết và biểu thức sai cú pháp đều bị từ chối.
 

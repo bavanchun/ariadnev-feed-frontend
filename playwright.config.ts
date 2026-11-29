@@ -45,7 +45,7 @@ if (
 	);
 }
 const kitComparisons =
-	skipKitFromRunner === "1" ? ["**/visual/kit-*.visual.spec.ts"] : [];
+	skipKitFromRunner === "1" ? ["**/kit-*.visual.spec.ts"] : [];
 
 // The end-to-end tests run against the production build served by the Workers runtime, next to
 // a static server for the approved prototype. An already-running server on either port is an

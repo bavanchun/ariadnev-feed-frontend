@@ -27,6 +27,7 @@ test.each<[string, string[]]>([
 	["the kit messages", ["src/i18n/messages/kit/vi.json"]],
 	["the workflows", [".github/workflows/ci.yml"]],
 	["the lockfile", ["pnpm-lock.yaml"]],
+	["a kit spec in any folder", ["tests/e2e/components/kit-a.visual.spec.ts"]],
 	["an unknown root file", ["something-new.txt"]],
 	["a docs change beside a token change", ["README.md", "src/styles/x.css"]],
 ])("runs the comparisons for %s", (_name, changed) => {
