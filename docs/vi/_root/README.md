@@ -1,7 +1,7 @@
 ---
 
 source: README.md
-source_sha256: 64750e1a353a9a75ee6efed24277b1013796db56db977fbdd741a3b0822994d7
+source_sha256: f037ab0761feb6827336dbb2ec91b5bb63da434bdc16e6af00a6c33bb916df25
 ---
 
 # Frontend AriadnevFeed
@@ -97,7 +97,7 @@ CI không có backend. Các dự án mặc định của nó (`chromium` và `re
 
 `signed-in-visual` chạy mọi thứ trong `tests/e2e/signed-in/`: so các màn hình trang chủ, tài khoản và quản trị, kiểm tra mọi địa chỉ quản trị trả 403 cho thành viên, tên của nút menu tài khoản (chữ viết tắt đang hiển thị, rồi đến nhãn của nút) kèm axe, và chiều cao trang chủ qua hydration. Nó phụ thuộc `signed-in-setup` (`tests/e2e/support/sign-in.setup.ts`), dự án này đăng nhập qua đăng nhập phát triển và ghi `.auth/member.json` (git bỏ qua). Đặt `E2E_MEMBER_STATE`, hoặc `E2E_ADMIN_STATE` khi biến đầu chưa đặt, tới một tệp trạng thái có sẵn thì dùng phiên đó và bỏ qua bước setup. `home-stable-first-paint.spec.ts` mở ngữ cảnh trình duyệt riêng cho từng khung nhìn và giao diện, và trao cho nó phiên của dự án, nên nó đăng nhập giống các kiểm tra đã đăng nhập khác.
 
-Bộ visual đã đăng nhập còn đang chờ và chưa đạt trọn bộ: xem các issue [#66](https://github.com/bavanchun/ariadnev-feed-frontend/issues/66) (các kiểm tra không thể đạt với đăng nhập phát triển), [#67](https://github.com/bavanchun/ariadnev-feed-frontend/issues/67) (trang chủ của thành viên cao thêm sau lần vẽ đầu trên điện thoại) và [#68](https://github.com/bavanchun/ariadnev-feed-frontend/issues/68) (khung màn tài khoản cần một kiểm tra đạt được với dữ liệu đã đăng nhập). `admin.visual.spec.ts` cần phiên của tài khoản quản trị (`E2E_ADMIN_STATE`); đăng nhập phát triển chỉ cho một thành viên không có vai trò quản trị.
+Bộ visual đã đăng nhập còn đang chờ và chưa đạt trọn bộ: xem các issue [#66](https://github.com/bavanchun/ariadnev-feed-frontend/issues/66) (các kiểm tra không thể đạt với đăng nhập phát triển) và [#68](https://github.com/bavanchun/ariadnev-feed-frontend/issues/68) (khung màn tài khoản cần một kiểm tra đạt được với dữ liệu đã đăng nhập). `admin.visual.spec.ts` cần phiên của tài khoản quản trị (`E2E_ADMIN_STATE`); đăng nhập phát triển chỉ cho một thành viên không có vai trò quản trị.
 
 ## Ngôn ngữ
 

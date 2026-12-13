@@ -71,9 +71,8 @@ export function VietnameseBody({
 						{columnWidth ? (
 							<NewsRows
 								items={items}
-								width={columnWidth}
-								height={box.h}
-								single={size.single}
+								size={size}
+								room={{ w: columnWidth, h: box.h }}
 							/>
 						) : null}
 					</div>
@@ -95,14 +94,7 @@ export function VietnameseBody({
 				</div>
 			);
 		} else {
-			content = (
-				<NewsRows
-					items={items}
-					width={box.w}
-					height={box.h}
-					single={size.single}
-				/>
-			);
+			content = <NewsRows items={items} size={size} room={box} />;
 		}
 	}
 	return (
