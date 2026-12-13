@@ -1,13 +1,14 @@
 import type { ReactNode } from "react";
 import { AppLink } from "#/app/app-link";
 import { useNow } from "#/app/clock";
+import type { TileSize } from "#/components/bento/bento-types";
 import { Icon } from "#/components/icon/icon";
 import type { IconName } from "#/components/icon/icon-names";
 import { cn } from "#/lib/cn";
 import { relative } from "#/lib/format";
 import type { StoryRow } from "../model";
 import { LangBadge } from "./figures";
-import { rowsThatFit } from "./use-content-box";
+import { nominalContentHeight, rowsThatFit } from "./use-content-box";
 
 /** What a tile says when it has nothing to list. */
 export function TileEmpty({
@@ -37,28 +38,65 @@ export function useAgo() {
 /** The page a feed item opens. */
 export const itemHref = (id: string) => `/feed/${encodeURIComponent(id)}`;
 
+const oneLineRow = 58;
+const twoLineRow = 76;
+
+/**
+ * How many story rows a tile on `rows` grid rows shows on the one-column phone grid. A tile there
+ * takes the height of what it shows, so the count follows from its rows alone and never from a
+ * measure: the server draws the same rows the browser keeps.
+ */
+export function singleColumnNewsCount(rows: number) {
+	return rowsThatFit(nominalContentHeight(rows), twoLineRow, 1, 12);
+}
+
 /**
  * Story rows: source, language and age over the title. Titles get two lines on wide tiles and on
  * the one-column phone grid, where the tile takes the height of what it shows.
+ *
+ * Before the tile is measured (`room` is null, as on the server) the rows suit the multi-column
+ * grid, where the tile's rows fix its height. The stylesheet turns them into the phone grid's
+ * two-line rows and hides those past `singleColumnNewsCount`, so the page has its final height
+ * at the first paint at every width.
  */
 export function NewsRows({
 	items,
-	width,
-	height,
-	single,
+	size,
+	room,
 }: {
 	items: readonly StoryRow[];
-	width: number;
-	height: number;
-	single: boolean;
+	size: TileSize;
+	/** The measured room for the rows; null until the browser has measured the tile. */
+	room: { w: number; h: number } | null;
 }) {
 	const ago = useAgo();
-	const two = width >= 640 || single;
-	const count = rowsThatFit(height, two ? 76 : 58, 1, 12);
+	const singleCount = singleColumnNewsCount(size.h);
+	let two = false;
+	let count: number;
+	if (!room) {
+		count = rowsThatFit(nominalContentHeight(size.h), oneLineRow, 1, 12);
+	} else if (size.single && !size.editing) {
+		two = true;
+		count = singleCount;
+	} else {
+		two = room.w >= 640 || size.single;
+		count = rowsThatFit(room.h, two ? twoLineRow : oneLineRow, 1, 12);
+	}
 	return (
-		<ol className={cn("tile-news", two && "is-two-line")}>
-			{items.slice(0, count).map((item) => (
-				<li key={item.id}>
+		<ol
+			className={cn(
+				"tile-news",
+				two && "is-two-line",
+				!room && "is-unmeasured",
+			)}
+		>
+			{items.slice(0, count).map((item, index) => (
+				<li
+					key={item.id}
+					className={
+						!room && index >= singleCount ? "is-beyond-single" : undefined
+					}
+				>
 					<AppLink
 						className="tile-news__row"
 						href={itemHref(item.id)}
@@ -68,7 +106,9 @@ export function NewsRows({
 						<span className="tile-news__meta">
 							<span className="tile-news__src">{item.source}</span>
 							<LangBadge lang={item.lang} />
-							<span className="t-muted">{ago(item.publishedAt)}</span>
+							<span className="t-muted" suppressHydrationWarning>
+								{ago(item.publishedAt)}
+							</span>
 						</span>
 						<span className="tile-news__title" lang={item.lang}>
 							{item.title}
