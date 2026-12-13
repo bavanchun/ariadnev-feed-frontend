@@ -126,6 +126,17 @@ E2E_PORT=4110 PROTOTYPE_PORT=4111 pnpm playwright test        # other ports, whe
 
 Each comparison writes the prototype, product and diff images into the HTML report (`playwright-report/`) and, for a first look, into `test-results/fidelity/`. Both folders are ignored by git.
 
+### First-load size
+
+`scripts/measure-first-load.mjs` measures the scripts a route asks for before its first contentful paint and by the end of its first load, against a running production build. Each run uses a new browser context with no cache and no service worker, a phone-sized screen, and the network and CPU slowed as in Lighthouse's mobile profile. The size of each script is the gzip size (level 9) of the file as the server sends it. The script also reports the first contentful paint and the layout shift of each run.
+
+```bash
+pnpm build && pnpm exec vite preview --port 4152 --strictPort   # in one terminal
+node scripts/measure-first-load.mjs --base http://localhost:4152 --runs 3 / /feed /home
+```
+
+The stage limit for the scripts `/` needs before its first paint is 200 kB gzip.
+
 ## Installable app
 
 The app is a PWA: a web manifest, icons, a service worker and an offline page. Everything lives in `src/pwa/`, except the files the browser needs at fixed addresses (`public/manifest.webmanifest`, `public/icons/`).

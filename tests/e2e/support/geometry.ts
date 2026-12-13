@@ -6,7 +6,22 @@ export type GeometryPair = {
 	name: string;
 	prototype: string;
 	product: string;
+	/**
+	 * The parts of the box to compare, relative to the region; all four when left out. A pair
+	 * whose size follows its content (a header holding a person's data) names only the edges
+	 * the layout fixes.
+	 */
+	box?: readonly BoxKey[];
+	/**
+	 * The design leaves this element out here: neither side may have it. A pair that measures
+	 * still needs a match in the prototype, so a mistyped selector never passes by matching
+	 * nothing on both sides.
+	 */
+	absent?: true;
 };
+
+type BoxKey = "x" | "y" | "width" | "height";
+const allBoxKeys: readonly BoxKey[] = ["x", "y", "width", "height"];
 
 const styleProperties = [
 	"fontFamily",
@@ -96,6 +111,19 @@ export async function expectSameGeometry({
 			measure(prototypePage, prototypeRegion, pair.prototype),
 			measure(productPage, productRegion, pair.product),
 		]);
+		if (pair.absent) {
+			for (const [side, found] of [
+				["prototype", expected],
+				["product", actual],
+			] as const) {
+				if (found.length > 0) {
+					problems.push(
+						`${pair.name}: the design has none here, but the ${side} has ${found.length}`,
+					);
+				}
+			}
+			continue;
+		}
 		if (expected.length === 0) {
 			problems.push(
 				`${pair.name}: no element matches ${pair.prototype} in the prototype`,
@@ -111,7 +139,7 @@ export async function expectSameGeometry({
 		expected.forEach((want, index) => {
 			const got = actual[index] as Measured;
 			const label = `${pair.name}[${index}]`;
-			for (const key of ["x", "y", "width", "height"] as const) {
+			for (const key of pair.box ?? allBoxKeys) {
 				if (Math.abs(want.box[key] - got.box[key]) > 1) {
 					problems.push(
 						`${label} ${key}: prototype ${want.box[key].toFixed(2)}, product ${got.box[key].toFixed(2)}`,

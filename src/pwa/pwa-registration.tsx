@@ -1,7 +1,22 @@
-import { useEffect, useRef } from "react";
+import {
+	lazy,
+	Suspense,
+	useEffect,
+	useRef,
+	useState,
+	useSyncExternalStore,
+} from "react";
 import { type ShowToast, useToast } from "#/components/ui/feedback/toast";
 import { m } from "#/i18n/paraglide/messages.js";
-import { IosInstallDialog } from "./ios-install-dialog";
+import { installInstructionsOpen, subscribeInstall } from "./install-store";
+
+// Loaded the first time the visitor asks how to install, so the dialog's code is not part of
+// every page's first load.
+const IosInstallDialog = lazy(() =>
+	import("./ios-install-dialog").then((module) => ({
+		default: module.IosInstallDialog,
+	})),
+);
 
 /** How long after the load event the worker waits before it looks for an idle moment. */
 const QUIET_PAUSE_MS = 3000;
@@ -95,5 +110,17 @@ export function PwaRegistration() {
 		return () => window.removeEventListener("offline", onOffline);
 	}, []);
 
-	return <IosInstallDialog />;
+	const asked = useSyncExternalStore(
+		subscribeInstall,
+		installInstructionsOpen,
+		() => false,
+	);
+	// Stays mounted once asked for, so closing it still plays the dialog's exit.
+	const [wanted, setWanted] = useState(false);
+	if (asked && !wanted) setWanted(true);
+	return wanted ? (
+		<Suspense fallback={null}>
+			<IosInstallDialog />
+		</Suspense>
+	) : null;
 }

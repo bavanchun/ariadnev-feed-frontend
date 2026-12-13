@@ -18,6 +18,7 @@ import {
 	ApiKeysScreen,
 	CollectionScreen,
 	CollectionsScreen,
+	ImportStarsScreen,
 	NotificationsScreen,
 	SavedScreen,
 } from "#/features/account/account-screens";
@@ -128,6 +129,27 @@ async function render(entry: Case, withSource: boolean): Promise<string> {
 
 afterEach(() => {
 	offered = true;
+});
+
+describe("the import stars route", () => {
+	// The import is a single-column flow: the prototype draws it in the narrow content column, and
+	// the frame shown before its API exists keeps that column so the page does not change width.
+	it("keeps the narrow content column while its API is not offered", async () => {
+		offered = false;
+		const html = await render(
+			{
+				name: "import stars",
+				feature: "savedItems",
+				view: null,
+				Screen: ImportStarsScreen,
+				populated: /acc-steps/,
+			},
+			false,
+		);
+		expect(html).toMatch(
+			/class="[^"]*\bpage--narrow\b[^"]*\bacc-page\b|class="[^"]*\bacc-page\b[^"]*\bpage--narrow\b/,
+		);
+	});
 });
 
 describe("the member routes", () => {

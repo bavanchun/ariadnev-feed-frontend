@@ -1,7 +1,7 @@
 ---
 
 source: README.md
-source_sha256: 279cb0bd8872c97b8ca59fbd6790027b13ef83917b5f72fb4c93da249e8ccc84
+source_sha256: 43b30bc8e50685270c42c950a6f39404bd1e34508eca50457286c80827a33fbd
 ---
 
 # Frontend AriadnevFeed
@@ -131,6 +131,17 @@ E2E_PORT=4110 PROTOTYPE_PORT=4111 pnpm playwright test        # cổng khác, kh
 ```
 
 Mỗi phép so ghi ảnh prototype, sản phẩm và ảnh khác biệt vào báo cáo HTML (`playwright-report/`) và, để xem nhanh, vào `test-results/fidelity/`. Cả hai thư mục đều bị git bỏ qua.
+
+### Kích thước lần tải đầu
+
+`scripts/measure-first-load.mjs` đo các script mà một route yêu cầu trước lần vẽ nội dung đầu tiên (first contentful paint) và đến hết lần tải đầu, trên một bản build production đang chạy. Mỗi lượt dùng một browser context mới, không cache và không service worker, màn hình cỡ điện thoại, mạng và CPU bị làm chậm như cấu hình mobile của Lighthouse. Kích thước của mỗi script là kích thước gzip (mức 9) của file đúng như máy chủ gửi. Script cũng báo first contentful paint và độ dịch chuyển bố cục (layout shift) của mỗi lượt.
+
+```bash
+pnpm build && pnpm exec vite preview --port 4152 --strictPort   # ở một terminal
+node scripts/measure-first-load.mjs --base http://localhost:4152 --runs 3 / /feed /home
+```
+
+Giới hạn của giai đoạn cho các script mà `/` cần trước lần vẽ đầu tiên là 200 kB gzip.
 
 ## Ứng dụng cài đặt được
 
