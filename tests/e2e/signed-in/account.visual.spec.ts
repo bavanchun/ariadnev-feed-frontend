@@ -13,9 +13,10 @@ import { openPrototype } from "../support/prototype";
 //
 // What these checks prove: that each live account route sits in the prototype's frame. That
 // means the same content column (standard or narrow width, gutters and padding), the account
-// strip on the same routes in the same place, and the page header starting at the same point
-// with the same width and gaps. Inside the header, the breadcrumbs, the title and the lead
-// must start where the prototype puts them, set in the same type.
+// strip in the same place, and the page header starting at the same point with the same width
+// and gaps. Inside the header, the breadcrumbs, the title and the lead must start where the
+// prototype puts them, set in the same type. Each route states whether the design gives it the
+// strip and breadcrumbs, and where it gives neither, neither side may show them.
 //
 // What they leave out, and why there is no pixel comparison: on a live route the header holds
 // data. The prototype's title, lead and meta show its sample member (a collection's name and
@@ -29,18 +30,49 @@ import { openPrototype } from "../support/prototype";
 // default suite (`tests/e2e/visual/account-screens.visual.spec.ts`), so this file checks only
 // what the data cannot change.
 
-const routes = [
-	["/saved", "saved"],
-	["/collections", "collections"],
-	["/collections/local-ai", "collection-local-ai"],
-	["/import-stars", "import-stars"],
-	["/account", "account"],
-	["/account/preferences", "account-prefs"],
-	["/account/api-keys", "account-keys"],
-	["/account/ai", "account-ai"],
-	["/account/privacy", "account-privacy"],
-	["/notifications", "notifications"],
-] as const;
+type Route = {
+	path: string;
+	hash: string;
+	/** The account strip sits above the header. */
+	strip: boolean;
+	/** The header starts with breadcrumbs. */
+	crumbs: boolean;
+};
+
+// As the prototype's account screens build them: the strip on the account and notification
+// screens, breadcrumbs on the collection and the import screen.
+const routes: Route[] = [
+	{ path: "/saved", hash: "saved", strip: false, crumbs: false },
+	{ path: "/collections", hash: "collections", strip: false, crumbs: false },
+	{
+		path: "/collections/local-ai",
+		hash: "collection-local-ai",
+		strip: false,
+		crumbs: true,
+	},
+	{ path: "/import-stars", hash: "import-stars", strip: false, crumbs: true },
+	{ path: "/account", hash: "account", strip: true, crumbs: false },
+	{
+		path: "/account/preferences",
+		hash: "account-prefs",
+		strip: true,
+		crumbs: false,
+	},
+	{
+		path: "/account/api-keys",
+		hash: "account-keys",
+		strip: true,
+		crumbs: false,
+	},
+	{ path: "/account/ai", hash: "account-ai", strip: true, crumbs: false },
+	{
+		path: "/account/privacy",
+		hash: "account-privacy",
+		strip: true,
+		crumbs: false,
+	},
+	{ path: "/notifications", hash: "notifications", strip: true, crumbs: false },
+];
 
 const viewports: ViewportName[] = ["desktop", "phone"];
 
@@ -50,20 +82,28 @@ const same = (
 	box?: GeometryPair["box"],
 ): GeometryPair => ({ name, prototype: selector, product: selector, box });
 
+/** The pair when the design has the element on this route, or an absence check when not. */
+const where = (present: boolean, pair: GeometryPair): GeometryPair =>
+	present ? pair : { ...pair, absent: true };
+
 // Boxes are measured from the page's origin. An element whose size follows the data names only
 // the edges the layout fixes.
-const frame: GeometryPair[] = [
+const frame = ({ strip, crumbs }: Route): GeometryPair[] => [
 	same("content column", ".acc-page", ["x", "y", "width"]),
-	same("account strip", ".acc-subnav"),
-	same("account strip tab", ".acc-subnav .tab", ["y", "height"]),
+	where(strip, same("account strip", ".acc-subnav")),
+	where(strip, same("account strip tab", ".acc-subnav .tab", ["y", "height"])),
 	same("page header", ".page-header", ["x", "y", "width"]),
 	same("header text column", ".page-header__text", ["x", "y"]),
-	same("breadcrumbs", ".page-header .breadcrumbs", ["x", "y", "height"]),
+	where(
+		crumbs,
+		same("breadcrumbs", ".page-header .breadcrumbs", ["x", "y", "height"]),
+	),
 	same("title", ".page-header h1", ["x", "y"]),
 	same("lead", ".page-header__text > .t-lead", ["x", "y"]),
 ];
 
-for (const [path, hash] of routes) {
+for (const route of routes) {
+	const { path, hash } = route;
 	for (const viewport of viewports) {
 		for (const theme of ["dark", "light"] as const) {
 			test(`${path} keeps the prototype's frame in ${theme} at ${viewport}`, async ({
@@ -99,7 +139,7 @@ for (const [path, hash] of routes) {
 						productPage: page,
 						prototypeRegion: null,
 						productRegion: null,
-						pairs: frame,
+						pairs: frame(route),
 					});
 				} finally {
 					await prototypePage.close();

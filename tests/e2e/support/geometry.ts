@@ -12,6 +12,12 @@ export type GeometryPair = {
 	 * the layout fixes.
 	 */
 	box?: readonly BoxKey[];
+	/**
+	 * The design leaves this element out here: neither side may have it. A pair that measures
+	 * still needs a match in the prototype, so a mistyped selector never passes by matching
+	 * nothing on both sides.
+	 */
+	absent?: true;
 };
 
 type BoxKey = "x" | "y" | "width" | "height";
@@ -105,6 +111,19 @@ export async function expectSameGeometry({
 			measure(prototypePage, prototypeRegion, pair.prototype),
 			measure(productPage, productRegion, pair.product),
 		]);
+		if (pair.absent) {
+			for (const [side, found] of [
+				["prototype", expected],
+				["product", actual],
+			] as const) {
+				if (found.length > 0) {
+					problems.push(
+						`${pair.name}: the design has none here, but the ${side} has ${found.length}`,
+					);
+				}
+			}
+			continue;
+		}
 		if (expected.length === 0) {
 			problems.push(
 				`${pair.name}: no element matches ${pair.prototype} in the prototype`,
