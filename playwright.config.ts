@@ -24,6 +24,11 @@ const backend =
 			argument.includes("journey") || argument.includes("auth-flow"),
 	);
 
+// Worker processes load this file again without the command line, but with the runner's
+// environment, so a choice made from the arguments is recorded there for them.
+if (signedIn) process.env.E2E_SIGNED_IN = "1";
+if (backend) process.env.E2E_BACKEND = "1";
+
 // The runner gives each shard a fixed share of the machine and exports it here; unset keeps
 // Playwright's own default.
 const workersFromRunner = process.env.PLAYWRIGHT_WORKERS;
