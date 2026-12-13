@@ -9,6 +9,12 @@ import {
 import type { GeometryPair } from "./geometry";
 import type { Locale, Theme } from "./prototype";
 
+/**
+ * The screen region of a kit screen once the screen and its styles are in. A kit screen loads
+ * lazily, so until then the region can hold server markup without its stylesheet.
+ */
+export const readyKitScreen = "[data-screen-region][data-screen-ready]";
+
 /** The prototype's own session for a role; a guest has none. */
 function sessionFor(role: "guest" | "member" | "admin") {
 	return role === "guest" ? undefined : { role };
@@ -49,7 +55,7 @@ export async function compareKitScreen(
 		productPath: `/kit/screens/${options.screenId}`,
 		prototypeHash: options.prototypeHash,
 		region: {
-			product: "[data-screen-region]",
+			product: readyKitScreen,
 			prototype: "#av-main .screen-host",
 		},
 		viewport: options.viewport,
