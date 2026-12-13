@@ -1,3 +1,10 @@
+/**
+ * At most four repositories fit on the chart with lines that can be told apart. It lives here,
+ * away from the screen, because the compare route reads it to parse its address, and route
+ * options load with every page.
+ */
+export const maxCompared = 4;
+
 /** One repository in a comparison. */
 export type CompareRepoView = {
 	/** `owner/name`. */

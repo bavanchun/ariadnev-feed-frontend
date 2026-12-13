@@ -18,10 +18,11 @@ import { date, number, percent, signed } from "#/lib/format";
 import { changeClass } from "../core-screens/change-class";
 import "../core-screens/core.css";
 import "./compare.css";
-import type { CompareRepoView, CompareView } from "./compare-model";
-
-/** At most four repositories fit on the chart with lines that can be told apart. */
-export const maxCompared = 4;
+import {
+	type CompareRepoView,
+	type CompareView,
+	maxCompared,
+} from "./compare-model";
 
 type Range = 30 | 90;
 type Mode = "normalised" | "absolute";
