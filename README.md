@@ -80,10 +80,9 @@ A feature is on when the root resource (`GET /v1`) carries its link relation; `s
 
 ### Local sign-in, journeys and the signed-in visual project
 
-The backend registers only `http://localhost:3000/auth/callback` locally, so these runs use port 3000 and nothing else may hold it (`lsof -i :3000`). Start the backend with its development sign-in (`aspire run --apphost src/AriadnevFeed.AppHost/AriadnevFeed.AppHost.csproj -- --github-stand-in`, with `ARIADNEV_WEB_CLIENT_SECRET` exported silently as its README says), put the secret into `.dev.vars` as `OIDC_CLIENT_SECRET` through the vault (never print it), and use Chromium.
+The backend registers only `http://localhost:3000/auth/callback` locally, so these runs use port 3000 and nothing else may hold it (`lsof -i :3000`). Start the backend with its development sign-in (`aspire run --apphost src/AriadnevFeed.AppHost/AriadnevFeed.AppHost.csproj -- --github-stand-in`, with `ARIADNEV_WEB_CLIENT_SECRET` exported silently as its README says), put the secret into `.dev.vars` as `OIDC_CLIENT_SECRET` through the vault (never print it), and use Chromium. The preview Worker reads its settings from `.dev.vars` only; variables exported in the shell do not reach it, and sign-in then stays disabled. So `.dev.vars` also holds `API_BASE_URL=http://localhost:18081`, `PUBLIC_ORIGIN=http://localhost:3000`, `OIDC_ISSUER=http://localhost:18081/v1/` and `OIDC_CLIENT_ID=ariadnev-feed-web`, one per line.
 
 ```bash
-export API_BASE_URL=http://localhost:18081 PUBLIC_ORIGIN=http://localhost:3000 OIDC_ISSUER=http://localhost:18081/v1/ OIDC_CLIENT_ID=ariadnev-feed-web
 E2E_PORT=3000 PROTOTYPE_PORT=4139 pnpm playwright test tests/e2e/journey tests/e2e/auth-flow   # feed, sign-in, sign-out and the security checks
 E2E_PORT=3000 PROTOTYPE_PORT=4139 pnpm playwright test --project=signed-in-visual              # signs in first, then runs the checks in tests/e2e/signed-in
 ```
