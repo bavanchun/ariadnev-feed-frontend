@@ -1,4 +1,5 @@
 import { defineConfig, devices } from "@playwright/test";
+import { memberState } from "./tests/e2e/support/session-states";
 
 const port = Number(process.env.E2E_PORT ?? 4173);
 const prototypePort = Number(process.env.PROTOTYPE_PORT ?? 4174);
@@ -8,7 +9,11 @@ const prototypePort = Number(process.env.PROTOTYPE_PORT ?? 4174);
 const signedIn =
 	process.env.E2E_SIGNED_IN === "1" ||
 	process.argv.some((argument) => argument.includes("signed-in-visual"));
-const memberState = process.env.E2E_MEMBER_STATE ?? process.env.E2E_ADMIN_STATE;
+// A ready-made session file for an account replaces its sign-in setup.
+const setupsToRun = [
+	...(process.env.E2E_MEMBER_STATE ? [] : ["development member"]),
+	...(process.env.E2E_ADMIN_STATE ? [] : ["development admin"]),
+];
 
 // The journeys and the sign-in flow need a local backend with the development sign-in, which CI
 // does not have, so they exist only when asked for by path or with E2E_BACKEND=1.
@@ -105,14 +110,16 @@ export default defineConfig({
 					},
 				]
 			: []),
-		// Signs in once through the development sign-in and writes the state the signed-in
-		// project uses; E2E_MEMBER_STATE points at a ready-made file instead and skips it.
-		...(signedIn && !memberState
+		// Signs in through the development sign-in as the member and as the admin and writes the
+		// states the signed-in project uses (`tests/e2e/support/session-states.ts`). The project
+		// runs as the member; `admin.visual.spec.ts` switches to the admin state itself.
+		...(signedIn && setupsToRun.length > 0
 			? [
 					{
 						name: "signed-in-setup",
 						use: { ...devices["Desktop Chrome"] },
 						testMatch: "**/support/sign-in.setup.ts",
+						grep: new RegExp(setupsToRun.join("|")),
 					},
 				]
 			: []),
@@ -122,9 +129,11 @@ export default defineConfig({
 						name: "signed-in-visual",
 						use: {
 							...devices["Desktop Chrome"],
-							storageState: memberState ?? ".auth/member.json",
+							storageState: memberState,
 						},
-						...(memberState ? {} : { dependencies: ["signed-in-setup"] }),
+						...(setupsToRun.length > 0
+							? { dependencies: ["signed-in-setup"] }
+							: {}),
 						testMatch: "**/signed-in/**/*.spec.ts",
 					},
 				]
