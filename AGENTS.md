@@ -46,7 +46,7 @@ Run them with the Node version in `.nvmrc`; pnpm switches to the version pinned 
 | `src/lib/api/generated/`    | Orval client and Zod schemas; generated, never edited by hand                                                                                                          |
 | `openapi/`                  | The committed contract `v1.json` and `SOURCE` (origin and SHA-256)                                                                                                     |
 | `prototypes/`               | Design prototypes; never imported from `src/`                                                                                                                          |
-| `scripts/`                  | `api-sync.sh`, `check-packages.sh`, `serve-prototype.mjs`                                                                                                              |
+| `scripts/`                  | `api-sync.sh`, `check-packages.sh`, `serve-prototype.mjs`, `measure-first-load.mjs`                                                                                    |
 | `tests/unit/`, `tests/e2e/` | Vitest, Playwright; helpers in `tests/e2e/support/`; `journey/`, `auth-flow/`, `signed-in/` need the local backend (or, for `signed-in/`, a state file); CI skips them |
 | `.policy/`                  | Generated shared policy bundle; never edit it                                                                                                                          |
 
