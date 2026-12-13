@@ -63,6 +63,7 @@ function ApiScreen<F extends Feature>({
 	current,
 	breadcrumbs,
 	params,
+	width,
 }: {
 	feature: F;
 	unavailable: ReactNode;
@@ -75,9 +76,12 @@ function ApiScreen<F extends Feature>({
 	current?: string;
 	breadcrumbs?: Parameters<typeof AccountPage>[0]["breadcrumbs"];
 	params?: unknown;
+	/** The content width of the screen's frame; `narrow` where the populated screen is narrow. */
+	width?: Parameters<typeof AccountPage>[0]["width"];
 }) {
 	const framed = (
 		<AccountPage
+			width={width}
 			title={title}
 			lead={lead}
 			actions={actions}
@@ -164,6 +168,7 @@ export function ImportStarsScreen() {
 		<ApiScreen
 			nav={false}
 			feature="savedItems"
+			width="narrow"
 			title={m.common_route_import_stars()}
 			lead={m.account_import_lead()}
 			breadcrumbs={[
