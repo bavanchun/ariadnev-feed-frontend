@@ -102,3 +102,13 @@ export function rowsThatFit(
 ) {
 	return Math.max(min, Math.min(max, Math.floor((height + 1) / rowHeight)));
 }
+
+/**
+ * The height of a tile's content area on `rows` grid rows at the reference size, a 16px root:
+ * rows of 5.5rem with the 12px gap between them, less the tile's chrome (16px of padding at the
+ * top and bottom, the 28px heading and the 12px gap under it). The server has no layout to
+ * measure, so it draws a tile's rows for this height.
+ */
+export function nominalContentHeight(rows: number) {
+	return rows * 88 + (rows - 1) * 12 - 72;
+}

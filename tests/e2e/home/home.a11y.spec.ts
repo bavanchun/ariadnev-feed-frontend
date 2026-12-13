@@ -1,6 +1,7 @@
 import { test } from "@playwright/test";
 import { expectNoAxeViolations } from "../support/axe";
 import { waitForHydration } from "../support/hydration";
+import { readyKitScreen } from "../support/kit-screen";
 import { openKitBoard } from "./support";
 
 // The kit's bento section is the board's test bed; both modes in both themes.
@@ -45,6 +46,8 @@ for (const theme of ["dark", "light"] as const) {
 			]);
 			await page.goto("/kit/screens/home");
 			await waitForHydration(page);
+			// The kit screen loads lazily and hydrates after the page; a click before then is lost.
+			await page.locator(readyKitScreen).waitFor({ state: "attached" });
 			await page
 				.locator("[data-screen-region] .bento-tile .tile-content > *")
 				.first()

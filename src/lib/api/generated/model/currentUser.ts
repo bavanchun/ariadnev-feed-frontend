@@ -13,5 +13,6 @@ export interface CurrentUser {
   githubLogin: string;
   /** @nullable */
   avatarUrl: string | null;
+  roles: string[];
   _links: CurrentUserLinks;
 }
