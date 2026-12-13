@@ -6,11 +6,23 @@
  * OpenAPI spec version: 1.0.0
  */
 
-export * from './_resourceEmbedded.ts';
-export * from './_resourceTemplates.ts';
+export * from './_rootResourceEmbedded.ts';
+export * from './_rootResourceTemplates.ts';
+export * from './currentUser.ts';
+export * from './currentUserLinks.ts';
+export * from './feedItem.ts';
+export * from './feedItemCollection.ts';
+export * from './feedItemCollectionEmbedded.ts';
+export * from './feedItemCollectionLinks.ts';
+export * from './feedItemEmbedded.ts';
+export * from './feedItemLanguage.ts';
+export * from './feedItemLinks.ts';
+export * from './feedSource.ts';
+export * from './feedSourceLinks.ts';
 export * from './link.ts';
+export * from './listFeedItemsParams.ts';
 export * from './problemDetails.ts';
-export * from './resource.ts';
 export * from './rootLinks.ts';
+export * from './rootResource.ts';
 export * from './template.ts';
 export * from './templateProperty.ts';

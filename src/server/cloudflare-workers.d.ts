@@ -47,6 +47,9 @@ declare module "cloudflare:workers" {
 
 	export const env: Cloudflare.Env;
 
+	/** Keeps the request's work running after the response has been sent. */
+	export function waitUntil(promise: Promise<unknown>): void;
+
 	export type { DurableObjectNamespace };
 }
 

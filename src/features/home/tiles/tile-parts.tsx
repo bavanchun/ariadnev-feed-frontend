@@ -35,7 +35,7 @@ export function useAgo() {
 }
 
 /** The page a feed item opens. */
-export const itemHref = (id: string) => `/feed?item=${encodeURIComponent(id)}`;
+export const itemHref = (id: string) => `/feed/${encodeURIComponent(id)}`;
 
 /**
  * Story rows: source, language and age over the title. Titles get two lines on wide tiles and on

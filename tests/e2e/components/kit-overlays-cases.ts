@@ -1,4 +1,5 @@
 import { type Page, test } from "@playwright/test";
+import { duration } from "#/lib/motion/tokens";
 import {
 	compareWithPrototype,
 	type Mask,
@@ -99,7 +100,7 @@ ${noStaticBlur}`,
  */
 const viewportOnly =
 	"html, body { height: 100% !important; overflow: hidden !important; }";
-const hideBehind = {
+export const hideBehind = {
 	product: `.app, .kit-frame { display: none !important; }\n${viewportOnly}`,
 	prototype: `#av-root { display: none !important; }\n${viewportOnly}`,
 };
@@ -182,11 +183,24 @@ export function registerOverlayCases(cases: Case[]) {
 										}
 									});
 								}
+								// A toast leaves on its own timer (4.2 s, 6.5 s with an action), and the two
+								// sides are driven by separate clicks, so a late capture would see them in
+								// different phases of leaving. Both pages get a paused clock once they have
+								// loaded; the toasts' timers then never fire, and the clock runs forward only
+								// through the enter transition and the transition that moves the earlier toasts
+								// up (two of the same length), far short of the dismiss timers.
+								const timed =
+									layer.id === "toasts" || layer.id === "toast-error";
+								if (timed) {
+									await target.clock.install();
+									await target.clock.pauseAt(new Date(Date.now() + 1000));
+								}
 								await layer.open(target, text);
 								await target
 									.locator(layer.visible[side])
 									.first()
 									.waitFor({ state: "visible" });
+								if (timed) await target.clock.runFor(duration[3] * 2);
 								// The layer has finished entering: its longest transition is the dialog's.
 								await target.waitForTimeout(700);
 								if (after(side)) {

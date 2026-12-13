@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { SignInPage, validateAuthSearch } from "#/features/auth/auth-pages";
+import { SignInPage } from "#/features/auth/auth-pages";
+import { validateAuthSearch } from "#/features/auth/auth-search";
 
 export const Route = createFileRoute("/_bare/sign-in")({
 	validateSearch: validateAuthSearch,

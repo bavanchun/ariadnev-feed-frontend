@@ -34,6 +34,7 @@ export function HomeTile({
 	return (
 		<FeatureScreen
 			feature={tileFeatures[id]}
+			params={{ tile: id }}
 			loading="list"
 			unavailable={unavailable}
 			render={(view) =>

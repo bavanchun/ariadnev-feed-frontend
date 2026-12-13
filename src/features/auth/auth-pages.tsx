@@ -8,6 +8,7 @@ import { EmptyState } from "#/components/ui/states/empty-state";
 import { ButtonLink } from "#/features/landing/button-link";
 import { m } from "#/i18n/paraglide/messages.js";
 import { AuthFrame, AuthHead } from "./auth-frame";
+import type { AuthSearch } from "./auth-search";
 import { ProviderOptions, SignInErrorBanner } from "./provider-options";
 import { SignInAside } from "./sign-in-aside";
 import { withReturn } from "./sign-in-card";
@@ -18,21 +19,6 @@ function destinationName(returnTo: string): string {
 	const path = returnTo.split(/[?#]/)[0] ?? returnTo;
 	const route = findRoute(path);
 	return route ? routeTitle(route) : path;
-}
-
-export type AuthSearch = { return?: string; error?: string; token?: string };
-
-/** Reads the address's query into what the auth pages use; anything else is dropped. */
-export function validateAuthSearch(
-	search: Record<string, unknown>,
-): AuthSearch {
-	const text = (value: unknown) =>
-		typeof value === "string" && value ? value : undefined;
-	return {
-		return: text(search.return),
-		error: text(search.error),
-		token: text(search.token),
-	};
 }
 
 export function SignInPage({ search }: { search: AuthSearch }) {

@@ -5,8 +5,9 @@ import { Icon } from "#/components/icon/icon";
 import { Button } from "#/components/ui/actions/button";
 import { Badge } from "#/components/ui/display/badge";
 import { m } from "#/i18n/paraglide/messages.js";
-import { getLocale, setLocale } from "#/i18n/paraglide/runtime.js";
+import { getLocale } from "#/i18n/paraglide/runtime.js";
 import { number, relative } from "#/lib/format";
+import { switchLocale } from "#/lib/locale/switch-locale";
 import { ButtonLink } from "./button-link";
 import type { FeedPreviewView } from "./model";
 import "./landing.css";
@@ -35,7 +36,7 @@ export function FeedPreviewList({ view }: { view: FeedPreviewView }) {
 					<AppLink
 						className="wl-item__title"
 						lang={item.lang}
-						href={`/feed?item=${item.id}`}
+						href={`/feed/${encodeURIComponent(item.id)}`}
 					>
 						{item.title}
 					</AppLink>
@@ -101,7 +102,7 @@ export function FeedSection({ preview }: { preview: ReactNode }) {
 							variant="ghost"
 							iconStart="language"
 							lang={otherLocale}
-							onClick={() => setLocale(otherLocale)}
+							onClick={() => switchLocale(otherLocale)}
 						>
 							{m.landing_feed_switch()}
 						</Button>

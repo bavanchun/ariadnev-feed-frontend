@@ -87,6 +87,54 @@ const features = {
 		name: m.ui_display_unavailable_tile_live_name,
 		does: m.ui_display_unavailable_tile_live_does,
 	},
+	importStars: {
+		name: m.ui_display_unavailable_import_stars_name,
+		does: m.ui_display_unavailable_import_stars_does,
+	},
+	aiKeys: {
+		name: m.ui_display_unavailable_ai_keys_name,
+		does: m.ui_display_unavailable_ai_keys_does,
+	},
+	privacy: {
+		name: m.ui_display_unavailable_privacy_name,
+		does: m.ui_display_unavailable_privacy_does,
+	},
+	profile: {
+		name: m.ui_display_unavailable_profile_name,
+		does: m.ui_display_unavailable_profile_does,
+	},
+	adminOverview: {
+		name: m.ui_display_unavailable_admin_overview_name,
+		does: m.ui_display_unavailable_admin_overview_does,
+	},
+	adminSources: {
+		name: m.ui_display_unavailable_admin_sources_name,
+		does: m.ui_display_unavailable_admin_sources_does,
+	},
+	adminModeration: {
+		name: m.ui_display_unavailable_admin_moderation_name,
+		does: m.ui_display_unavailable_admin_moderation_does,
+	},
+	adminUsers: {
+		name: m.ui_display_unavailable_admin_users_name,
+		does: m.ui_display_unavailable_admin_users_does,
+	},
+	adminDigests: {
+		name: m.ui_display_unavailable_admin_digests_name,
+		does: m.ui_display_unavailable_admin_digests_does,
+	},
+	adminIngestion: {
+		name: m.ui_display_unavailable_admin_ingestion_name,
+		does: m.ui_display_unavailable_admin_ingestion_does,
+	},
+	adminApi: {
+		name: m.ui_display_unavailable_admin_api_name,
+		does: m.ui_display_unavailable_admin_api_does,
+	},
+	adminAudit: {
+		name: m.ui_display_unavailable_admin_audit_name,
+		does: m.ui_display_unavailable_admin_audit_does,
+	},
 } as const;
 
 export type UnavailableFeature = keyof typeof features;

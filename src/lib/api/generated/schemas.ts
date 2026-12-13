@@ -18,6 +18,24 @@ export const GetRootResponse = zod.object({
   "templated": zod.boolean().optional(),
   "title": zod.string().optional(),
   "type": zod.string().optional()
+}),
+  "feedItems": zod.object({
+  "href": zod.string(),
+  "templated": zod.boolean().optional(),
+  "title": zod.string().optional(),
+  "type": zod.string().optional()
+}),
+  "me": zod.object({
+  "href": zod.string(),
+  "templated": zod.boolean().optional(),
+  "title": zod.string().optional(),
+  "type": zod.string().optional()
+}),
+  "openidConfiguration": zod.object({
+  "href": zod.string(),
+  "templated": zod.boolean().optional(),
+  "title": zod.string().optional(),
+  "type": zod.string().optional()
 })
 }),
   "_embedded": zod.record(zod.string(), zod.unknown()).nullish(),
@@ -29,4 +47,161 @@ export const GetRootResponse = zod.object({
   "required": zod.boolean()
 }))
 })).nullish()
+})
+
+
+/**
+ * Returns a page of feed items ordered newest first by listing time and identifier, paginated with an opaque cursor.
+ * @summary List feed items
+ */
+export const listFeedItemsQueryCursorMax = 200;
+
+export const listFeedItemsQueryLimitDefault = 20;
+export const listFeedItemsQueryLimitMax = 50;
+
+
+
+export const ListFeedItemsQueryParams = zod.object({
+  "cursor": zod.string().max(listFeedItemsQueryCursorMax).optional().describe('Opaque pagination cursor returned by a previous page\'s next link.'),
+  "limit": zod.int().min(1).max(listFeedItemsQueryLimitMax).default(listFeedItemsQueryLimitDefault).describe('Maximum number of feed items to return (1 to 50, default 20).')
+})
+
+export const listFeedItemsResponsePageSizeMax = 50;
+
+
+
+export const ListFeedItemsResponse = zod.object({
+  "pageSize": zod.int().min(1).max(listFeedItemsResponsePageSizeMax),
+  "_links": zod.object({
+  "self": zod.object({
+  "href": zod.string(),
+  "templated": zod.boolean().optional(),
+  "title": zod.string().optional(),
+  "type": zod.string().optional()
+}),
+  "next": zod.object({
+  "href": zod.string(),
+  "templated": zod.boolean().optional(),
+  "title": zod.string().optional(),
+  "type": zod.string().optional()
+}).optional()
+}),
+  "_embedded": zod.object({
+  "items": zod.array(zod.object({
+  "id": zod.uuid(),
+  "title": zod.string(),
+  "excerpt": zod.string().nullable(),
+  "language": zod.enum(['vi', 'en']),
+  "publishedAt": zod.iso.datetime({"offset":true}).nullable(),
+  "listedAt": zod.iso.datetime({"offset":true}),
+  "_links": zod.object({
+  "self": zod.object({
+  "href": zod.string(),
+  "templated": zod.boolean().optional(),
+  "title": zod.string().optional(),
+  "type": zod.string().optional()
+}),
+  "original": zod.object({
+  "href": zod.string(),
+  "templated": zod.boolean().optional(),
+  "title": zod.string().optional(),
+  "type": zod.string().optional()
+}),
+  "collection": zod.object({
+  "href": zod.string(),
+  "templated": zod.boolean().optional(),
+  "title": zod.string().optional(),
+  "type": zod.string().optional()
+})
+}),
+  "_embedded": zod.object({
+  "source": zod.object({
+  "id": zod.uuid(),
+  "name": zod.string(),
+  "siteUrl": zod.string(),
+  "_links": zod.object({
+  "site": zod.object({
+  "href": zod.string(),
+  "templated": zod.boolean().optional(),
+  "title": zod.string().optional(),
+  "type": zod.string().optional()
+})
+})
+})
+})
+}))
+})
+})
+
+
+/**
+ * Returns a single feed item with its embedded source and links to the original article and collection.
+ * @summary Get a feed item
+ */
+export const GetFeedItemParams = zod.object({
+  "id": zod.uuid().describe('Unique identifier of the feed item (UUID v7).')
+})
+
+export const GetFeedItemResponse = zod.object({
+  "id": zod.uuid(),
+  "title": zod.string(),
+  "excerpt": zod.string().nullable(),
+  "language": zod.enum(['vi', 'en']),
+  "publishedAt": zod.iso.datetime({"offset":true}).nullable(),
+  "listedAt": zod.iso.datetime({"offset":true}),
+  "_links": zod.object({
+  "self": zod.object({
+  "href": zod.string(),
+  "templated": zod.boolean().optional(),
+  "title": zod.string().optional(),
+  "type": zod.string().optional()
+}),
+  "original": zod.object({
+  "href": zod.string(),
+  "templated": zod.boolean().optional(),
+  "title": zod.string().optional(),
+  "type": zod.string().optional()
+}),
+  "collection": zod.object({
+  "href": zod.string(),
+  "templated": zod.boolean().optional(),
+  "title": zod.string().optional(),
+  "type": zod.string().optional()
+})
+}),
+  "_embedded": zod.object({
+  "source": zod.object({
+  "id": zod.uuid(),
+  "name": zod.string(),
+  "siteUrl": zod.string(),
+  "_links": zod.object({
+  "site": zod.object({
+  "href": zod.string(),
+  "templated": zod.boolean().optional(),
+  "title": zod.string().optional(),
+  "type": zod.string().optional()
+})
+})
+})
+})
+})
+
+
+/**
+ * Returns the profile of the authenticated member associated with the bearer access token.
+ * @summary Current authenticated user
+ */
+export const GetCurrentUserResponse = zod.object({
+  "id": zod.uuid(),
+  "displayName": zod.string(),
+  "githubLogin": zod.string(),
+  "avatarUrl": zod.string().nullable(),
+  "_links": zod.object({
+  "self": zod.object({
+  "href": zod.string(),
+  "templated": zod.boolean().optional(),
+  "title": zod.string().optional(),
+  "type": zod.string().optional()
+})
+})
 })

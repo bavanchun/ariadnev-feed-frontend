@@ -6,20 +6,29 @@
  * OpenAPI spec version: 1.0.0
  */
 import type {
+  CurrentUser,
+  FeedItem,
+  FeedItemCollection,
+  ListFeedItemsParams,
   ProblemDetails,
-  Resource
+  RootResource
 } from '../model';
 
 import { apiFetch } from '../../client.ts';
 
 export type getRootResponse200ApplicationPrsHalFormsJson = {
-  data: Resource
+  data: RootResource
   status: 200
 }
 
 export type getRootResponse200ApplicationHalJson = {
-  data: Resource
+  data: RootResource
   status: 200
+}
+
+export type getRootResponse304 = {
+  data: void
+  status: 304
 }
 
 export type getRootResponse400 = {
@@ -32,6 +41,11 @@ export type getRootResponse406 = {
   status: 406
 }
 
+export type getRootResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
 export type getRootResponse500 = {
   data: ProblemDetails
   status: 500
@@ -40,7 +54,7 @@ export type getRootResponse500 = {
 export type getRootResponseSuccess = (getRootResponse200ApplicationPrsHalFormsJson | getRootResponse200ApplicationHalJson) & {
   headers: Headers;
 };
-export type getRootResponseError = (getRootResponse400 | getRootResponse406 | getRootResponse500) & {
+export type getRootResponseError = (getRootResponse304 | getRootResponse400 | getRootResponse406 | getRootResponse429 | getRootResponse500) & {
   headers: Headers;
 };
 
@@ -61,6 +75,230 @@ export const getGetRootUrl = () => {
 export const getRoot = async ( options?: RequestInit): Promise<getRootResponse> => {
 
   return apiFetch<getRootResponse>(getGetRootUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+export type listFeedItemsResponse200ApplicationPrsHalFormsJson = {
+  data: FeedItemCollection
+  status: 200
+}
+
+export type listFeedItemsResponse200ApplicationHalJson = {
+  data: FeedItemCollection
+  status: 200
+}
+
+export type listFeedItemsResponse304 = {
+  data: void
+  status: 304
+}
+
+export type listFeedItemsResponse400 = {
+  data: ProblemDetails
+  status: 400
+}
+
+export type listFeedItemsResponse406 = {
+  data: ProblemDetails
+  status: 406
+}
+
+export type listFeedItemsResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
+export type listFeedItemsResponse500 = {
+  data: ProblemDetails
+  status: 500
+}
+
+export type listFeedItemsResponseSuccess = (listFeedItemsResponse200ApplicationPrsHalFormsJson | listFeedItemsResponse200ApplicationHalJson) & {
+  headers: Headers;
+};
+export type listFeedItemsResponseError = (listFeedItemsResponse304 | listFeedItemsResponse400 | listFeedItemsResponse406 | listFeedItemsResponse429 | listFeedItemsResponse500) & {
+  headers: Headers;
+};
+
+export type listFeedItemsResponse = (listFeedItemsResponseSuccess | listFeedItemsResponseError)
+
+export const getListFeedItemsUrl = (params?: ListFeedItemsParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/v1/feed/items?${stringifiedParams}` : `/v1/feed/items`
+}
+
+/**
+ * Returns a page of feed items ordered newest first by listing time and identifier, paginated with an opaque cursor.
+ * @summary List feed items
+ */
+export const listFeedItems = async (params?: ListFeedItemsParams, options?: RequestInit): Promise<listFeedItemsResponse> => {
+
+  return apiFetch<listFeedItemsResponse>(getListFeedItemsUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+export type getFeedItemResponse200ApplicationPrsHalFormsJson = {
+  data: FeedItem
+  status: 200
+}
+
+export type getFeedItemResponse200ApplicationHalJson = {
+  data: FeedItem
+  status: 200
+}
+
+export type getFeedItemResponse304 = {
+  data: void
+  status: 304
+}
+
+export type getFeedItemResponse400 = {
+  data: ProblemDetails
+  status: 400
+}
+
+export type getFeedItemResponse404 = {
+  data: ProblemDetails
+  status: 404
+}
+
+export type getFeedItemResponse406 = {
+  data: ProblemDetails
+  status: 406
+}
+
+export type getFeedItemResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
+export type getFeedItemResponse500 = {
+  data: ProblemDetails
+  status: 500
+}
+
+export type getFeedItemResponseSuccess = (getFeedItemResponse200ApplicationPrsHalFormsJson | getFeedItemResponse200ApplicationHalJson) & {
+  headers: Headers;
+};
+export type getFeedItemResponseError = (getFeedItemResponse304 | getFeedItemResponse400 | getFeedItemResponse404 | getFeedItemResponse406 | getFeedItemResponse429 | getFeedItemResponse500) & {
+  headers: Headers;
+};
+
+export type getFeedItemResponse = (getFeedItemResponseSuccess | getFeedItemResponseError)
+
+export const getGetFeedItemUrl = (id: string,) => {
+
+
+
+
+  return `/v1/feed/items/${id}`
+}
+
+/**
+ * Returns a single feed item with its embedded source and links to the original article and collection.
+ * @summary Get a feed item
+ */
+export const getFeedItem = async (id: string, options?: RequestInit): Promise<getFeedItemResponse> => {
+
+  return apiFetch<getFeedItemResponse>(getGetFeedItemUrl(id),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+export type getCurrentUserResponse200ApplicationPrsHalFormsJson = {
+  data: CurrentUser
+  status: 200
+}
+
+export type getCurrentUserResponse200ApplicationHalJson = {
+  data: CurrentUser
+  status: 200
+}
+
+export type getCurrentUserResponse400 = {
+  data: ProblemDetails
+  status: 400
+}
+
+export type getCurrentUserResponse401 = {
+  data: ProblemDetails
+  status: 401
+}
+
+export type getCurrentUserResponse403 = {
+  data: ProblemDetails
+  status: 403
+}
+
+export type getCurrentUserResponse406 = {
+  data: ProblemDetails
+  status: 406
+}
+
+export type getCurrentUserResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
+export type getCurrentUserResponse500 = {
+  data: ProblemDetails
+  status: 500
+}
+
+export type getCurrentUserResponseSuccess = (getCurrentUserResponse200ApplicationPrsHalFormsJson | getCurrentUserResponse200ApplicationHalJson) & {
+  headers: Headers;
+};
+export type getCurrentUserResponseError = (getCurrentUserResponse400 | getCurrentUserResponse401 | getCurrentUserResponse403 | getCurrentUserResponse406 | getCurrentUserResponse429 | getCurrentUserResponse500) & {
+  headers: Headers;
+};
+
+export type getCurrentUserResponse = (getCurrentUserResponseSuccess | getCurrentUserResponseError)
+
+export const getGetCurrentUserUrl = () => {
+
+
+
+
+  return `/v1/me`
+}
+
+/**
+ * Returns the profile of the authenticated member associated with the bearer access token.
+ * @summary Current authenticated user
+ */
+export const getCurrentUser = async ( options?: RequestInit): Promise<getCurrentUserResponse> => {
+
+  return apiFetch<getCurrentUserResponse>(getGetCurrentUserUrl(),
   {
     ...options,
     method: 'GET'

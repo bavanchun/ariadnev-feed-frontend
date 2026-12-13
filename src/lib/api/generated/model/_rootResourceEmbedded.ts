@@ -5,9 +5,9 @@
  * Hypermedia API for AriadnevFeed.
  * OpenAPI spec version: 1.0.0
  */
-import type { Resource } from './resource.ts';
+import type { RootResource } from './rootResource.ts';
 
 /**
  * @nullable
  */
-export type _ResourceEmbedded = null | {[key: string]: Resource};
+export type _RootResourceEmbedded = null | {[key: string]: RootResource};

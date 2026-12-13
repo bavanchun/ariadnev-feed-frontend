@@ -5,9 +5,10 @@
  * Hypermedia API for AriadnevFeed.
  * OpenAPI spec version: 1.0.0
  */
-import type { Template } from './template.ts';
+import type { Link } from './link.ts';
 
-/**
- * @nullable
- */
-export type _ResourceTemplates = null | {[key: string]: Template};
+export interface FeedItemLinks {
+  self: Link;
+  original: Link;
+  collection: Link;
+}

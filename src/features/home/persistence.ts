@@ -1,9 +1,12 @@
 import { type LayoutTile, migrateStoredLayout } from "#/components/bento/model";
 import { homeCatalogue } from "./catalogue";
 
+/** Every device key of a saved layout starts with this. */
+export const layoutKeyPrefix = "av-home-layout:";
+
 /** The device key of a member's layout; `scope` is the member's id once sessions carry one. */
 export function layoutStorageKey(scope?: string): string {
-	return scope ? `av-home-layout:v1:${scope}` : "av-home-layout:v1";
+	return scope ? `${layoutKeyPrefix}v1:${scope}` : `${layoutKeyPrefix}v1`;
 }
 
 /** Storage can be missing or blocked (private windows, site settings), so every use is guarded. */

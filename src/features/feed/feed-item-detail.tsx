@@ -2,7 +2,9 @@ import { AppLink } from "#/app/app-link";
 import { useNow } from "#/app/clock";
 import { Page, PageHeader } from "#/app/shell/page-header";
 import { Morph, useMorph } from "#/app/transitions/morph";
+import { Icon } from "#/components/icon/icon";
 import { Button } from "#/components/ui/actions";
+import { buttonVariants } from "#/components/ui/actions/button-variants";
 import { Card } from "#/components/ui/display/card";
 import { m } from "#/i18n/paraglide/messages.js";
 import { number, relative } from "#/lib/format";
@@ -50,19 +52,17 @@ export function FeedItemDetail({
 					</span>
 				}
 				actions={
-					<Button
-						variant="primary"
-						iconEnd="external-link"
-						render={
-							<a
-								href={item.originalUrl}
-								target="_blank"
-								rel="noopener noreferrer"
-							/>
-						}
+					// A real link, not `Button`'s anchor: that one is given the button role, and this
+					// control leaves the app, so a reader must hear a link.
+					<a
+						href={item.originalUrl}
+						target="_blank"
+						rel="noopener noreferrer"
+						className={buttonVariants({ variant: "primary" })}
 					>
 						{m.core_feed_open_original()}
-					</Button>
+						<Icon name="external-link" size={16} />
+					</a>
 				}
 			/>
 			<Morph name={`feed-card-${item.id}`}>

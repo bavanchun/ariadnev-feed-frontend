@@ -1,6 +1,7 @@
 import { Segmented } from "#/components/ui/inputs/segmented";
 import { m } from "#/i18n/paraglide/messages.js";
-import { getLocale, type Locale, setLocale } from "#/i18n/paraglide/runtime.js";
+import { getLocale, type Locale } from "#/i18n/paraglide/runtime.js";
+import { switchLocale } from "#/lib/locale/switch-locale";
 
 /**
  * VI and EN. A button's accessible name has to contain its visible text, so each name starts
@@ -18,7 +19,7 @@ export function LocaleSwitch() {
 				{ value: "vi", label: "VI", ariaLabel: `VI, ${m.common_locale_vi()}` },
 				{ value: "en", label: "EN", ariaLabel: `EN, ${m.common_locale_en()}` },
 			]}
-			onValueChange={(next) => setLocale(next as Locale)}
+			onValueChange={(next) => switchLocale(next as Locale)}
 		/>
 	);
 }
