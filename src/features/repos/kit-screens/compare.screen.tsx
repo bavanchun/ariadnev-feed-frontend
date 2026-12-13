@@ -1,7 +1,8 @@
 import { useState } from "react";
 import type { KitScreenEntry } from "#/app/kit-screens/types";
 import { m } from "#/i18n/paraglide/messages.js";
-import { CompareScreen, maxCompared } from "../compare-screen";
+import { maxCompared } from "../compare-model";
+import { CompareScreen } from "../compare-screen";
 import {
 	compareFixtureTopThree,
 	compareFixtureView,
