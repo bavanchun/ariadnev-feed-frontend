@@ -1,12 +1,12 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { z } from "zod";
+import { z } from "zod/mini";
 import { FeatureScreen } from "#/app/feature-screen";
 import { CompareScreen, maxCompared } from "#/features/repos/compare-screen";
 import { CompareUnavailable } from "#/features/repos/compare-unavailable";
 
 /** The repositories to compare, as `owner/name` separated by commas; a bad value is dropped. */
 const compareSearchSchema = z.object({
-	ids: z.string().max(600).optional().catch(undefined),
+	ids: z.catch(z.optional(z.string().check(z.maxLength(600))), undefined),
 });
 
 export const Route = createFileRoute("/_app/compare")({

@@ -1,7 +1,7 @@
 ---
 
 source: AGENTS.md
-source_sha256: 810d062e3a7772f774bf7b345cb7b63091604c5670634441080fd839467e3d50
+source_sha256: 2d211bac011278f64ea93e79cdee513c5d313d088752e528ee8b6c68036ba27a
 ---
 
 # Frontend AriadnevFeed
@@ -52,7 +52,7 @@ Chạy bằng phiên bản Node trong `.nvmrc`; pnpm tự chuyển sang phiên b
 | `src/lib/api/generated/`    | Client Orval và schema Zod; do máy sinh, không sửa tay                                                                                                           |
 | `openapi/`                  | Hợp đồng `v1.json` đã commit và `SOURCE` (nguồn gốc và SHA-256)                                                                                                  |
 | `prototypes/`               | Prototype thiết kế; không bao giờ import từ `src/`                                                                                                               |
-| `scripts/`                  | `api-sync.sh`, `check-packages.sh`, `serve-prototype.mjs`                                                                                                        |
+| `scripts/`                  | `api-sync.sh`, `check-packages.sh`, `serve-prototype.mjs`, `measure-first-load.mjs`                                                                              |
 | `tests/unit/`, `tests/e2e/` | Vitest, Playwright; helper ở `tests/e2e/support/`; `journey/`, `auth-flow/`, `signed-in/` cần backend local (`signed-in/` có thể dùng tệp trạng thái); CI bỏ qua |
 | `.policy/`                  | Gói policy dùng chung do máy sinh; không sửa                                                                                                                     |
 
