@@ -6,7 +6,16 @@ export type GeometryPair = {
 	name: string;
 	prototype: string;
 	product: string;
+	/**
+	 * The parts of the box to compare, relative to the region; all four when left out. A pair
+	 * whose size follows its content (a header holding a person's data) names only the edges
+	 * the layout fixes.
+	 */
+	box?: readonly BoxKey[];
 };
+
+type BoxKey = "x" | "y" | "width" | "height";
+const allBoxKeys: readonly BoxKey[] = ["x", "y", "width", "height"];
 
 const styleProperties = [
 	"fontFamily",
@@ -111,7 +120,7 @@ export async function expectSameGeometry({
 		expected.forEach((want, index) => {
 			const got = actual[index] as Measured;
 			const label = `${pair.name}[${index}]`;
-			for (const key of ["x", "y", "width", "height"] as const) {
+			for (const key of pair.box ?? allBoxKeys) {
 				if (Math.abs(want.box[key] - got.box[key]) > 1) {
 					problems.push(
 						`${label} ${key}: prototype ${want.box[key].toFixed(2)}, product ${got.box[key].toFixed(2)}`,
