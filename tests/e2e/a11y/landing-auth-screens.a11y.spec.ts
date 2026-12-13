@@ -1,5 +1,6 @@
 import { test } from "@playwright/test";
 import { expectNoAxeViolations } from "../support/axe";
+import { readyKitScreen } from "../support/kit-screen";
 
 const entries = [
 	["landing", ".wl-h1"],
@@ -22,7 +23,7 @@ for (const theme of ["dark", "light"] as const) {
 				{ name: "av-theme", value: theme, url: baseURL as string },
 			]);
 			await page.goto(`/kit/screens/${id}`);
-			await page.locator(ready).first().waitFor();
+			await page.locator(`${readyKitScreen} ${ready}`).first().waitFor();
 			await page.evaluate(() => document.fonts.ready);
 			await expectNoAxeViolations(page);
 		});
