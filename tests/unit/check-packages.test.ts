@@ -2,66 +2,37 @@ import { spawnSync } from "node:child_process";
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { delimiter, join } from "node:path";
-import { afterAll, beforeAll, expect, test } from "vitest";
+import { expect, test } from "vitest";
+import {
+	findViolations,
+	type PackageRecord,
+	type PolicyLists,
+} from "../../scripts/package-policy.ts";
 
-let fixture: string;
-
-beforeAll(() => {
-	fixture = mkdtempSync(join(tmpdir(), "package-licences-"));
-	writeFileSync(
-		join(fixture, "pnpm"),
-		`#!/bin/sh
-case "$*" in
-  "licenses list --json") printf '%s\\n' "$LICENCE_REPORT" ;;
-  "licenses list --prod --json") printf '%s\\n' "$PROD_LICENCE_REPORT" ;;
-  *) exit 2 ;;
-esac
-`,
-		{ mode: 0o755 },
-	);
-	writeFileSync(
-		join(fixture, "licences-allowed.txt"),
-		`[library]
-MIT
-Apache-2.0
-Apache-2.0 WITH LLVM-exception
-GPL-3.0-only WITH LLVM-exception
-Apache-2.0 WITH Classpath-exception-2.0
-BUSL-1.1
-BUSL-1.1+
-Apache-2.0 WITH Commons-Clause
-[standalone]
-MIT
-Apache-2.0
-GPL-3.0-only
-LLVM-exception
-`,
-	);
-	writeFileSync(
-		join(fixture, "licences-denied.txt"),
-		"BUSL-1.1\nClasspath-exception-2.0\nCommons-Clause\n",
-	);
-	writeFileSync(join(fixture, "packages-denied.txt"), "[npm]\n");
-});
-
-afterAll(() => {
-	rmSync(fixture, { recursive: true, force: true });
-});
+// The rules are exercised in-process; one case below runs the whole script to
+// prove the shell wiring (policy file sections, pnpm reports, tiers, exit code).
+const lists: PolicyLists = {
+	library: [
+		"MIT",
+		"Apache-2.0",
+		"Apache-2.0 WITH LLVM-exception",
+		"GPL-3.0-only WITH LLVM-exception",
+		"Apache-2.0 WITH Classpath-exception-2.0",
+		"BUSL-1.1",
+		"BUSL-1.1+",
+		"Apache-2.0 WITH Commons-Clause",
+	],
+	standalone: ["MIT", "Apache-2.0", "GPL-3.0-only", "LLVM-exception"],
+	deniedNames: [],
+	deniedLicences: ["BUSL-1.1", "Classpath-exception-2.0", "Commons-Clause"],
+};
 
 function checkLicence(expression: string, production = true) {
-	const report = JSON.stringify({
-		[expression]: [{ name: "example-package", versions: ["1.0.0"] }],
-	});
-	return spawnSync("bash", ["scripts/check-packages.sh"], {
-		encoding: "utf8",
-		env: {
-			...process.env,
-			PATH: [fixture, process.env.PATH].join(delimiter),
-			POLICY_DIR: fixture,
-			LICENCE_REPORT: report,
-			PROD_LICENCE_REPORT: production ? report : "{}",
-		},
-	});
+	return findViolations(
+		[{ name: "example-package", licence: expression, versions: ["1.0.0"] }],
+		new Set(production ? ["example-package@1.0.0"] : []),
+		lists,
+	);
 }
 
 test.each([
@@ -75,9 +46,7 @@ test.each([
 	"apache-2.0 WITH llvm-exception",
 	"MIT OR Apache-2.0 WITH Classpath-exception-2.0",
 ])("accepts %s when the chosen terms are allowed", (expression) => {
-	const result = checkLicence(expression);
-	expect(result.status, result.stderr).toBe(0);
-	expect(result.stdout).toContain("1 resolved packages pass");
+	expect(checkLicence(expression)).toEqual([]);
 });
 
 test.each([
@@ -107,75 +76,119 @@ test.each([
 	"MIT WITH",
 	"MIT Apache-2.0",
 ])("rejects %j when the terms are unapproved or invalid", (expression) => {
-	const result = checkLicence(expression);
-	expect(result.status, result.stderr).toBe(1);
-	expect(result.stderr).toContain(
+	expect(checkLicence(expression)).toEqual([
 		`example-package@1.0.0: licence ${expression} is not on the library list`,
-	);
+	]);
 });
 
 test("uses the standalone list only for development dependencies", () => {
-	const result = checkLicence("GPL-3.0-only", false);
-	expect(result.status, result.stderr).toBe(0);
+	expect(checkLicence("GPL-3.0-only", false)).toEqual([]);
 });
 
 test("a bare exception entry cannot approve a WITH combination", () => {
-	const result = checkLicence("Apache-2.0 WITH LLVM-exception", false);
-	expect(result.status, result.stderr).toBe(1);
-	expect(result.stderr).toContain("is not on the standalone list");
+	expect(checkLicence("Apache-2.0 WITH LLVM-exception", false)).toEqual([
+		"example-package@1.0.0: licence Apache-2.0 WITH LLVM-exception is not on the standalone list",
+	]);
 });
 
-function checkVersions(
-	all: Record<string, { name: string; versions: string[] }[]>,
-	prod: Record<string, { name: string; versions: string[] }[]>,
-) {
-	return spawnSync("bash", ["scripts/check-packages.sh"], {
-		encoding: "utf8",
-		env: {
-			...process.env,
-			PATH: [fixture, process.env.PATH].join(delimiter),
-			POLICY_DIR: fixture,
-			LICENCE_REPORT: JSON.stringify(all),
-			PROD_LICENCE_REPORT: JSON.stringify(prod),
-		},
-	});
-}
+const sharedAcrossTiers: PackageRecord[] = [
+	{ name: "shared", licence: "MIT", versions: ["5.1.1"] },
+	{ name: "shared", licence: "GPL-3.0-only", versions: ["11.5.3"] },
+];
 
 test("holds a name to the tier of each version: a development-only version may use a standalone licence", () => {
-	const result = checkVersions(
-		{
-			MIT: [{ name: "shared", versions: ["5.1.1"] }],
-			"GPL-3.0-only": [{ name: "shared", versions: ["11.5.3"] }],
-		},
-		{ MIT: [{ name: "shared", versions: ["5.1.1"] }] },
-	);
-	expect(result.status, result.stderr).toBe(0);
+	expect(
+		findViolations(sharedAcrossTiers, new Set(["shared@5.1.1"]), lists),
+	).toEqual([]);
 });
 
 test("fails a standalone-only licence once that version is also in production", () => {
-	const result = checkVersions(
-		{
-			MIT: [{ name: "shared", versions: ["5.1.1"] }],
-			"GPL-3.0-only": [{ name: "shared", versions: ["11.5.3"] }],
-		},
-		{
-			MIT: [{ name: "shared", versions: ["5.1.1"] }],
-			"GPL-3.0-only": [{ name: "shared", versions: ["11.5.3"] }],
-		},
-	);
-	expect(result.status, result.stderr).toBe(1);
-	expect(result.stderr).toContain(
-		"shared@11.5.3: licence GPL-3.0-only is not on the library list",
-	);
+	expect(
+		findViolations(
+			sharedAcrossTiers,
+			new Set(["shared@5.1.1", "shared@11.5.3"]),
+			lists,
+		),
+	).toEqual(["shared@11.5.3: licence GPL-3.0-only is not on the library list"]);
 });
 
 test("a denied licence fails a development-only version too", () => {
-	const result = checkVersions(
-		{ "BUSL-1.1": [{ name: "tool", versions: ["1.0.0"] }] },
-		{},
-	);
-	expect(result.status, result.stderr).toBe(1);
-	expect(result.stderr).toContain(
-		"tool@1.0.0: licence BUSL-1.1 is not on the standalone list",
-	);
+	expect(
+		findViolations(
+			[{ name: "tool", licence: "BUSL-1.1", versions: ["1.0.0"] }],
+			new Set(),
+			lists,
+		),
+	).toEqual(["tool@1.0.0: licence BUSL-1.1 is not on the standalone list"]);
+});
+
+test("the script reads the policy files and pnpm reports and fails on a violation", () => {
+	const fixture = mkdtempSync(join(tmpdir(), "package-licences-"));
+	try {
+		writeFileSync(
+			join(fixture, "pnpm"),
+			`#!/bin/sh
+case "$*" in
+  "licenses list --json") printf '%s\\n' "$LICENCE_REPORT" ;;
+  "licenses list --prod --json") printf '%s\\n' "$PROD_LICENCE_REPORT" ;;
+  *) exit 2 ;;
+esac
+`,
+			{ mode: 0o755 },
+		);
+		writeFileSync(
+			join(fixture, "licences-allowed.txt"),
+			`[library]
+MIT
+Apache-2.0
+Apache-2.0   WITH  LLVM-exception  # an approved pair
+BUSL-1.1
+[standalone]
+MIT
+GPL-3.0-only
+`,
+		);
+		writeFileSync(join(fixture, "licences-denied.txt"), "BUSL-1.1\n");
+		writeFileSync(
+			join(fixture, "packages-denied.txt"),
+			"[npm]\nbanned-*\n[nuget]\nshared\n",
+		);
+		const all = {
+			MIT: [{ name: "shared", versions: ["5.1.1"] }],
+			"GPL-3.0-only": [{ name: "shared", versions: ["11.5.3"] }],
+			"Apache-2.0 WITH LLVM-exception": [
+				{ name: "linked", versions: ["2.0.0"] },
+			],
+			"BUSL-1.1": [{ name: "banned-tool", versions: ["1.0.0"] }],
+		};
+		const prod = {
+			MIT: [{ name: "shared", versions: ["5.1.1"] }],
+			"Apache-2.0 WITH LLVM-exception": [
+				{ name: "linked", versions: ["2.0.0"] },
+			],
+		};
+
+		const result = spawnSync("bash", ["scripts/check-packages.sh"], {
+			encoding: "utf8",
+			env: {
+				...process.env,
+				PATH: [fixture, process.env.PATH].join(delimiter),
+				POLICY_DIR: fixture,
+				LICENCE_REPORT: JSON.stringify(all),
+				PROD_LICENCE_REPORT: JSON.stringify(prod),
+			},
+		});
+
+		expect(result.status, result.stderr).toBe(1);
+		expect(result.stderr).toBe(
+			[
+				"check-packages: violations among 4 resolved packages:",
+				"  banned-tool@1.0.0: denied package name",
+				"  banned-tool@1.0.0: licence BUSL-1.1 is not on the standalone list",
+				"",
+			].join("\n"),
+		);
+	} finally {
+		rmSync(fixture, { recursive: true, force: true });
+	}
 });

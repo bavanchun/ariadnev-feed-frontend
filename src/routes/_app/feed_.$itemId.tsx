@@ -1,11 +1,11 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod";
 import { FeatureScreen } from "#/app/feature-screen";
+import { rejectUnknownItem } from "#/app/reject-unknown-item";
 import { requireParams } from "#/features/core-screens/require-params";
 import { FeedItemDetail } from "#/features/feed/feed-item-detail";
 import { FeedItemUnavailable } from "#/features/feed/feed-unavailable";
 import { isFeedPage } from "#/features/feed/model";
-import { rejectUnknownStory } from "#/features/feed/reject-unknown-story";
 
 const paramsSchema = z.object({ itemId: z.string().min(1).max(128) });
 
@@ -16,7 +16,7 @@ export const Route = createFileRoute("/_app/feed_/$itemId")({
 		requireParams(paramsSchema, params);
 	},
 	loader: ({ context, params }) =>
-		rejectUnknownStory(context.queryClient, params.itemId),
+		rejectUnknownItem(context.queryClient, "feed", { itemId: params.itemId }),
 	component: FeedItemRoute,
 });
 

@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { FeatureScreen } from "#/app/feature-screen";
+import { rejectUnknownItem } from "#/app/reject-unknown-item";
 import { requireParams } from "#/features/core-screens/require-params";
 import { DigestEdition } from "#/features/digest/digest-edition";
 import {
@@ -15,6 +16,8 @@ export const Route = createFileRoute("/_app/digest_/$date")({
 	beforeLoad: ({ params }) => {
 		requireParams(digestParamsSchema, params);
 	},
+	loader: ({ context, params }) =>
+		rejectUnknownItem(context.queryClient, "digests", { date: params.date }),
 	component: DigestDayRoute,
 });
 
