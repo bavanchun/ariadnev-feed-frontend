@@ -1,6 +1,9 @@
 import { createFileRoute, notFound } from "@tanstack/react-router";
 import { type ComponentType, lazy, Suspense } from "react";
-import { KitScreenFrame } from "#/app/kit-screens/kit-screen-frame";
+import {
+	KitScreenFrame,
+	KitScreenReady,
+} from "#/app/kit-screens/kit-screen-frame";
 import { kitScreens } from "#/app/kit-screens/registry";
 import { titled } from "#/app/page-title";
 import type { LayoutName } from "#/app/route-manifest";
@@ -48,6 +51,7 @@ function KitScreenPage() {
 		<KitScreenFrame layout={layout}>
 			<Suspense fallback={null}>
 				<Screen />
+				<KitScreenReady />
 			</Suspense>
 		</KitScreenFrame>
 	);
