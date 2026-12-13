@@ -108,9 +108,16 @@ function inRegion(region: string | Rect, selector: string): string {
 	return typeof region === "string" ? `${region} ${selector}` : selector;
 }
 
-async function prepareProduct(
+/**
+ * Opens a product page the way a comparison sees it: the theme and locale cookies, the viewport,
+ * the shell hidden (unless kept), hydrated and with its fonts ready.
+ */
+export async function prepareProduct(
 	page: Page,
-	options: CompareOptions,
+	options: Pick<
+		CompareOptions,
+		"productPath" | "viewport" | "theme" | "locale" | "showChrome"
+	>,
 	readySelector: string,
 ) {
 	await page.context().addCookies([

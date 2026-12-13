@@ -1,7 +1,7 @@
 ---
 
 source: docs/design-system.md
-source_sha256: 03e27bf6747bd1daccb164c2472d356fb5b1b9f8194537adb5da9bf61b0c331e
+source_sha256: c03464f42579b225068b1d066b308190298d0502a5dddf415a8546ee3dacfd68
 ---
 
 # Hệ thống thiết kế
@@ -70,6 +70,8 @@ Một phép so (`compareWithPrototype` trong `tests/e2e/support/compare.ts`) đ�
 Để thêm một phép so, thêm màn hình sản phẩm hoặc phần kit, rồi một spec gọi `compareWithPrototype` với selector vùng (có ở cả hai phía), tên mục tiêu và các cặp hình học cho mỗi control, hàng, thẻ và khung riêng biệt trong đó. Hộp biểu tượng bị che ở cả hai phía (`[data-icon]` ở sản phẩm, `svg.icon` ở prototype) vì nét vẽ Lucide khác prototype; chỉ mục tiêu `kit-icons` tắt lớp che này. Mọi lớp che khác cần một chuỗi lý do trong spec; lớp che có `hide: true` gỡ khỏi cả hai trang phần chữ khác nhau giữa hai phía (như tên hàm riêng của mỗi bên).
 
 Dung sai bắt đầu ở 0,5 % cho mọi mục tiêu và 1,5 % cho lưới biểu tượng. Nâng một giá trị cần trưởng dự án duyệt trong pull request. Một phần không được nâng giá trị để che khác biệt biểu tượng. `axe` chạy trên toàn bộ kit ở cả hai theme với thẻ WCAG 2.2 A và AA và không tắt quy tắc nào.
+
+Các route tài khoản thật (`tests/e2e/signed-in/account.visual.spec.ts`) chỉ được kiểm tra bằng hình học, không chụp ảnh màn hình. Trên route thật, phần đầu trang chứa dữ liệu: prototype hiển thị thành viên mẫu của nó (tên và mô tả bộ sưu tập, số kho đã lưu, thông báo chưa đọc), còn sản phẩm hiển thị người đang đăng nhập hoặc trạng thái chưa khả dụng đã thiết kế của màn hình mà API chưa có. Vì vậy chiều cao phần đầu trang, chiều rộng tiêu đề và đoạn dẫn, các hành động ở phần đầu trang và chiều rộng các tab của dải tài khoản khác nhau có chủ ý, và ảnh chụp phần đầu trang lệch 20 đến 50 % ngay cả khi khung đúng; không dung sai nào tách được bố cục khỏi dữ liệu ở đó. Thay vào đó, kiểm tra so những gì dữ liệu không thay đổi được: cột nội dung (chiều rộng, lề, padding), vị trí dải tài khoản và chiều cao các tab của nó, và điểm bắt đầu của phần đầu trang, cột chữ của nó, breadcrumb, tiêu đề và đoạn dẫn, với cùng kiểu chữ, màu, padding và khoảng cách đã tính. Một cặp hình học có thể chỉ nêu các cạnh hộp mà bố cục của nó cố định (`box` trong `tests/e2e/support/geometry.ts`). Mỗi route nêu rõ thiết kế có cho nó dải tài khoản và breadcrumb hay không; nơi thiết kế không có, cặp đó là một kiểm tra vắng mặt (`absent`), và không bên nào được hiển thị phần tử đó. Các màn hình tài khoản có dữ liệu, tính cả từng pixel, vẫn được so trong bộ mặc định (`tests/e2e/visual/account-screens.visual.spec.ts`).
 
 ## Nguyên tắc thiết kế
 
