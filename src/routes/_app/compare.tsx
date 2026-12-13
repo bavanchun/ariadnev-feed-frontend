@@ -2,7 +2,8 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { z } from "zod";
 import { FeatureScreen } from "#/app/feature-screen";
 import { rejectUnknownItem } from "#/app/reject-unknown-item";
-import { CompareScreen, maxCompared } from "#/features/repos/compare-screen";
+import { maxCompared } from "#/features/repos/compare-model";
+import { CompareScreen } from "#/features/repos/compare-screen";
 import { CompareUnavailable } from "#/features/repos/compare-unavailable";
 
 /** The repositories to compare, as `owner/name` separated by commas; a bad value is dropped. */
