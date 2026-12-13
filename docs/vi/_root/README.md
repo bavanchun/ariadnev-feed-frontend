@@ -1,7 +1,7 @@
 ---
 
 source: README.md
-source_sha256: cd53b436fb1c258bdb19b093eb551dd58b2a325eefa6a8c184d477f8a9032aa9
+source_sha256: 64166b492a9cc6dc221de63b255c54b39cd60061dab5a7a12230999372714a12
 ---
 
 # Frontend AriadnevFeed
@@ -96,7 +96,7 @@ E2E_PORT=3000 PROTOTYPE_PORT=4139 pnpm playwright test --project=signed-in-visua
 
 CI không có backend. Các dự án mặc định của nó (`chromium` và `reduced-motion`) bỏ ra ngoài `tests/e2e/journey/`, `tests/e2e/auth-flow/` và `tests/e2e/signed-in/`. Dự án `journey` (hai thư mục đầu) chỉ có khi được gọi theo đường dẫn hoặc với `E2E_BACKEND=1`. Các dự án đã đăng nhập chỉ có với `--project=signed-in-visual` hoặc `E2E_SIGNED_IN=1`. Bộ mặc định kiểm tra các route đăng nhập khi không có backend (`tests/e2e/bff/auth-routes.spec.ts`).
 
-`signed-in-visual` chạy mọi thứ trong `tests/e2e/signed-in/`: so các màn hình trang chủ, tài khoản và quản trị, kiểm tra mọi địa chỉ quản trị trả 403 cho thành viên, tên của nút menu tài khoản (chữ viết tắt đang hiển thị, rồi đến nhãn của nút) kèm axe, và chiều cao trang chủ qua hydration. Nó phụ thuộc `signed-in-setup` (`tests/e2e/support/sign-in.setup.ts`), dự án này đăng nhập qua đăng nhập phát triển và ghi `.auth/member.json` (git bỏ qua). Đặt `E2E_MEMBER_STATE`, hoặc `E2E_ADMIN_STATE` khi biến đầu chưa đặt, tới một tệp trạng thái có sẵn thì dùng phiên đó và bỏ qua bước setup. `home-stable-first-paint.spec.ts` chỉ đọc phiên từ hai biến này; không đặt biến nào thì nó mở `/home` như khách.
+`signed-in-visual` chạy mọi thứ trong `tests/e2e/signed-in/`: so các màn hình trang chủ, tài khoản và quản trị, kiểm tra mọi địa chỉ quản trị trả 403 cho thành viên, tên của nút menu tài khoản (chữ viết tắt đang hiển thị, rồi đến nhãn của nút) kèm axe, và chiều cao trang chủ qua hydration. Nó phụ thuộc `signed-in-setup` (`tests/e2e/support/sign-in.setup.ts`), dự án này đăng nhập qua đăng nhập phát triển và ghi `.auth/member.json` (git bỏ qua). Đặt `E2E_MEMBER_STATE`, hoặc `E2E_ADMIN_STATE` khi biến đầu chưa đặt, tới một tệp trạng thái có sẵn thì dùng phiên đó và bỏ qua bước setup. `home-stable-first-paint.spec.ts` mở ngữ cảnh trình duyệt riêng cho từng khung nhìn và giao diện, và trao cho nó phiên của dự án, nên nó đăng nhập giống các kiểm tra đã đăng nhập khác.
 
 Bộ visual đã đăng nhập còn đang chờ và chưa đạt trọn bộ: xem các issue [#66](https://github.com/bavanchun/ariadnev-feed-frontend/issues/66) (các kiểm tra không thể đạt với đăng nhập phát triển), [#67](https://github.com/bavanchun/ariadnev-feed-frontend/issues/67) (trang chủ của thành viên cao thêm sau lần vẽ đầu trên điện thoại) và [#68](https://github.com/bavanchun/ariadnev-feed-frontend/issues/68) (khung màn tài khoản cần một kiểm tra đạt được với dữ liệu đã đăng nhập). `admin.visual.spec.ts` cần phiên của tài khoản quản trị (`E2E_ADMIN_STATE`); đăng nhập phát triển chỉ cho một thành viên không có vai trò quản trị.
 
