@@ -1,7 +1,7 @@
 ---
 
 source: docs/design-system.md
-source_sha256: c03464f42579b225068b1d066b308190298d0502a5dddf415a8546ee3dacfd68
+source_sha256: 549f8f0e3808948b2123ae0696b2764d82cca04c0a0eaf652a7f1a5aa791b4d8
 ---
 
 # Hệ thống thiết kế
@@ -71,7 +71,7 @@ Một phép so (`compareWithPrototype` trong `tests/e2e/support/compare.ts`) đ�
 
 Dung sai bắt đầu ở 0,5 % cho mọi mục tiêu và 1,5 % cho lưới biểu tượng. Nâng một giá trị cần trưởng dự án duyệt trong pull request. Một phần không được nâng giá trị để che khác biệt biểu tượng. `axe` chạy trên toàn bộ kit ở cả hai theme với thẻ WCAG 2.2 A và AA và không tắt quy tắc nào.
 
-Các route tài khoản thật (`tests/e2e/signed-in/account.visual.spec.ts`) chỉ được kiểm tra bằng hình học, không chụp ảnh màn hình. Trên route thật, phần đầu trang chứa dữ liệu: prototype hiển thị thành viên mẫu của nó (tên và mô tả bộ sưu tập, số kho đã lưu, thông báo chưa đọc), còn sản phẩm hiển thị người đang đăng nhập hoặc trạng thái chưa khả dụng đã thiết kế của màn hình mà API chưa có. Vì vậy chiều cao phần đầu trang, chiều rộng tiêu đề và đoạn dẫn, các hành động ở phần đầu trang và chiều rộng các tab của dải tài khoản khác nhau có chủ ý, và ảnh chụp phần đầu trang lệch 20 đến 50 % ngay cả khi khung đúng; không dung sai nào tách được bố cục khỏi dữ liệu ở đó. Thay vào đó, kiểm tra so những gì dữ liệu không thay đổi được: cột nội dung (chiều rộng, lề, padding), vị trí dải tài khoản và chiều cao các tab của nó, và điểm bắt đầu của phần đầu trang, cột chữ của nó, breadcrumb, tiêu đề và đoạn dẫn, với cùng kiểu chữ, màu, padding và khoảng cách đã tính. Một cặp hình học có thể chỉ nêu các cạnh hộp mà bố cục của nó cố định (`box` trong `tests/e2e/support/geometry.ts`). Mỗi route nêu rõ thiết kế có cho nó dải tài khoản và breadcrumb hay không; nơi thiết kế không có, cặp đó là một kiểm tra vắng mặt (`absent`), và không bên nào được hiển thị phần tử đó. Các màn hình tài khoản có dữ liệu, tính cả từng pixel, vẫn được so trong bộ mặc định (`tests/e2e/visual/account-screens.visual.spec.ts`).
+Các route tài khoản thật (`tests/e2e/signed-in/account.visual.spec.ts`) chỉ được kiểm tra bằng hình học, không chụp ảnh màn hình. Trên route thật, phần đầu trang chứa dữ liệu: prototype hiển thị thành viên mẫu của nó (tên và mô tả bộ sưu tập, số kho đã lưu, thông báo chưa đọc), còn sản phẩm hiển thị người đang đăng nhập hoặc trạng thái chưa khả dụng đã thiết kế của màn hình mà API chưa có. Vì vậy chiều cao phần đầu trang, chiều rộng tiêu đề và đoạn dẫn, các hành động ở phần đầu trang và chiều rộng các tab của dải tài khoản khác nhau có chủ ý, và ảnh chụp phần đầu trang lệch 20 đến 50 % ngay cả khi khung đúng; không dung sai nào tách được bố cục khỏi dữ liệu ở đó. Thay vào đó, kiểm tra so những gì dữ liệu không thay đổi được: cột nội dung (chiều rộng, lề, padding), vị trí dải tài khoản và chiều cao các tab của nó, và điểm bắt đầu của phần đầu trang, cột chữ của nó, breadcrumb, tiêu đề và đoạn dẫn, với cùng kiểu chữ, màu, padding và khoảng cách đã tính. Một cặp hình học có thể chỉ nêu các cạnh hộp mà bố cục của nó cố định (`box` trong `tests/e2e/support/geometry.ts`). Mỗi route nêu rõ thiết kế có cho nó dải tài khoản và breadcrumb hay không; nơi thiết kế không có, cặp đó là một kiểm tra vắng mặt (`absent`), và không bên nào được hiển thị phần tử đó. Các màn hình tài khoản có dữ liệu, tính cả từng pixel, vẫn được so trong bộ mặc định (`tests/e2e/account/account-screens.visual.spec.ts`).
 
 ## Nguyên tắc thiết kế
 

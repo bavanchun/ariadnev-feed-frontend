@@ -1,7 +1,7 @@
 import { type BrowserContext, expect, type Page, test } from "@playwright/test";
-import { waitForScreenSettled } from "../account/support/settled";
 import { expectNoAxeViolations } from "../support/axe";
 import { waitForHydration } from "../support/hydration";
+import { waitForScreenSettled } from "./support/settled";
 
 // Every member screen's populated design, through its kit entry, and the dialogs opened from
 // them, in both themes. No rule is switched off.

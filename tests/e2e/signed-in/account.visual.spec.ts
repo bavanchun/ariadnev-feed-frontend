@@ -27,7 +27,7 @@ import { openPrototype } from "../support/prototype";
 // strip's tab widths and scroll position differ on purpose, and a screenshot of the header
 // differs by 20 to 50 % even where the frame is right. No tolerance separates layout from data
 // there. The populated screens, every pixel included, are compared with the prototype in the
-// default suite (`tests/e2e/visual/account-screens.visual.spec.ts`), so this file checks only
+// default suite (`tests/e2e/account/account-screens.visual.spec.ts`), so this file checks only
 // what the data cannot change.
 
 type Route = {

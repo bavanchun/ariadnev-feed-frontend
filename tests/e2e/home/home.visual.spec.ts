@@ -1,18 +1,18 @@
 import { test } from "@playwright/test";
 import {
-	editProduct,
-	editPrototype,
-	settleProduct,
-	settlePrototype,
-} from "../home/support";
-import {
 	compareWithPrototype,
 	type Mask,
 	type ViewportName,
 } from "../support/compare";
 import type { GeometryPair } from "../support/geometry";
 import type { Theme } from "../support/prototype";
-import type { ToleranceTarget } from "./tolerances";
+import type { ToleranceTarget } from "../visual/tolerances";
+import {
+	editProduct,
+	editPrototype,
+	settleProduct,
+	settlePrototype,
+} from "./support";
 
 // The bento section of the kit shows the board's frames; the prototype's home grid is the design.
 // Tile bodies are different on the two sides on purpose and are compared in the home sample
