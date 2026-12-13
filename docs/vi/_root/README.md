@@ -1,7 +1,7 @@
 ---
 
 source: README.md
-source_sha256: 922c1a28613ac87233e5581d7b690c1213449730b0458c382deb57a11ef50c49
+source_sha256: 4ca800e301e396eb1d1327ae770142376d387786cca3afad36b4bd9c3a235f5b
 ---
 
 # Frontend AriadnevFeed
@@ -89,7 +89,7 @@ Một tính năng bật khi resource gốc (`GET /v1`) có quan hệ link của 
 Backend chỉ đăng ký `http://localhost:3000/auth/callback` ở local, nên các lần chạy này dùng cổng 3000 và không gì khác được giữ nó (`lsof -i :3000`). Chạy backend với đăng nhập phát triển (`aspire run --apphost src/AriadnevFeed.AppHost/AriadnevFeed.AppHost.csproj -- --github-stand-in`, thêm `--dev-admin` cho dự án visual đã đăng nhập, với `ARIADNEV_WEB_CLIENT_SECRET` được export âm thầm như README của nó nói), đặt secret vào `.dev.vars` thành `OIDC_CLIENT_SECRET` qua vault (không bao giờ in ra), và dùng Chromium. Worker của bản preview chỉ đọc cấu hình từ `.dev.vars`; biến export trong shell không tới được nó, và khi đó đăng nhập bị tắt. Vì vậy `.dev.vars` cũng chứa `API_BASE_URL=http://localhost:18081`, `PUBLIC_ORIGIN=http://localhost:3000`, `OIDC_ISSUER=http://localhost:18081/v1/` và `OIDC_CLIENT_ID=ariadnev-feed-web`, mỗi dòng một biến.
 
 ```bash
-E2E_PORT=3000 PROTOTYPE_PORT=4139 pnpm playwright test tests/e2e/journey tests/e2e/auth-flow   # feed, đăng nhập, đăng xuất và các kiểm tra bảo mật
+OIDC_ISSUER=http://localhost:18081/v1/ E2E_PORT=3000 PROTOTYPE_PORT=4139 pnpm playwright test tests/e2e/journey tests/e2e/auth-flow   # feed, đăng nhập, đăng xuất và các kiểm tra bảo mật
 E2E_PORT=3000 PROTOTYPE_PORT=4139 pnpm playwright test --project=signed-in-visual              # đăng nhập trước, rồi chạy các kiểm tra trong tests/e2e/signed-in
 ```
 
