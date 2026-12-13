@@ -27,6 +27,12 @@ test.each<[string, string[]]>([
 	["the kit messages", ["src/i18n/messages/kit/vi.json"]],
 	["the workflows", [".github/workflows/ci.yml"]],
 	["the lockfile", ["pnpm-lock.yaml"]],
+	["a screen a kit section imports", ["src/features/home/home-board.tsx"]],
+	["an area's palette commands", ["src/features/account/commands.ts"]],
+	[
+		"the messages of a screen a kit section imports",
+		["src/i18n/messages/home/vi.json"],
+	],
 	["a kit spec in any folder", ["tests/e2e/components/kit-a.visual.spec.ts"]],
 	["an unknown root file", ["something-new.txt"]],
 	["a docs change beside a token change", ["README.md", "src/styles/x.css"]],

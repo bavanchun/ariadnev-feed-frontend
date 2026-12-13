@@ -76,6 +76,10 @@ const isCode = (file) =>
 const importPattern =
 	/(?:import|export)\s[^"'`;]*?from\s*["']([^"']+)["']|import\s*["']([^"']+)["']|import\(\s*["']([^"']+)["']\s*\)/g;
 const cssImportPattern = /@import\s+["']([^"']+)["']/g;
+// `import.meta.glob(...)` loads every matching module: the kit registry finds its sections and
+// the palette finds every area's commands this way.
+const globCallPattern = /import\.meta\.glob\b[^(]*\(\s*([^,)]*)/g;
+const stringLiteralPattern = /^["']([^"']+)["']$/;
 
 function toPosix(path) {
 	return path.split(sep).join("/");
@@ -106,6 +110,48 @@ function resolveSpecifier(fromFile, specifier) {
 	return candidates.find(isFile);
 }
 
+function listFiles(dir) {
+	return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
+		const path = join(dir, entry.name);
+		return entry.isDirectory() ? listFiles(path) : [path];
+	});
+}
+
+function escapeRegExp(text) {
+	return text.replace(/[.+?^${}()|[\]\\]/g, "\\$&");
+}
+
+/** The files a relative, root (`/`) or `#/` glob in `fromFile` matches; `*` stays in one folder, `**` crosses. */
+function expandGlob(fromFile, pattern) {
+	let base;
+	if (pattern.startsWith("#/")) {
+		base = join(root, "src", pattern.slice(2));
+	} else if (pattern.startsWith("/")) {
+		// Vite reads a leading slash as the project root.
+		base = join(root, pattern);
+	} else if (pattern.startsWith(".")) {
+		base = join(dirname(fromFile), pattern);
+	}
+	if (base === undefined) {
+		throw new Error(
+			`Unsupported import.meta.glob pattern "${pattern}" in ${fromFile}`,
+		);
+	}
+	const absolute = toPosix(base);
+	const staticPart = absolute.slice(0, absolute.indexOf("*"));
+	const searchDir = staticPart.slice(0, staticPart.lastIndexOf("/"));
+	if (!existsSync(searchDir)) {
+		return [];
+	}
+	const matcher = new RegExp(
+		`^${absolute
+			.split("**/")
+			.map((part) => part.split("*").map(escapeRegExp).join("[^/]*"))
+			.join("(?:.*/)?")}$`,
+	);
+	return listFiles(searchDir).filter((file) => matcher.test(toPosix(file)));
+}
+
 /** Every repo-relative file reachable from the entry points. */
 export function reachableFiles() {
 	const seen = new Set();
@@ -128,6 +174,18 @@ export function reachableFiles() {
 			if (resolved) {
 				pending.push(resolved);
 			}
+		}
+		if (isCss) {
+			continue;
+		}
+		for (const [, argument] of text.matchAll(globCallPattern)) {
+			const literal = argument.trim().match(stringLiteralPattern);
+			if (!literal) {
+				throw new Error(
+					`Cannot follow import.meta.glob(${argument.trim()}) in ${toPosix(relative(root, file))}`,
+				);
+			}
+			pending.push(...expandGlob(file, literal[1]));
 		}
 	}
 	return new Set([...seen].map((file) => toPosix(relative(root, file))));
@@ -186,5 +244,15 @@ export function touchesKit(changedPaths) {
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
 	const input = readFileSync(0, "utf8");
-	process.stdout.write(touchesKit(input.split("\n")) ? "run\n" : "skip\n");
+	let decision;
+	try {
+		decision = touchesKit(input.split("\n")) ? "run" : "skip";
+	} catch (error) {
+		// A dependency this script cannot follow must not skip the comparisons.
+		process.stderr.write(
+			`kit-comparison-inputs: ${error.message}; running the comparisons\n`,
+		);
+		decision = "run";
+	}
+	process.stdout.write(`${decision}\n`);
 }

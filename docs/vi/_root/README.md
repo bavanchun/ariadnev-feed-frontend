@@ -1,7 +1,7 @@
 ---
 
 source: README.md
-source_sha256: 73760a05fe66594315ba61f969a7d31aebd26bfcd36523c994ebb78111ca8143
+source_sha256: 1891c5302f48d59e9bda79fa9d8f80d2df671c87624ec7f96ddbe1c5fdd551f9
 ---
 
 # Frontend AriadnevFeed
@@ -183,7 +183,7 @@ Giới hạn của giai đoạn cho các script mà `/` cần trước lần v�
 | `licences` | `scripts/check-packages.sh`                                                        |
 | `required` | Đỏ trừ khi mọi job ở trên thành công; ruleset của nhánh yêu cầu job này            |
 
-Trên pull request, `e2e` bỏ qua các bài so sánh của design kit (các file `kit-*.visual.spec.ts` trong `tests/e2e/`) khi [`scripts/kit-comparison-inputs.mjs`](../../../scripts/kit-comparison-inputs.mjs) không thấy file thay đổi nào có thể ảnh hưởng tới `/kit` hoặc bản prototype của nó. Script đi theo các import của route kit và khung app, và coi các file lạ nằm ngoài `src/` là đầu vào. Push vào `develop` và `main` luôn chạy đủ bộ test, nên một đầu vào bị sót vẫn lộ ra sau khi merge.
+Trên pull request, `e2e` bỏ qua các bài so sánh của design kit (các file `kit-*.visual.spec.ts` trong `tests/e2e/`) khi [`scripts/kit-comparison-inputs.mjs`](../../../scripts/kit-comparison-inputs.mjs) không thấy file thay đổi nào có thể ảnh hưởng tới `/kit` hoặc bản prototype của nó. Script đi theo các import của route kit và khung app, kể cả `import.meta.glob`, và coi các file lạ nằm ngoài `src/` là đầu vào; khi không lần theo được một import, nó chạy các bài so sánh. Push vào `develop` và `main` luôn chạy đủ bộ test, nên một đầu vào bị sót vẫn lộ ra sau khi merge.
 
 [`scripts/check-packages.sh`](../../../scripts/check-packages.sh) kiểm tra tên và giấy phép của các gói đã resolve. Gói truy cập được từ `dependencies` dùng tầng thư viện. Công cụ phát triển và build dùng tầng độc lập. Biểu thức SPDX `OR` hợp lệ cần ít nhất một vế được phép, còn `AND` cần tất cả các vế được phép. Dấu ngoặc xác định cách nhóm các vế. Biểu thức `WITH` cần cả giấy phép gốc và mục chứa đúng cặp `X WITH exception` trong tầng tương ứng. Danh sách cấm có hiệu lực ưu tiên nếu cùng một điều khoản đã được cho phép. Mã định danh chưa biết và biểu thức sai cú pháp đều bị từ chối.
 
