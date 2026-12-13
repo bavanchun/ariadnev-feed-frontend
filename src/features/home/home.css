@@ -489,6 +489,23 @@
 	-webkit-line-clamp: 2;
 	-webkit-box-orient: vertical;
 }
+/* Before a tile is measured (the server's HTML) its rows suit the multi-column grid. On the
+   one-column phone grid, picked here at the same width as in bento.css, they take the two-line
+   form and the count that grid keeps, so the tile has its final height at the first paint. */
+@container bento-frame (max-width: 559px) {
+	.bento.is-single-phone .tile-news.is-unmeasured .tile-news__row {
+		min-height: 4.625rem;
+	}
+	.bento.is-single-phone .tile-news.is-unmeasured .tile-news__title {
+		white-space: normal;
+		display: -webkit-box;
+		-webkit-line-clamp: 2;
+		-webkit-box-orient: vertical;
+	}
+	.bento.is-single-phone .tile-news.is-unmeasured > .is-beyond-single {
+		display: none;
+	}
+}
 
 .release-hero {
 	display: grid;

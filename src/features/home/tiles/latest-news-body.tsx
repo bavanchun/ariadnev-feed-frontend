@@ -12,17 +12,11 @@ export function LatestNewsBody({
 	view: LatestNewsView;
 	size: TileSize;
 }) {
+	// The rows are drawn before the tile is measured as well, so the server's HTML holds them.
 	const [ref, box] = useContentBox(size);
 	return (
 		<TileFrame title={m.home_w_latest_news()} href="/feed" contentRef={ref}>
-			{box ? (
-				<NewsRows
-					items={view.items}
-					width={box.w}
-					height={box.h}
-					single={size.single}
-				/>
-			) : null}
+			<NewsRows items={view.items} size={size} room={box} />
 		</TileFrame>
 	);
 }

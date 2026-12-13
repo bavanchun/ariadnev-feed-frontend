@@ -1,7 +1,7 @@
 ---
 
 source: README.md
-source_sha256: 1891c5302f48d59e9bda79fa9d8f80d2df671c87624ec7f96ddbe1c5fdd551f9
+source_sha256: 554b9d3b75cdfe9277d653f3ebefcc8d1f81c6bf5e05772a25dd999fdf5b17ea
 ---
 
 # Frontend AriadnevFeed
@@ -97,7 +97,7 @@ CI không có backend. Các dự án mặc định của nó (`chromium` và `re
 
 `signed-in-visual` chạy mọi thứ trong `tests/e2e/signed-in/`: so các màn hình trang chủ, tài khoản và quản trị, kiểm tra mọi địa chỉ quản trị trả 403 cho thành viên, tên của nút menu tài khoản (chữ viết tắt đang hiển thị, rồi đến nhãn của nút) kèm axe, và chiều cao trang chủ qua hydration. Nó phụ thuộc `signed-in-setup` (`tests/e2e/support/sign-in.setup.ts`), dự án này đăng nhập qua đăng nhập phát triển hai lần, chọn thành viên phát triển rồi quản trị viên phát triển trên trang chọn tài khoản của máy chủ giả lập, và ghi `.auth/member.json` và `.auth/admin.json` (git bỏ qua; đường dẫn ở `tests/e2e/support/session-states.ts`). Bước setup quản trị báo lỗi kèm thông điệp khi backend chạy không có `--dev-admin`. Dự án chạy với vai trò thành viên; `admin.visual.spec.ts` dùng phiên quản trị. Đặt `E2E_MEMBER_STATE` hoặc `E2E_ADMIN_STATE` tới một tệp trạng thái có sẵn thì dùng phiên đó và bỏ bước setup tương ứng. `home-stable-first-paint.spec.ts` mở ngữ cảnh trình duyệt riêng cho từng khung nhìn và giao diện, và trao cho nó phiên của dự án, nên nó đăng nhập giống các kiểm tra đã đăng nhập khác.
 
-Bộ visual đã đăng nhập còn đang chờ và chưa đạt trọn bộ: xem các issue [#66](https://github.com/bavanchun/ariadnev-feed-frontend/issues/66) (các kiểm tra không thể đạt với đăng nhập phát triển), [#67](https://github.com/bavanchun/ariadnev-feed-frontend/issues/67) (trang chủ của thành viên cao thêm sau lần vẽ đầu trên điện thoại) và [#68](https://github.com/bavanchun/ariadnev-feed-frontend/issues/68) (khung màn tài khoản cần một kiểm tra đạt được với dữ liệu đã đăng nhập). `admin.visual.spec.ts` cần phiên của tài khoản quản trị: quản trị viên phát triển (backend `--dev-admin`, cần `roles` trong `GET /v1/me` của backend) hoặc tệp mà `E2E_ADMIN_STATE` chỉ tới.
+Bộ visual đã đăng nhập còn đang chờ và chưa đạt trọn bộ: xem các issue [#66](https://github.com/bavanchun/ariadnev-feed-frontend/issues/66) (các kiểm tra không thể đạt với đăng nhập phát triển) và [#68](https://github.com/bavanchun/ariadnev-feed-frontend/issues/68) (khung màn tài khoản cần một kiểm tra đạt được với dữ liệu đã đăng nhập). `admin.visual.spec.ts` cần phiên của tài khoản quản trị: quản trị viên phát triển (backend `--dev-admin`, cần `roles` trong `GET /v1/me` của backend) hoặc tệp mà `E2E_ADMIN_STATE` chỉ tới.
 
 ## Ngôn ngữ
 
