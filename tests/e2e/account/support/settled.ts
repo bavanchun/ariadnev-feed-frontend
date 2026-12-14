@@ -64,6 +64,10 @@ export async function waitForScreenSettled(
  * Plays the entrance of every chart on the page, so a capture sees them drawn: a chart below the
  * fold waits to be seen, so the viewport grows to the whole page, and the animations that start
  * are allowed to finish.
+ *
+ * Both sides of a comparison need it. A full-page screenshot of a page taller than its viewport
+ * resizes the window for a moment, and a prototype chart that sees that width redraws itself in
+ * it, so the capture can hold axis labels many times their size.
  */
 export async function revealCharts(page: Page): Promise<void> {
 	const size = page.viewportSize();

@@ -299,8 +299,10 @@ for (const screen of screens) {
 							}
 							if (screen.charts) await revealCharts(productPage);
 						},
-						prototype: (prototypePage) =>
-							waitForScreenSettled(prototypePage, screen.leaf),
+						prototype: async (prototypePage) => {
+							await waitForScreenSettled(prototypePage, screen.leaf);
+							if (screen.charts) await revealCharts(prototypePage);
+						},
 					},
 				});
 			});
