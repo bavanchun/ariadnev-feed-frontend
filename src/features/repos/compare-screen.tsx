@@ -23,6 +23,7 @@ import {
 	type CompareView,
 	maxCompared,
 } from "./compare-model";
+import { knownDays } from "./repo-model";
 
 type Range = 30 | 90;
 type Mode = "normalised" | "absolute";
@@ -33,7 +34,8 @@ const dayMs = 86_400_000;
 type Metric = {
 	key: string;
 	label: string;
-	value: (repo: CompareRepoView) => number | string;
+	/** Null when there is nothing to measure it from: shown as a dash, and it never leads. */
+	value: (repo: CompareRepoView) => number | string | null;
 	show: (value: number | string) => React.ReactNode;
 	best?: "max" | "min";
 	numeric?: boolean;
@@ -130,7 +132,12 @@ export function CompareScreen({
 	];
 	const leader = (metric: Metric): number | string | null => {
 		if (!metric.best || repos.length < 2) return null;
-		const values = repos.map((repo) => Number(metric.value(repo)));
+		const values = repos
+			.map((repo) => metric.value(repo))
+			.filter((value) => value !== null)
+			.map(Number);
+		// A lead needs someone to be ahead of.
+		if (values.length < 2) return null;
 		return metric.best === "max" ? Math.max(...values) : Math.min(...values);
 	};
 	const mark = (
@@ -150,8 +157,19 @@ export function CompareScreen({
 		</span>
 	);
 
+	const show = (metric: Metric, value: number | string | null) =>
+		value === null ? "—" : metric.show(value);
+
+	const end = Date.parse(view.endsOn);
+	// The lines share one axis, so it starts on the first day every repository has a figure.
+	const history = knownDays(
+		repos.map((repo) => repo.totals.slice(-range)),
+		Array.from({ length: range }, (_, i) =>
+			date(end - (range - 1 - i) * dayMs, "day"),
+		),
+	);
 	const series = repos.map((repo, index) => {
-		const values = repo.totals.slice(repo.totals.length - range);
+		const values = history.series[index] ?? [];
 		const start = values[0] || 1;
 		return {
 			name: repo.id,
@@ -163,11 +181,6 @@ export function CompareScreen({
 			colour: seriesPalette(index),
 		};
 	});
-	const end = Date.parse(view.endsOn);
-	const xLabels = Array.from({ length: range }, (_, i) =>
-		date(end - (range - 1 - i) * dayMs, "day"),
-	);
-
 	return (
 		<Page width="wide" className="core-page core-compare">
 			<PageHeader
@@ -290,31 +303,37 @@ export function CompareScreen({
 										? m.core_cmp_page_norm_note()
 										: m.core_cmp_page_abs_note()}
 								</p>
-								<div className="core-chart">
-									<AreaChart
-										series={series}
-										xLabels={xLabels}
-										height={300}
-										zeroBased
-										legend
-										fill={false}
-										title={
-											mode === "normalised"
-												? m.core_cmp_page_chart_norm({ days: range })
-												: m.core_cmp_page_chart_abs({ days: range })
-										}
-										formatY={(v) =>
-											mode === "normalised"
-												? percent(v, { digits: 1, fixed: true })
-												: number(v)
-										}
-										formatValue={(v) =>
-											mode === "normalised"
-												? percent(v, { signed: true, digits: 1, fixed: true })
-												: signed(v)
-										}
-									/>
-								</div>
+								{history.labels.length < 2 ? (
+									<p className="t-sm core-muted">
+										{m.core_cmp_page_no_history()}
+									</p>
+								) : (
+									<div className="core-chart">
+										<AreaChart
+											series={series}
+											xLabels={history.labels}
+											height={300}
+											zeroBased
+											legend
+											fill={false}
+											title={
+												mode === "normalised"
+													? m.core_cmp_page_chart_norm({ days: range })
+													: m.core_cmp_page_chart_abs({ days: range })
+											}
+											formatY={(v) =>
+												mode === "normalised"
+													? percent(v, { digits: 1, fixed: true })
+													: number(v)
+											}
+											formatValue={(v) =>
+												mode === "normalised"
+													? percent(v, { signed: true, digits: 1, fixed: true })
+													: signed(v)
+											}
+										/>
+									</div>
+								)}
 							</CardBody>
 						</section>
 						<section
@@ -375,7 +394,7 @@ export function CompareScreen({
 																key={repo.id}
 																className={`${metric.numeric ? "num" : ""}${lead ? " is-lead" : ""}`}
 															>
-																{metric.show(value)}
+																{show(metric, value)}
 																{lead ? mark : null}
 															</td>
 														);
@@ -414,7 +433,7 @@ export function CompareScreen({
 															<span
 																className={`core-cmp-metric__val${metric.best ? " t-num" : ""}`}
 															>
-																{metric.show(value)}
+																{show(metric, value)}
 																{lead ? mark : null}
 															</span>
 														</li>

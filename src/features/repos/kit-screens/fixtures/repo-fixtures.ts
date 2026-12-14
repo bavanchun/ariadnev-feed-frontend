@@ -64,13 +64,18 @@ export function repoFixtureView(id: string): RepositoryView | null {
 		stars: repo.stars,
 		gains: repo.delta,
 		totals: sampleTotals(repo),
+		trackedSince: "2026-08-26",
 		rank: {
 			current: byWeek.indexOf(repo) + 1,
 			previous: samplePreviousRanks("week").get(repo.id) ?? null,
 			ranked: sampleRepos.length,
 		},
 		rankHistory,
-		flow: repo.split.map(([added, removed]) => ({ added, removed })),
+		flow: repo.split.map(([added, removed]) => ({
+			net: added - removed,
+			added,
+			removed,
+		})),
 		endsOn: "2026-11-23T08:30:00+07:00",
 		updatedAt: "2026-11-23T08:30:00+07:00",
 		snapshotAt: "2026-11-23T06:00:00+07:00",
@@ -87,5 +92,44 @@ export function repoFixtureView(id: string): RepositoryView | null {
 				totals: sampleTotals(other),
 			}),
 		),
+	};
+}
+
+/** The same screen from a source that only measures each day's net change. */
+export function repoNetFlowFixtureView(id: string): RepositoryView | null {
+	const view = repoFixtureView(id);
+	if (!view) return null;
+	return {
+		...view,
+		// Every seventh day loses stars, so the drawing shows bars both ways.
+		flow: view.flow.map(({ net }, day) => ({
+			net: day % 7 === 3 ? -Math.round(net / 4) : net,
+		})),
+		news: [],
+	};
+}
+
+/** How many days the recently tracked sample repository has been tracked. */
+const shortHistoryDays = 12;
+
+/** A repository tracked for a few days: no month figures yet and a short history. */
+export function repoShortHistoryFixtureView(id: string): RepositoryView | null {
+	const view = repoNetFlowFixtureView(id);
+	if (!view) return null;
+	const since = <T>(values: T[]) =>
+		values.map((value, day) =>
+			day < values.length - shortHistoryDays ? null : value,
+		);
+	return {
+		...view,
+		gains: { ...view.gains, month: null },
+		totals: since(view.totals),
+		trackedSince: "2026-11-12",
+		rankHistory: since(view.rankHistory),
+		flow: view.flow.slice(-shortHistoryDays),
+		related: view.related.map((repo) => ({
+			...repo,
+			totals: since(repo.totals),
+		})),
 	};
 }

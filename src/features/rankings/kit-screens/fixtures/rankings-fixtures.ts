@@ -12,7 +12,13 @@ import {
 	sampleTotals,
 } from "../../../core-screens/kit-screens/fixtures/sample-repos";
 import { repoHref } from "../../../core-screens/repo-name";
-import type { ByPeriod, RankedRepoView, RankingsView } from "../../model";
+import type {
+	ByPeriod,
+	CollectingRankings,
+	Period,
+	PublishedRankings,
+	RankedRepoView,
+} from "../../model";
 import { periods } from "../../model";
 
 /** Place in the previous period's ranking, for each period. */
@@ -39,28 +45,56 @@ function unstarsOf(repo: SampleRepo): ByPeriod<number> {
 	};
 }
 
-export function rankingsFixtureView(): RankingsView {
+/** The design's ranking of one period: most stars gained first, then most stars. */
+export function rankingsFixtureView(period: Period): PublishedRankings {
 	const previous = previousRanks();
 	const vi = getLocale() === "vi";
-	const repos: RankedRepoView[] = sampleRepos.map((repo) => ({
-		id: repo.id,
-		href: repoHref(repo.id),
-		language: repo.language,
-		description: vi ? repo.description.vi : repo.description.en,
-		stars: repo.stars,
-		gains: repo.delta,
-		unstars: unstarsOf(repo),
-		previousRanks: previous.get(repo.id) ?? {
+	const ordered = [...sampleRepos].sort(
+		(a, b) => b.delta[period] - a.delta[period] || b.stars - a.stars,
+	);
+	const repos: RankedRepoView[] = ordered.map((repo, index) => {
+		const previousRanks = previous.get(repo.id) ?? {
 			day: null,
 			week: null,
 			month: null,
-		},
-		trend: sampleTotals(repo),
-	}));
+		};
+		const start = repo.stars - repo.delta[period];
+		return {
+			id: repo.id,
+			href: repoHref(repo.id),
+			language: repo.language,
+			description: vi ? repo.description.vi : repo.description.en,
+			stars: repo.stars,
+			rank: index + 1,
+			previousRank: previousRanks[period],
+			gains: repo.delta,
+			growthPercent: start > 0 ? (repo.delta[period] / start) * 100 : 0,
+			unstars: unstarsOf(repo),
+			previousRanks,
+			trend: sampleTotals(repo),
+		};
+	});
 	return {
 		kind: "rankings",
+		state: "published",
+		period,
 		repos,
+		eligibleCount: repos.length,
+		trackedCount: repos.length,
+		asOf: "2026-11-23",
 		snapshotAt: "2026-11-23T06:00:00+07:00",
 		updatedAt: "2026-11-23T08:30:00+07:00",
+	};
+}
+
+/** A period the product cannot rank yet: a state the design has no screen for. */
+export function rankingsCollectingFixtureView(
+	period: Period,
+): CollectingRankings {
+	return {
+		kind: "rankings",
+		state: "collecting",
+		period,
+		startsOn: "2026-12-16",
 	};
 }

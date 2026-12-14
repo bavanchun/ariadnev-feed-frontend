@@ -1,11 +1,13 @@
-import { test } from "@playwright/test";
+import { expect, type Page, test } from "@playwright/test";
 import {
 	compareWithPrototype,
 	type Mask,
+	prepareProduct,
 	type ViewportName,
+	viewports as viewportSizes,
 } from "../support/compare";
 import type { GeometryPair } from "../support/geometry";
-import { compareKitScreen } from "../support/kit-screen";
+import { compareKitScreen, readyKitScreen } from "../support/kit-screen";
 import type { ToleranceTarget } from "../visual/tolerances";
 import { waitForScreenSettled } from "./screen-settled";
 
@@ -16,6 +18,24 @@ import { waitForScreenSettled } from "./screen-settled";
 type Pair = [name: string, prototype: string, product: string];
 const asPairs = (pairs: Pair[]): GeometryPair[] =>
 	pairs.map(([name, prototype, product]) => ({ name, prototype, product }));
+
+// A chart below the fold waits for its entrance until it is seen: the page is scrolled through
+// so each has played, then the entrances are finished.
+async function settleScreen(page: Page) {
+	await waitForScreenSettled(page);
+	const charts = page.locator("[data-screen-region] .chart");
+	for (let index = 0; index < (await charts.count()); index++) {
+		await charts.nth(index).scrollIntoViewIfNeeded();
+	}
+	await page
+		.locator('[data-screen-region] .chart[data-entrance="pending"]')
+		.waitFor({ state: "detached" });
+	await page.evaluate(() => {
+		const region = document.querySelector("[data-screen-region]");
+		for (const animation of region?.getAnimations({ subtree: true }) ?? [])
+			animation.finish();
+	});
+}
 
 const themes = ["dark", "light"] as const;
 const viewports: ViewportName[] = ["desktop", "phone"];
@@ -358,25 +378,7 @@ for (const screen of screens) {
 					pairs: asPairs(screen.pairs(viewport)),
 					mask: screen.masks,
 					prepare: {
-						// A chart below the fold waits for its entrance until it is seen: the page is
-						// scrolled through so each has played, then the entrances are finished.
-						product: async (product) => {
-							await waitForScreenSettled(product);
-							const charts = product.locator("[data-screen-region] .chart");
-							for (let index = 0; index < (await charts.count()); index++) {
-								await charts.nth(index).scrollIntoViewIfNeeded();
-							}
-							await product
-								.locator('[data-screen-region] .chart[data-entrance="pending"]')
-								.waitFor({ state: "detached" });
-							await product.evaluate(() => {
-								const region = document.querySelector("[data-screen-region]");
-								for (const animation of region?.getAnimations({
-									subtree: true,
-								}) ?? [])
-									animation.finish();
-							});
-						},
+						product: settleScreen,
 						prototype: async (prototype) => {
 							await prototype
 								.locator(`#av-main .screen-host ${screen.loaded}`)
@@ -490,3 +492,77 @@ for (const viewport of viewports) {
 		});
 	}
 }
+
+// States the design has no screen for, so each is held to the product's own picture of it.
+const productStates = [
+	{ id: "rankings-collecting", loaded: ".core-rank .empty" },
+	{ id: "repo-net-flow", loaded: ".core-repo__grid .core-related" },
+	{ id: "repo-short-history", loaded: ".core-repo__grid .core-related" },
+];
+
+for (const { id, loaded } of productStates) {
+	for (const viewport of viewports) {
+		for (const theme of themes) {
+			test(`the ${id} state looks as recorded in ${theme} at ${viewport}`, async ({
+				page,
+			}) => {
+				await prepareProduct(
+					page,
+					{
+						productPath: `/kit/screens/${id}`,
+						viewport,
+						theme,
+						locale: "vi",
+					},
+					readyKitScreen,
+				);
+				await page.locator(loaded).first().waitFor();
+				await settleScreen(page);
+				// The page is made as tall as its content so the capture changes no size.
+				const height = await page.evaluate(
+					() => document.documentElement.scrollHeight,
+				);
+				await page.setViewportSize({ ...viewportSizes[viewport], height });
+				await settleScreen(page);
+				await expect(page.locator(readyKitScreen)).toHaveScreenshot(
+					`${id}-${theme}-${viewport}.png`,
+				);
+			});
+		}
+	}
+}
+
+test("the collecting state is said in English too", async ({
+	page,
+	context,
+	baseURL,
+}) => {
+	await context.addCookies([
+		{ name: "PARAGLIDE_LOCALE", value: "en", url: baseURL as string },
+	]);
+	await page.goto("/kit/screens/rankings-collecting");
+	await expect(
+		page.getByRole("heading", {
+			name: /Not enough history for this period yet; rankings start on/,
+		}),
+	).toBeVisible();
+});
+
+test("a short history keeps its drawing inside the plot", async ({ page }) => {
+	await page.goto("/kit/screens/repo-short-history");
+	await waitForScreenSettled(page);
+	const plot = page.locator(".core-flow .core-micro__plot");
+	const drawing = await plot.locator(".core-micro__svg").boundingBox();
+	const frame = await plot.boundingBox();
+	expect(drawing?.height).toBeLessThanOrEqual(frame?.height ?? 0);
+});
+
+test("a repository without unstars draws the net change alone", async ({
+	page,
+}) => {
+	await page.goto("/kit/screens/repo-net-flow");
+	const flow = page.locator(".core-flow");
+	await expect(flow.locator(".core-flow__up").first()).toBeAttached();
+	await expect(flow.locator(".core-flow__down").first()).toBeAttached();
+	await expect(flow.locator(".core-flow__net")).toHaveCount(0);
+});

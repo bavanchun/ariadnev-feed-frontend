@@ -1,7 +1,7 @@
 ---
 
 source: README.md
-source_sha256: d136492a21ab14289db4e37dad8fe86166cac1cbf6fcd814f293334e3b414997
+source_sha256: 934b1d00daf301bdce7b0d62484e6df62cf3167e80ccb0084bafc7a6c7d442bd
 ---
 
 # Frontend AriadnevFeed
@@ -133,6 +133,14 @@ E2E_PORT=4110 PROTOTYPE_PORT=4111 pnpm playwright test        # cổng khác, kh
 Các spec end-to-end nằm trong thư mục của khu vực tương ứng (`account/`, `admin/`, `components/` cho bộ kit, `core/`, `home/`, `landing/`, `palette/`, `pwa/`, `shell/`): file hành vi, `*.a11y.spec.ts` và `*.visual.spec.ts` của một màn hình nằm cạnh nhau; chỉ các dung sai nằm lại trong `tests/e2e/visual/`. CI chia job end-to-end thành năm shard. Playwright cắt danh sách file theo thứ tự bảng chữ cái thành các khối có số test bằng nhau và không xét thời gian chạy, nên mỗi màn hình giữ một spec visual (hoặc nhỏ hơn), mỗi file tối đa khoảng 80 test, và khi thêm hoặc chuyển file thì liệt kê các shard (`pnpm playwright test --list --shard=N/5`) để chắc chắn các spec visual chậm được rải đều thay vì dồn vào một khối.
 
 Mỗi phép so ghi ảnh prototype, sản phẩm và ảnh khác biệt vào báo cáo HTML (`playwright-report/`) và, để xem nhanh, vào `test-results/fidelity/`. Cả hai thư mục đều bị git bỏ qua.
+
+Trạng thái mà bản thiết kế không có màn hình (bảng xếp hạng đang thu thập lịch sử, repo không có số lượt bỏ star, repo có lịch sử ngắn) được so với ảnh của chính sản phẩm, đặt trong `tests/e2e/core/core-screens.visual.spec.ts-snapshots/`. Khi ảnh thay đổi thì ghi lại bằng Chromium do `pnpm exec playwright install chromium` cài, và xem ảnh trước khi commit:
+
+```sh
+pnpm playwright test tests/e2e/core/core-screens.visual.spec.ts -g "looks as recorded" --update-snapshots=changed
+```
+
+Ảnh phải khớp với CI. Khi CI vẽ khác, lấy `*-actual.png` trong báo cáo của shard bị lỗi.
 
 ### Kích thước lần tải đầu
 

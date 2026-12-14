@@ -8,13 +8,16 @@ export type RelatedRepoView = {
 	/** In the visitor's language. */
 	description: string;
 	/** Net stars gained over seven days. */
-	weekGain: number;
-	/** The star total on each of the last 90 days, oldest first. */
-	totals: number[];
+	weekGain: number | null;
+	/** The star total on each of the last 90 days, oldest first; null before it was tracked. */
+	totals: (number | null)[];
 };
 
-/** One day of the star flow: stars given and stars taken back. */
-export type StarFlowDay = { added: number; removed: number };
+/**
+ * One day's change in a repository's stars: the net, and the new stars and unstars it is made of
+ * where the source can tell them apart.
+ */
+export type StarFlowDay = { net: number; added?: number; removed?: number };
 
 /** What the `repositories` feature's source returns for one repository's screen. */
 export type RepositoryView = {
@@ -27,14 +30,22 @@ export type RepositoryView = {
 	topics: string[];
 	stars: number;
 	/** Net stars gained today, over seven days and over thirty. */
-	gains: { day: number; week: number; month: number };
-	/** The star total on each of the last 90 days, oldest first; the last is today's. */
-	totals: number[];
-	/** Place by seven-day gain, and the place before it; null when it was not ranked. */
-	rank: { current: number; previous: number | null; ranked: number };
-	/** The weekly place on each of the last 30 days, oldest first; the last is today's. */
-	rankHistory: number[];
-	/** New stars and unstars on each of the last 30 days, oldest first. */
+	gains: { day: number | null; week: number | null; month: number | null };
+	/**
+	 * The star total on each of the last 90 days, oldest first; the last is today's, and a day
+	 * without a snapshot is null.
+	 */
+	totals: (number | null)[];
+	/** ISO 8601 date of the first snapshot. */
+	trackedSince: string;
+	/**
+	 * Place by seven-day gain, and the place before it (null when it was not ranked); the whole
+	 * field is null when the repository is not ranked now.
+	 */
+	rank: { current: number; previous: number | null; ranked: number } | null;
+	/** The weekly place on each of the last 30 days, oldest first; null on a day not ranked. */
+	rankHistory: (number | null)[];
+	/** The change on each of the last 30 days, oldest first. */
 	flow: StarFlowDay[];
 	/** ISO 8601 time of the last point of every series, which is today. */
 	endsOn: string;
@@ -46,3 +57,60 @@ export type RepositoryView = {
 	news: FeedItemView[];
 	related: RelatedRepoView[];
 };
+
+/** Below this many stars at the start of a period, a percentage says too little to show. */
+const minStarsForGrowth = 100;
+
+/** The share a gain makes of the stars the repository had before it, or null when not shown. */
+export function growthPercentOf(
+	stars: number,
+	gain: number | null,
+): number | null {
+	if (gain === null) return null;
+	const start = stars - gain;
+	return start >= minStarsForGrowth ? (gain / start) * 100 : null;
+}
+
+/**
+ * The days on which every series has a value, with their labels, so a chart starts where the
+ * history starts and never draws a figure that was not measured.
+ */
+export function knownDays(
+	series: readonly (readonly (number | null | undefined)[])[],
+	labels: readonly string[],
+): { labels: string[]; series: number[][] } {
+	const days = labels
+		.map((_, day) => day)
+		.filter((day) => series.every((values) => values[day] != null));
+	return {
+		labels: days.map((day) => labels[day] as string),
+		series: series.map((values) => days.map((day) => values[day] as number)),
+	};
+}
+
+/**
+ * How the daily flow is drawn on one scale: new stars above zero and unstars below it where
+ * every day has both, and otherwise one net bar, up or down.
+ */
+export function flowBars(flow: readonly StarFlowDay[]): {
+	split: boolean;
+	up: number;
+	down: number;
+	bars: { up: number; down: number }[];
+} {
+	const split = flow.every(
+		(day) => day.added !== undefined && day.removed !== undefined,
+	);
+	const bars = flow.map((day) =>
+		split
+			? { up: day.added ?? 0, down: day.removed ?? 0 }
+			: { up: Math.max(0, day.net), down: Math.max(0, -day.net) },
+	);
+	return {
+		split,
+		up: Math.max(1, ...bars.map((bar) => bar.up)),
+		// Unstars keep a floor of one, as the design draws them; net bars need none.
+		down: Math.max(split ? 1 : 0, ...bars.map((bar) => bar.down)),
+		bars,
+	};
+}

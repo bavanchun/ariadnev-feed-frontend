@@ -24,10 +24,13 @@ import { periodLabel, RankChange } from "../core-screens/rank-change";
 import "../core-screens/core.css";
 import { RepoName } from "../core-screens/repo-name";
 import {
+	type CollectingRankings,
 	type Period,
+	type PublishedRankings,
 	periods,
 	type RankedRepoView,
 	type RankingsView,
+	rankedRows,
 } from "./model";
 import { defaultDir, type RankingsQuery, type Sort } from "./query";
 import "./rankings.css";
@@ -49,62 +52,20 @@ const sortLabel: Record<Exclude<Sort, never>, () => string> = {
 };
 const sortPick: Sort[] = ["rank", "gained", "growth", "stars", "name"];
 
-/** Text with the diacritics and case taken off, so a query finds Vietnamese words typed plain. */
-const fold = (text: string) =>
-	text.normalize("NFD").replace(/\p{M}/gu, "").replace(/đ/g, "d").toLowerCase();
-
-const growthOf = (repo: RankedRepoView, period: Period) => {
-	const start = repo.stars - repo.gains[period];
-	return start > 0 ? (repo.gains[period] / start) * 100 : 0;
-};
-
-type Row = { repo: RankedRepoView; rank: number; previous: number | null };
-
-/** The repositories the query keeps, in the order it asks for, with their rank in the period. */
-function rowsOf(view: RankingsView, query: RankingsQuery): Row[] {
-	const { period } = query;
-	const ranked = [...view.repos].sort(
-		(a, b) => b.gains[period] - a.gains[period] || b.stars - a.stars,
-	);
-	const words = fold(query.q).split(/\s+/).filter(Boolean);
-	const rows = ranked
-		.map((repo, index) => ({
-			repo,
-			rank: index + 1,
-			previous: repo.previousRanks[period],
-		}))
-		.filter(({ repo }) => {
-			if (query.lang && repo.language !== query.lang) return false;
-			const text = fold(`${repo.id} ${repo.language} ${repo.description}`);
-			return words.every((word) => text.includes(word));
-		});
-	const sign = query.dir === "asc" ? 1 : -1;
-	const value = (row: Row): number | string =>
-		({
-			rank: row.rank,
-			name: row.repo.id.toLowerCase(),
-			stars: row.repo.stars,
-			gained: row.repo.gains[period],
-			growth: growthOf(row.repo, period),
-		})[query.sort];
-	return rows.sort((a, b) => {
-		const x = value(a);
-		const y = value(b);
-		return (x < y ? -1 : x > y ? 1 : 0) * sign || a.rank - b.rank;
-	});
-}
-
 /** The subtraction behind a net gain: the star counts now and then, and the new stars and unstars. */
 function Subtraction({
 	repo,
+	net,
+	unstars,
 	period,
 	snapshotAt,
 }: {
 	repo: RankedRepoView;
+	net: number;
+	unstars: number;
 	period: Period;
 	snapshotAt: string;
 }) {
-	const net = repo.gains[period];
 	const time = date(snapshotAt, "time");
 	const phrase = periodPhrase[period]();
 	const term = (value: string, caption: string, tone?: string) => (
@@ -149,13 +110,9 @@ function Subtraction({
 					)}
 				</p>
 				<p className="core-eq-split">
-					<span className="t-num core-chg is-up">
-						{signed(net + repo.unstars[period])}
-					</span>{" "}
+					<span className="t-num core-chg is-up">{signed(net + unstars)}</span>{" "}
 					{m.core_rank_new_stars()} {op("−", m.core_rank_word_minus())}{" "}
-					<span className="t-num core-chg is-down">
-						{number(repo.unstars[period])}
-					</span>{" "}
+					<span className="t-num core-chg is-down">{number(unstars)}</span>{" "}
 					{m.core_rank_unstars()} {op("=", m.core_rank_word_equals())}{" "}
 					<span className={`t-num ${changeClass(net)}`}>{signed(net)}</span>{" "}
 					{m.core_rank_net()}
@@ -166,6 +123,33 @@ function Subtraction({
 				<Icon name="arrow-right" size={14} />
 			</AppLink>
 		</div>
+	);
+}
+
+/** A gain, or a dash when there is nothing to measure it from. */
+const gainText = (gain: number | null) => (gain === null ? "—" : signed(gain));
+const gainClass = (gain: number | null) =>
+	gain === null ? "" : changeClass(gain);
+const growthText = (growth: number | null) =>
+	growth === null
+		? "—"
+		: percent(growth, { signed: true, digits: 1, fixed: true });
+
+/** The 90-day trend from the first day tracked; one point alone draws no line. */
+function Trend({ repo }: { repo: RankedRepoView }) {
+	const values = repo.trend.filter((value) => value !== null);
+	return values.length < 2 ? (
+		"—"
+	) : (
+		<Sparkline
+			values={values}
+			width={96}
+			height={28}
+			colour={0}
+			fill={false}
+			endDot={false}
+			label={m.core_rank_trend_label({ name: repo.id })}
+		/>
 	);
 }
 
@@ -253,7 +237,7 @@ function MethodLine() {
 }
 
 /** The page's intro: where the numbers come from; on a wide screen, how they are computed too. */
-function Intro({ view, phone }: { view: RankingsView; phone: boolean }) {
+function Intro({ view, phone }: { view: PublishedRankings; phone: boolean }) {
 	return (
 		<div className="core-rank__intro">
 			{phone ? null : <MethodLine />}
@@ -269,28 +253,76 @@ function Intro({ view, phone }: { view: RankingsView; phone: boolean }) {
 	);
 }
 
+type ScreenProps<View> = {
+	view: View;
+	query: RankingsQuery;
+	onQuery: (next: RankingsQuery) => void;
+};
+
+function PeriodSwitch({ query, onQuery }: Pick<Controls, "query" | "onQuery">) {
+	return (
+		<Segmented
+			aria-label={m.core_rank_period()}
+			value={query.period}
+			onValueChange={(value) => onQuery({ ...query, period: value as Period })}
+			options={periods.map((value) => ({
+				value,
+				label: periodLabel[value](),
+			}))}
+		/>
+	);
+}
+
+/** A period with no ranking yet: what is being waited for, and the other periods to try. */
+function Collecting({ view, query, onQuery }: ScreenProps<CollectingRankings>) {
+	return (
+		<Page width="wide" className="core-rank">
+			<PageHeader title={m.core_rank_title()} />
+			<div className="core-toolbar core-rank__toolbar">
+				<PeriodSwitch query={query} onQuery={onQuery} />
+			</div>
+			<div className="card">
+				<EmptyState
+					icon="clock"
+					title={
+						view.startsOn
+							? m.core_rank_collecting({ date: date(view.startsOn, "day") })
+							: m.core_rank_collecting_undated()
+					}
+				/>
+			</div>
+		</Page>
+	);
+}
+
 /** The rankings, as the visitor reads them: a period, filters, and a table or a list of rows. */
 export function RankingsScreen({
 	view,
 	query,
 	onQuery,
-}: {
-	view: RankingsView;
-	query: RankingsQuery;
-	onQuery: (next: RankingsQuery) => void;
-}) {
+}: ScreenProps<RankingsView>) {
+	return view.state === "collecting" ? (
+		<Collecting view={view} query={query} onQuery={onQuery} />
+	) : (
+		<Published view={view} query={query} onQuery={onQuery} />
+	);
+}
+
+function Published({ view, query, onQuery }: ScreenProps<PublishedRankings>) {
 	const phone = useMediaQuery("(max-width: 639px)");
 	const legend = useId();
 	const [open, setOpen] = useState<ReadonlySet<string>>(new Set());
 	const [picked, setPicked] = useState<readonly string[]>([]);
 	const [sheet, setSheet] = useState(false);
 	const host = useRef<HTMLDivElement>(null);
-	const rows = rowsOf(view, query);
+	const rows = rankedRows(view, query);
 	const languages = [
 		...new Set(view.repos.map((repo) => repo.language)),
 	].sort();
 	const controls: Controls = { query, onQuery, languages };
-	const { period } = query;
+	// The figures are the view's period; the switch shows the one asked for.
+	const { period } = view;
+	const splits = view.repos.some((repo) => repo.unstars);
 	const activeFilters = (query.lang ? 1 : 0) + (query.q ? 1 : 0);
 	const summary = [
 		query.lang || m.core_rank_all_langs(),
@@ -368,11 +400,13 @@ export function RankingsScreen({
 		/>
 	);
 	const split = (repo: RankedRepoView) => {
+		const net = repo.gains[period];
+		if (!repo.unstars || net === null) return null;
+		const removed = repo.unstars[period];
 		const expanded = open.has(repo.id);
-		const added = repo.gains[period] + repo.unstars[period];
 		const text = m.core_rank_split({
-			added: signed(added),
-			removed: signed(-repo.unstars[period]),
+			added: signed(net + removed),
+			removed: signed(-removed),
 		});
 		return (
 			<button
@@ -388,9 +422,18 @@ export function RankingsScreen({
 			</button>
 		);
 	};
-	const detail = (repo: RankedRepoView) => (
-		<Subtraction repo={repo} period={period} snapshotAt={view.snapshotAt} />
-	);
+	const detail = (repo: RankedRepoView) => {
+		const net = repo.gains[period];
+		return repo.unstars && net !== null ? (
+			<Subtraction
+				repo={repo}
+				net={net}
+				unstars={repo.unstars[period]}
+				period={period}
+				snapshotAt={view.snapshotAt}
+			/>
+		) : null;
+	};
 	const detailId = (repo: RankedRepoView) =>
 		`core-rd-${repo.id.replace("/", "--")}`;
 	const sortProps = (key: Sort) => ({
@@ -416,13 +459,15 @@ export function RankingsScreen({
 					<span>{m.core_rank_legend_title()}</span>
 				</summary>
 				<p className="t-caption" id={legend}>
-					{m.core_rank_legend({ n: number(view.repos.length) })}
+					{splits
+						? m.core_rank_legend({ n: number(view.repos.length) })
+						: m.core_rank_legend_net({ n: number(view.eligibleCount) })}
 				</p>
 			</details>
 			<KeyHint
 				hints={[
 					{ keys: ["J", "K"], label: m.core_keys_move() },
-					{ keys: ["enter"], label: m.core_keys_split() },
+					...(splits ? [{ keys: ["enter"], label: m.core_keys_split() }] : []),
 				]}
 			/>
 		</div>
@@ -433,17 +478,7 @@ export function RankingsScreen({
 			<PageHeader title={m.core_rank_title()} />
 			<Intro view={view} phone={phone} />
 			<div className="core-toolbar core-rank__toolbar">
-				<Segmented
-					aria-label={m.core_rank_period()}
-					value={period}
-					onValueChange={(value) =>
-						onQuery({ ...query, period: value as Period })
-					}
-					options={periods.map((value) => ({
-						value,
-						label: periodLabel[value](),
-					}))}
-				/>
+				<PeriodSwitch query={query} onQuery={onQuery} />
 				<Sheet
 					open={sheet}
 					onOpenChange={setSheet}
@@ -532,63 +567,59 @@ export function RankingsScreen({
 					</div>
 				) : phone ? (
 					<ol className="core-rank-list" aria-label={m.core_rank_caption()}>
-						{rows.map((row) => (
+						{rows.map((repo) => (
 							<li
-								key={row.repo.id}
-								data-key={row.repo.id}
+								key={repo.id}
+								data-key={repo.id}
 								tabIndex={-1}
-								className={`core-rrow${open.has(row.repo.id) ? " is-open" : ""}`}
+								className={`core-rrow${open.has(repo.id) ? " is-open" : ""}`}
 							>
 								<span className="core-rrow__rank">
 									<span className="t-num core-rankcell__n">
-										{number(row.rank)}
+										{number(repo.rank)}
 									</span>
 									<RankChange
-										rank={row.rank}
-										previous={row.previous}
+										rank={repo.rank}
+										previous={repo.previousRank}
 										period={period}
 									/>
 								</span>
 								<span className="core-rrow__main">
-									<AppLink className="core-rank__link" href={row.repo.href}>
-										<RepoName id={row.repo.id} />
+									<AppLink className="core-rank__link" href={repo.href}>
+										<RepoName id={repo.id} />
 									</AppLink>
 								</span>
 								<span className="core-rrow__nums">
 									<span
-										className={`t-num core-rrow__gain ${changeClass(row.repo.gains[period])}`}
+										className={`t-num core-rrow__gain ${gainClass(repo.gains[period])}`}
 									>
 										<span className="sr-only">{m.core_rank_col_gain()} </span>
-										{signed(row.repo.gains[period])}
+										{gainText(repo.gains[period])}
 									</span>
 								</span>
-								<span className="core-rrow__save">{save(row.repo)}</span>
+								<span className="core-rrow__save">{save(repo)}</span>
 								<span className="core-rrow__sub">
 									<span className="core-rrow__meta">
-										<span className="core-rrow__lang">{row.repo.language}</span>
+										<span className="core-rrow__lang">{repo.language}</span>
 										{" · "}
-										<span
-											className={`t-num ${changeClass(growthOf(row.repo, period))}`}
-										>
+										<span className={`t-num ${gainClass(repo.growthPercent)}`}>
 											<span className="sr-only">
 												{m.core_rank_col_growth()}{" "}
 											</span>
-											{percent(growthOf(row.repo, period), {
-												signed: true,
-												digits: 1,
-												fixed: true,
-											})}
+											{growthText(repo.growthPercent)}
 										</span>
 									</span>
-									{split(row.repo)}
+									{split(repo)}
 								</span>
-								<div
-									className="core-rrow__detail"
-									id={detailId(row.repo)}
-									hidden={!open.has(row.repo.id)}
-								>
-									{open.has(row.repo.id) ? detail(row.repo) : null}
-								</div>
+								{repo.unstars ? (
+									<div
+										className="core-rrow__detail"
+										id={detailId(repo)}
+										hidden={!open.has(repo.id)}
+									>
+										{open.has(repo.id) ? detail(repo) : null}
+									</div>
+								) : null}
 							</li>
 						))}
 					</ol>
@@ -627,9 +658,7 @@ export function RankingsScreen({
 									</tr>
 								</thead>
 								<tbody>
-									{rows.flatMap((row) => {
-										const { repo } = row;
-										const growth = growthOf(repo, period);
+									{rows.flatMap((repo) => {
 										return [
 											<tr
 												key={repo.id}
@@ -643,11 +672,11 @@ export function RankingsScreen({
 												<td className="col-shrink core-col-rank">
 													<span className="core-rankcell">
 														<span className="t-num core-rankcell__n">
-															{number(row.rank)}
+															{number(repo.rank)}
 														</span>
 														<RankChange
-															rank={row.rank}
-															previous={row.previous}
+															rank={repo.rank}
+															previous={repo.previousRank}
 															period={period}
 														/>
 													</span>
@@ -670,47 +699,37 @@ export function RankingsScreen({
 												<td className="num core-col-gain">
 													<span className="core-gainstack">
 														<span
-															className={`t-num core-gainstack__net ${changeClass(repo.gains[period])}`}
+															className={`t-num core-gainstack__net ${gainClass(repo.gains[period])}`}
 														>
-															{signed(repo.gains[period])}
+															{gainText(repo.gains[period])}
 														</span>
 														{split(repo)}
 													</span>
 												</td>
 												<td className="num">
-													<span className={changeClass(growth)}>
-														{percent(growth, {
-															signed: true,
-															digits: 1,
-															fixed: true,
-														})}
+													<span className={gainClass(repo.growthPercent)}>
+														{growthText(repo.growthPercent)}
 													</span>
 												</td>
 												<td className="core-col-trend">
-													<Sparkline
-														values={repo.trend}
-														width={96}
-														height={28}
-														colour={0}
-														fill={false}
-														endDot={false}
-														label={m.core_rank_trend_label({ name: repo.id })}
-													/>
+													<Trend repo={repo} />
 												</td>
 												<td className="col-shrink core-col-save">
 													{save(repo)}
 												</td>
 											</tr>,
-											<tr
-												key={`${repo.id}-detail`}
-												className="core-rdetail"
-												id={detailId(repo)}
-												hidden={!open.has(repo.id)}
-											>
-												<td colSpan={8}>
-													{open.has(repo.id) ? detail(repo) : null}
-												</td>
-											</tr>,
+											repo.unstars ? (
+												<tr
+													key={`${repo.id}-detail`}
+													className="core-rdetail"
+													id={detailId(repo)}
+													hidden={!open.has(repo.id)}
+												>
+													<td colSpan={8}>
+														{open.has(repo.id) ? detail(repo) : null}
+													</td>
+												</tr>
+											) : null,
 										];
 									})}
 								</tbody>

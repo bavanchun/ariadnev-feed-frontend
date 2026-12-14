@@ -5,6 +5,9 @@ import { waitForScreenSettled } from "./screen-settled";
 // Every kit entry of the core screens, in both themes.
 const entries = [
 	["rankings", ".core-rank-table"],
+	["rankings-collecting", ".core-rank .empty"],
+	["repo-net-flow", ".core-related__row"],
+	["repo-short-history", ".core-related__row"],
 	["repo", ".core-related__row"],
 	["feed", ".core-news"],
 	["feed-item", ".core-item"],

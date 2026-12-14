@@ -30,7 +30,12 @@ import { RankChange } from "../core-screens/rank-change";
 import { RepoName } from "../core-screens/repo-name";
 import { LanguageBadge, SourceBadge } from "../core-screens/source-badge";
 import { MicroChart, microDay, microHeight } from "./micro-chart";
-import type { RepositoryView, StarFlowDay } from "./repo-model";
+import {
+	flowBars,
+	growthPercentOf,
+	knownDays,
+	type RepositoryView,
+} from "./repo-model";
 import "./repo.css";
 
 type Range = 30 | 90;
@@ -46,12 +51,6 @@ function Gain({ value }: { value: number }) {
 	);
 }
 
-/** The share a gain makes of the stars the repository had before it. */
-const growthOf = (stars: number, gain: number) => {
-	const base = stars - gain;
-	return base > 0 ? (gain / base) * 100 : 0;
-};
-
 /** The labels of the last `count` days, the last being `endsOn`. */
 const dayLabels = (endsOn: string, count: number) => {
 	const end = Date.parse(endsOn);
@@ -60,13 +59,15 @@ const dayLabels = (endsOn: string, count: number) => {
 	);
 };
 
-/** The stars one repository gained and lost each day, as bars on one scale with the net as a tick. */
+/**
+ * The change in one repository's stars each day. With new stars and unstars known it draws both
+ * as bars on one scale with the net as a tick; with only the net it draws that, up or down.
+ */
 function FlowChart({ view }: { view: RepositoryView }) {
-	const flow: StarFlowDay[] = view.flow;
+	const { flow } = view;
 	const days = flow.length;
 	const labels = dayLabels(view.endsOn, days);
-	const up = Math.max(1, ...flow.map((day) => day.added));
-	const down = Math.max(1, ...flow.map((day) => day.removed));
+	const { split, up, down, bars } = flowBars(flow);
 	// One scale above and below zero: unstars are drawn as small as they really are.
 	const scale = microHeight / (up + down);
 	const base = up * scale;
@@ -76,7 +77,9 @@ function FlowChart({ view }: { view: RepositoryView }) {
 		{ at: basePct, text: "0" },
 		...(100 - basePct >= 14 ? [{ at: 100, text: lost(down) }] : []),
 	];
-	const title = m.core_repo_flow_title({ name: view.id });
+	const title = split
+		? m.core_repo_flow_title({ name: view.id })
+		: m.core_repo_net_title({ name: view.id, days });
 	return (
 		<MicroChart
 			className="core-flow"
@@ -87,71 +90,92 @@ function FlowChart({ view }: { view: RepositoryView }) {
 			legend={
 				<div className="core-micro__legend">
 					<span className="core-key core-key--up">
-						{m.core_repo_flow_new()}
+						{split ? m.core_repo_flow_new() : m.core_repo_net_up()}
 					</span>
 					<span className="core-key core-key--down">
-						{m.core_repo_flow_lost()}
+						{split ? m.core_repo_flow_lost() : m.core_repo_net_down()}
 					</span>
-					<span className="core-key core-key--net">
-						{m.core_repo_flow_net()}
-					</span>
+					{split ? (
+						<span className="core-key core-key--net">
+							{m.core_repo_flow_net()}
+						</span>
+					) : null}
 				</div>
 			}
 			readout={(index) => {
 				const day = flow[index];
-				if (!day) return null;
-				return messageSlots(
-					(markers) =>
-						m.core_repo_flow_day({ day: labels[index] ?? "", ...markers }),
-					{
-						gained: <Gain value={day.added} />,
-						lost: <Gain value={-day.removed} />,
-						net: <Gain value={day.added - day.removed} />,
-					},
-				);
+				const bar = bars[index];
+				if (!day || !bar) return null;
+				const label = labels[index] ?? "";
+				return split
+					? messageSlots(
+							(markers) => m.core_repo_flow_day({ day: label, ...markers }),
+							{
+								gained: <Gain value={bar.up} />,
+								lost: <Gain value={-bar.down} />,
+								net: <Gain value={day.net} />,
+							},
+						)
+					: messageSlots(
+							(markers) => m.core_repo_net_day({ day: label, ...markers }),
+							{ net: <Gain value={day.net} /> },
+						);
 			}}
 			table={{
 				caption: title,
-				headers: [
-					m.charts_point(),
-					m.core_repo_flow_new(),
-					m.core_repo_flow_lost(),
-					m.core_repo_flow_net(),
-				],
+				headers: split
+					? [
+							m.charts_point(),
+							m.core_repo_flow_new(),
+							m.core_repo_flow_lost(),
+							m.core_repo_flow_net(),
+						]
+					: [m.charts_point(), m.core_repo_flow_net()],
 				rows: flow.map((day, index) => [
 					labels[index] ?? "",
-					signed(day.added),
-					lost(day.removed),
-					signed(day.added - day.removed),
+					...(split
+						? [signed(bars[index]?.up ?? 0), lost(bars[index]?.down ?? 0)]
+						: []),
+					signed(day.net),
 				]),
 			}}
 		>
 			{flow.map((day, index) => {
 				const x = index * microDay + 2;
-				const net = base - (day.added - day.removed) * scale;
+				const bar = bars[index] ?? { up: 0, down: 0 };
+				const net = base - day.net * scale;
+				// The design's split keeps a sliver on both sides; a net bar has one side only.
+				const rising = split || day.net >= 0;
+				const falling = split || day.net < 0;
 				return (
 					<g key={labels[index]}>
-						<rect
-							className="core-flow__up"
-							x={x}
-							width={6}
-							y={base - day.added * scale}
-							height={Math.max(0.8, day.added * scale)}
-						/>
-						<rect
-							className="core-flow__down"
-							x={x}
-							width={6}
-							y={base}
-							height={Math.max(0.8, day.removed * scale)}
-						/>
-						<line
-							className="core-flow__net"
-							x1={x - 1.5}
-							x2={x + 7.5}
-							y1={net}
-							y2={net}
-						/>
+						{rising ? (
+							<rect
+								className="core-flow__up"
+								x={x}
+								width={6}
+								y={base - bar.up * scale}
+								height={Math.max(0.8, bar.up * scale)}
+							/>
+						) : null}
+						{falling ? (
+							<rect
+								className="core-flow__down"
+								x={x}
+								width={6}
+								y={base}
+								height={Math.max(0.8, bar.down * scale)}
+							/>
+						) : null}
+						{split ? (
+							<line
+								className="core-flow__net"
+								x1={x - 1.5}
+								x2={x + 7.5}
+								y1={net}
+								y2={net}
+							/>
+						) : null}
 					</g>
 				);
 			})}
@@ -170,8 +194,9 @@ function FlowChart({ view }: { view: RepositoryView }) {
 function RankSteps({ view }: { view: RepositoryView }) {
 	const ranks = view.rankHistory;
 	const days = ranks.length;
-	const best = Math.min(...ranks);
-	const worst = Math.max(...ranks);
+	const placed = ranks.filter((rank) => rank !== null);
+	const best = Math.min(...placed);
+	const worst = Math.max(...placed);
 	const hi = Math.max(best + 1, worst);
 	const pad = 8;
 	const y = (value: number) =>
@@ -199,13 +224,19 @@ function RankSteps({ view }: { view: RepositoryView }) {
 				</div>
 			}
 			readout={(index) => {
-				const rank = ranks[index] ?? 0;
+				const rank = ranks[index];
+				if (rank == null) {
+					return m.core_repo_rank_day_none({ day: labels[index] ?? "" });
+				}
 				const moved = index > 0 ? (ranks[index - 1] ?? rank) - rank : 0;
-				const day = m.core_repo_rank_day({
-					day: labels[index] ?? "",
-					n: rank,
-					total: number(view.rank.ranked),
-				});
+				// How many are ranked is known only while the repository has a place now.
+				const placedOn = { day: labels[index] ?? "", n: rank };
+				const day = view.rank
+					? m.core_repo_rank_day({
+							...placedOn,
+							total: number(view.rank.ranked),
+						})
+					: m.core_repo_rank_day_placed(placedOn);
 				return moved > 0
 					? `${day} · ${m.core_repo_rank_moved_up({ n: moved })}`
 					: moved < 0
@@ -215,7 +246,10 @@ function RankSteps({ view }: { view: RepositoryView }) {
 			table={{
 				caption: title,
 				headers: [m.charts_point(), m.core_repo_weekly_rank()],
-				rows: ranks.map((rank, index) => [labels[index] ?? "", `#${rank}`]),
+				rows: ranks.map((rank, index) => [
+					labels[index] ?? "",
+					rank === null ? "—" : `#${rank}`,
+				]),
 			}}
 		>
 			{grid.map((value) => (
@@ -230,6 +264,7 @@ function RankSteps({ view }: { view: RepositoryView }) {
 			))}
 			{ranks.map((rank, index) => {
 				const previous = ranks[index - 1];
+				if (rank === null) return null;
 				return (
 					<g key={labels[index]}>
 						<line
@@ -239,7 +274,7 @@ function RankSteps({ view }: { view: RepositoryView }) {
 							y1={y(rank)}
 							y2={y(rank)}
 						/>
-						{previous !== undefined && previous !== rank ? (
+						{previous != null && previous !== rank ? (
 							<line
 								className={cn("core-step__rise", changeClass(previous - rank))}
 								x1={index * microDay}
@@ -255,6 +290,24 @@ function RankSteps({ view }: { view: RepositoryView }) {
 	);
 }
 
+/** A related repository's last 30 days; one point alone draws no line. */
+function RelatedTrend({ totals }: { totals: (number | null)[] }) {
+	const values = totals.slice(-30).filter((value) => value !== null);
+	return values.length < 2 ? (
+		// Holds the column the line would take, so the gain stays in its own.
+		<span className="sparkline" />
+	) : (
+		<Sparkline
+			values={values}
+			width={72}
+			height={24}
+			colour={0}
+			fill={false}
+			endDot={false}
+		/>
+	);
+}
+
 /** A repository's own screen: who it is, its figures, and what happened to it lately. */
 export function RepositoryScreen({ view }: { view: RepositoryView }) {
 	const session = useSession();
@@ -264,30 +317,40 @@ export function RepositoryScreen({ view }: { view: RepositoryView }) {
 	const [range, setRange] = useState<Range>(90);
 	const [measure, setMeasure] = useState<Measure>("total");
 
-	const totals = view.totals.slice(view.totals.length - range);
+	const window = view.totals.slice(-range);
+	const history = knownDays([window], dayLabels(view.endsOn, window.length));
+	const totals = history.series[0] ?? [];
 	const start = totals[0] ?? 0;
-	const labels = dayLabels(view.endsOn, range);
-	const rankText = m.core_repo_rank_badge({
-		n: view.rank.current,
-		total: number(view.rank.ranked),
-	});
+	// The chart starts where the history does; say so when that is inside the range.
+	const shortened = window[0] === null;
+	const { rank } = view;
+	const ranked = view.rankHistory.filter((place) => place !== null);
 
-	const stat = (label: string, gain: number) => (
-		<div className={`core-repo__stat core-repo__stat--${changeColour(gain)}`}>
-			<Stat
-				label={label}
-				value={signed(gain)}
-				size="sm"
-				meta={m.core_repo_growth_meta({
-					p: percent(growthOf(view.stars, gain), {
-						signed: true,
-						digits: 1,
-						fixed: true,
-					}),
-				})}
-			/>
-		</div>
-	);
+	const stat = (label: string, gain: number | null) => {
+		const growth = growthPercentOf(view.stars, gain);
+		return (
+			<div
+				className={`core-repo__stat${gain === null ? "" : ` core-repo__stat--${changeColour(gain)}`}`}
+			>
+				<Stat
+					label={label}
+					value={gain === null ? "—" : signed(gain)}
+					size="sm"
+					meta={
+						growth === null
+							? undefined
+							: m.core_repo_growth_meta({
+									p: percent(growth, {
+										signed: true,
+										digits: 1,
+										fixed: true,
+									}),
+								})
+					}
+				/>
+			</div>
+		);
+	};
 
 	return (
 		<Page className="core-repo">
@@ -308,14 +371,21 @@ export function RepositoryScreen({ view }: { view: RepositoryView }) {
 							<span className="swatch" aria-hidden="true" />
 							{view.language}
 						</span>
-						<span className="core-repo__rank">
-							<Badge className="badge--outline">{rankText}</Badge>
-							<RankChange
-								rank={view.rank.current}
-								previous={view.rank.previous}
-								period="week"
-							/>
-						</span>
+						{rank ? (
+							<span className="core-repo__rank">
+								<Badge className="badge--outline">
+									{m.core_repo_rank_badge({
+										n: rank.current,
+										total: number(rank.ranked),
+									})}
+								</Badge>
+								<RankChange
+									rank={rank.current}
+									previous={rank.previous}
+									period="week"
+								/>
+							</span>
+						) : null}
 						{view.topics.map((topic) => (
 							<AppLink
 								key={topic}
@@ -393,9 +463,13 @@ export function RepositoryScreen({ view }: { view: RepositoryView }) {
 					<div className="core-repo__stat">
 						<Stat
 							label={m.core_repo_rank()}
-							value={`#${view.rank.current}`}
+							value={rank ? `#${rank.current}` : "—"}
 							size="sm"
-							meta={m.core_repo_rank_of({ n: number(view.rank.ranked) })}
+							meta={
+								rank
+									? m.core_repo_rank_of({ n: number(rank.ranked) })
+									: undefined
+							}
 						/>
 					</div>
 				</div>
@@ -448,7 +522,7 @@ export function RepositoryScreen({ view }: { view: RepositoryView }) {
 											colour: measure === "total" ? 0 : 2,
 										},
 									]}
-									xLabels={labels}
+									xLabels={history.labels}
 									height={260}
 									zeroBased={measure === "gained"}
 									fill
@@ -462,55 +536,70 @@ export function RepositoryScreen({ view }: { view: RepositoryView }) {
 									}
 								/>
 							</div>
+							{shortened ? (
+								<p className="t-sm core-muted">
+									{m.core_repo_tracked_since({
+										date: date(view.trackedSince, "medium"),
+									})}
+								</p>
+							) : null}
 						</CardBody>
 					</Card>
-					<Card
-						as="section"
-						aria-labelledby="core-s-daily"
-						className="core-section"
-					>
-						<CardHeader>
-							<CardTitle>
-								<span id="core-s-daily">{m.core_repo_daily()}</span>
-							</CardTitle>
-							<span className="t-sm core-muted">
-								{messageSlots((markers) => m.core_repo_flow_sum(markers), {
-									net: (
-										<Gain
-											value={view.flow.reduce(
-												(a, day) => a + day.added - day.removed,
-												0,
-											)}
-										/>
-									),
-								})}
-							</span>
-						</CardHeader>
-						<CardBody>
-							<div className="core-chart">
-								<FlowChart view={view} />
-							</div>
-						</CardBody>
-					</Card>
-					<Card
-						as="section"
-						aria-labelledby="core-s-rank"
-						className="core-section"
-					>
-						<CardHeader>
-							<CardTitle>
-								<span id="core-s-rank">{m.core_repo_rank_history()}</span>
-							</CardTitle>
-							<span className="t-sm core-muted">
-								{m.core_repo_best_rank({ n: Math.min(...view.rankHistory) })}
-							</span>
-						</CardHeader>
-						<CardBody>
-							<div className="core-chart">
-								<RankSteps view={view} />
-							</div>
-						</CardBody>
-					</Card>
+					{view.flow.length ? (
+						<Card
+							as="section"
+							aria-labelledby="core-s-daily"
+							className="core-section"
+						>
+							<CardHeader>
+								<CardTitle>
+									<span id="core-s-daily">{m.core_repo_daily()}</span>
+								</CardTitle>
+								<span className="t-sm core-muted">
+									{messageSlots(
+										(markers) =>
+											m.core_repo_flow_sum({
+												days: view.flow.length,
+												...markers,
+											}),
+										{
+											net: (
+												<Gain
+													value={view.flow.reduce((a, day) => a + day.net, 0)}
+												/>
+											),
+										},
+									)}
+								</span>
+							</CardHeader>
+							<CardBody>
+								<div className="core-chart">
+									<FlowChart view={view} />
+								</div>
+							</CardBody>
+						</Card>
+					) : null}
+					{ranked.length ? (
+						<Card
+							as="section"
+							aria-labelledby="core-s-rank"
+							className="core-section"
+						>
+							<CardHeader>
+								<CardTitle>
+									<span id="core-s-rank">{m.core_repo_rank_history()}</span>
+								</CardTitle>
+								<span className="t-sm core-muted">
+									{m.core_repo_best_rank({ n: Math.min(...ranked) })}
+								</span>
+							</CardHeader>
+							<CardBody>
+								<div className="core-chart">
+									<RankSteps view={view} />
+								</div>
+							</CardBody>
+						</Card>
+					) : null}
 					<Card
 						as="section"
 						aria-labelledby="core-s-news"
@@ -589,21 +678,15 @@ export function RepositoryScreen({ view }: { view: RepositoryView }) {
 														{repo.description}
 													</span>
 												</span>
-												<Sparkline
-													values={repo.totals.slice(-30)}
-													width={72}
-													height={24}
-													colour={0}
-													fill={false}
-													endDot={false}
-												/>
+												<RelatedTrend totals={repo.totals} />
 												<span
 													className={cn(
 														"t-num core-related__gain",
-														changeClass(repo.weekGain),
+														repo.weekGain !== null &&
+															changeClass(repo.weekGain),
 													)}
 												>
-													{signed(repo.weekGain)}
+													{repo.weekGain === null ? "—" : signed(repo.weekGain)}
 												</span>
 											</AppLink>
 										</li>

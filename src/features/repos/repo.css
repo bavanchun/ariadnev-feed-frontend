@@ -148,6 +148,8 @@
 	position: relative;
 	display: grid;
 	grid-template-columns: 6.5ch minmax(0, 1fr);
+	/* A short history has a narrow drawing, whose own ratio must not make the row taller. */
+	grid-template-rows: minmax(0, 1fr);
 	height: 200px;
 	margin-top: var(--sp-2);
 	border-radius: var(--r-sm);

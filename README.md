@@ -128,6 +128,14 @@ End-to-end specs live in the folder of their area (`account/`, `admin/`, `compon
 
 Each comparison writes the prototype, product and diff images into the HTML report (`playwright-report/`) and, for a first look, into `test-results/fidelity/`. Both folders are ignored by git.
 
+A state the design has no screen for (rankings still collecting history, a repository without unstars, a repository with a short history) is held to the product's own picture instead, in `tests/e2e/core/core-screens.visual.spec.ts-snapshots/`. Record a changed picture with the Chromium that `pnpm exec playwright install chromium` installs, and look at it before committing:
+
+```sh
+pnpm playwright test tests/e2e/core/core-screens.visual.spec.ts -g "looks as recorded" --update-snapshots=changed
+```
+
+CI is what the pictures must match. When it draws one differently, take the `*-actual.png` from the failed shard's report.
+
 ### First-load size
 
 `scripts/measure-first-load.mjs` measures the scripts a route asks for before its first contentful paint and by the end of its first load, against a running production build. Each run uses a new browser context with no cache and no service worker, a phone-sized screen, and the network and CPU slowed as in Lighthouse's mobile profile. The size of each script is the gzip size (level 9) of the file as the server sends it. The script also reports the first contentful paint and the layout shift of each run.
