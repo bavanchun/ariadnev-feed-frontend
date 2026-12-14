@@ -1,7 +1,7 @@
 ---
 
 source: README.md
-source_sha256: d0049a546cf3597cd8d3755208123760931190b16dc622d0fe7867611518cd76
+source_sha256: 934b1d00daf301bdce7b0d62484e6df62cf3167e80ccb0084bafc7a6c7d442bd
 ---
 
 # Frontend AriadnevFeed
@@ -134,14 +134,13 @@ Các spec end-to-end nằm trong thư mục của khu vực tương ứng (`acco
 
 Mỗi phép so ghi ảnh prototype, sản phẩm và ảnh khác biệt vào báo cáo HTML (`playwright-report/`) và, để xem nhanh, vào `test-results/fidelity/`. Cả hai thư mục đều bị git bỏ qua.
 
-Trạng thái mà bản thiết kế không có màn hình (bảng xếp hạng đang thu thập lịch sử, repo không có số lượt bỏ star, repo có lịch sử ngắn) được so với ảnh của chính sản phẩm, đặt trong `tests/e2e/core/core-screens.visual.spec.ts-snapshots/`. CI vẽ trên Ubuntu noble, nên khi ảnh thay đổi thì ghi lại bằng trình duyệt trong image Playwright tương ứng, chạy trên mạng container riêng (Chromium bỏ request khi một giao diện mạng của máy chủ thay đổi), và không bao giờ ghi bằng trình duyệt của hệ điều hành khác:
+Trạng thái mà bản thiết kế không có màn hình (bảng xếp hạng đang thu thập lịch sử, repo không có số lượt bỏ star, repo có lịch sử ngắn) được so với ảnh của chính sản phẩm, đặt trong `tests/e2e/core/core-screens.visual.spec.ts-snapshots/`. Khi ảnh thay đổi thì ghi lại bằng Chromium do `pnpm exec playwright install chromium` cài, và xem ảnh trước khi commit:
 
 ```sh
-docker run --rm --init -p 127.0.0.1:3397:3397 --user pwuser --workdir /home/pwuser mcr.microsoft.com/playwright:v1.65.1-noble npx -y playwright@1.65.1 run-server --port 3397 --host 0.0.0.0
-PW_TEST_CONNECT_WS_ENDPOINT=ws://127.0.0.1:3397/ PW_TEST_CONNECT_EXPOSE_NETWORK="<loopback>" pnpm playwright test tests/e2e/core/core-screens.visual.spec.ts -g "looks as recorded" --update-snapshots=changed
+pnpm playwright test tests/e2e/core/core-screens.visual.spec.ts -g "looks as recorded" --update-snapshots=changed
 ```
 
-Tag của image và phiên bản gói đi theo `@playwright/test` trong `package.json`. Trên hệ điều hành khác, các ảnh này lệch nhau ở phần khử răng cưa của chữ, nên ở đó hãy chạy chúng qua chính trình duyệt này: dùng hai biến ở trên, không kèm `--update-snapshots`.
+Ảnh phải khớp với CI. Khi CI vẽ khác, lấy `*-actual.png` trong báo cáo của shard bị lỗi.
 
 ### Kích thước lần tải đầu
 
