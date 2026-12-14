@@ -1,5 +1,42 @@
 # Changelog
 
+## 0.2.1 - 2026-12-14
+
+### Bug fixes
+
+- **routes**: Answer 404 for unknown digest, repository and compare items (#80)
+- **account**: Keep the import stars frame in the narrow content column (#87)
+- **shell**: Mark only the current tab in the account and admin strips (#88)
+- **e2e**: Run the first-paint check with the project's member session (#85)
+- **home**: Draw the member home tiles at first paint (#90)
+- **e2e**: Keep the signed-in and journey projects in the worker processes (#97)
+
+### Continuous integration
+
+- Run workflows on GitHub-hosted ubuntu-24.04 runners (#79)
+- Skip unaffected design kit comparisons on pull requests (#75)
+
+### Documentation
+
+- Record why the signed-in visual set does not pass yet (#92)
+- Name the backend options the journey run needs (#98)
+
+### Maintenance
+
+- **release**: Merge main back into develop (#74)
+- **api**: Sync the current user contract with its roles (#91)
+
+### Performance
+
+- Keep page code out of the first load of every route (#84)
+
+### Tests
+
+- **packages**: Check licence rules in-process instead of one process per case (#78)
+- **e2e**: Check the live account frames by geometry, not pixels (#86)
+- **e2e**: Sign in as the development admin for the admin frames (#89)
+- **e2e**: Balance the end-to-end shards by feature folder (#49)
+- **e2e**: Wait for hydration before driving the kit overlays (#93)
 ## 0.2.0 - 2026-11-26
 
 ### Bug fixes
