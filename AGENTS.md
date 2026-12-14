@@ -62,6 +62,7 @@ Run them with the Node version in `.nvmrc`; pnpm switches to the version pinned 
 - Switch language only through `switchLocale` in `src/lib/locale/switch-locale.ts`, never by calling Paraglide's `setLocale` and reloading yourself. The page keeps the language the server rendered it in until the reload.
 - Format numbers and dates with `src/lib/format/`, never with `Intl` in a component. Animate with the `m.*` elements from `motion/react-m` inside `MotionProvider`, and read durations and easings from `src/lib/motion/tokens.ts`.
 - The client under `src/lib/api/generated/` is regenerated, not edited. The `contract` CI job fails on any difference.
+- The screenshots of product-only states in `tests/e2e/core/core-screens.visual.spec.ts-snapshots/` are drawn by the Playwright noble image. Run and record them with that browser, as [the README](README.md#ui-kit-and-fidelity-checks) says.
 - Nothing in `src/` imports from `prototypes/`; Biome fails the build when it does.
 - Exact version pins only, including tools. Read the current docs before adding or bumping a package, and check it against the licence and name lists.
 - A `WITH` exception needs approval for the exact licence and exception pair. See [the package check in the README](README.md#ci).

@@ -12,15 +12,15 @@ export type CompareRepoView = {
 	href: string;
 	stars: number;
 	/** Net stars gained today, over seven days and over thirty. */
-	gains: { day: number; week: number; month: number };
+	gains: { day: number | null; week: number | null; month: number | null };
 	/** The seven-day gain as a percentage of the stars at the start of the week. */
-	weekGrowth: number;
-	/** Place by seven-day gain among the `ranked` repositories. */
-	weekRank: number;
+	weekGrowth: number | null;
+	/** Place by seven-day gain among the `ranked` repositories, or null when not ranked. */
+	weekRank: number | null;
 	language: string;
 	topics: string[];
-	/** The star total on each of the last 90 days, oldest first. */
-	totals: number[];
+	/** The star total on each of the last 90 days, oldest first; null before it was tracked. */
+	totals: (number | null)[];
 };
 
 export type CompareView = {

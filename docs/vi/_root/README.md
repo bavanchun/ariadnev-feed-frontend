@@ -1,7 +1,7 @@
 ---
 
 source: README.md
-source_sha256: d136492a21ab14289db4e37dad8fe86166cac1cbf6fcd814f293334e3b414997
+source_sha256: d0049a546cf3597cd8d3755208123760931190b16dc622d0fe7867611518cd76
 ---
 
 # Frontend AriadnevFeed
@@ -133,6 +133,15 @@ E2E_PORT=4110 PROTOTYPE_PORT=4111 pnpm playwright test        # cổng khác, kh
 Các spec end-to-end nằm trong thư mục của khu vực tương ứng (`account/`, `admin/`, `components/` cho bộ kit, `core/`, `home/`, `landing/`, `palette/`, `pwa/`, `shell/`): file hành vi, `*.a11y.spec.ts` và `*.visual.spec.ts` của một màn hình nằm cạnh nhau; chỉ các dung sai nằm lại trong `tests/e2e/visual/`. CI chia job end-to-end thành năm shard. Playwright cắt danh sách file theo thứ tự bảng chữ cái thành các khối có số test bằng nhau và không xét thời gian chạy, nên mỗi màn hình giữ một spec visual (hoặc nhỏ hơn), mỗi file tối đa khoảng 80 test, và khi thêm hoặc chuyển file thì liệt kê các shard (`pnpm playwright test --list --shard=N/5`) để chắc chắn các spec visual chậm được rải đều thay vì dồn vào một khối.
 
 Mỗi phép so ghi ảnh prototype, sản phẩm và ảnh khác biệt vào báo cáo HTML (`playwright-report/`) và, để xem nhanh, vào `test-results/fidelity/`. Cả hai thư mục đều bị git bỏ qua.
+
+Trạng thái mà bản thiết kế không có màn hình (bảng xếp hạng đang thu thập lịch sử, repo không có số lượt bỏ star, repo có lịch sử ngắn) được so với ảnh của chính sản phẩm, đặt trong `tests/e2e/core/core-screens.visual.spec.ts-snapshots/`. CI vẽ trên Ubuntu noble, nên khi ảnh thay đổi thì ghi lại bằng trình duyệt trong image Playwright tương ứng, chạy trên mạng container riêng (Chromium bỏ request khi một giao diện mạng của máy chủ thay đổi), và không bao giờ ghi bằng trình duyệt của hệ điều hành khác:
+
+```sh
+docker run --rm --init -p 127.0.0.1:3397:3397 --user pwuser --workdir /home/pwuser mcr.microsoft.com/playwright:v1.65.1-noble npx -y playwright@1.65.1 run-server --port 3397 --host 0.0.0.0
+PW_TEST_CONNECT_WS_ENDPOINT=ws://127.0.0.1:3397/ PW_TEST_CONNECT_EXPOSE_NETWORK="<loopback>" pnpm playwright test tests/e2e/core/core-screens.visual.spec.ts -g "looks as recorded" --update-snapshots=changed
+```
+
+Tag của image và phiên bản gói đi theo `@playwright/test` trong `package.json`. Trên hệ điều hành khác, các ảnh này lệch nhau ở phần khử răng cưa của chữ, nên ở đó hãy chạy chúng qua chính trình duyệt này: dùng hai biến ở trên, không kèm `--update-snapshots`.
 
 ### Kích thước lần tải đầu
 

@@ -1,7 +1,7 @@
 ---
 
 source: AGENTS.md
-source_sha256: 42aee9fadaa7c20487923ab3324408e58411dbfd60fa3c4f31e2a897ae207d69
+source_sha256: 0a820bbbfba1acf5ff63435afc717cddbd23f5210de969091b025e19d59278da
 ---
 
 # Frontend AriadnevFeed
@@ -51,6 +51,7 @@ Chạy bằng phiên bản Node trong `.nvmrc`; pnpm tự chuyển sang phiên b
 - Chỉ đổi ngôn ngữ qua `switchLocale` trong `src/lib/locale/switch-locale.ts`, không tự gọi `setLocale` của Paraglide rồi tải lại. Trang giữ ngôn ngữ mà server đã render cho tới khi tải lại.
 - Định dạng số và ngày bằng `src/lib/format/`, không dùng `Intl` trong component. Làm animation bằng các phần tử `m.*` từ `motion/react-m` bên trong `MotionProvider`, và đọc thời lượng, easing từ `src/lib/motion/tokens.ts`.
 - Client trong `src/lib/api/generated/` được sinh lại, không sửa tay. Job CI `contract` đỏ khi có bất kỳ khác biệt nào.
+- Ảnh chụp của các trạng thái chỉ có ở sản phẩm trong `tests/e2e/core/core-screens.visual.spec.ts-snapshots/` do image Playwright noble vẽ. Chạy và ghi chúng bằng trình duyệt đó, theo [README](README.md#kit-giao-diện-và-kiểm-tra-độ-khớp).
 - Không file nào trong `src/` import từ `prototypes/`; Biome làm hỏng build khi có.
 - Chỉ ghim phiên bản chính xác, kể cả công cụ. Đọc tài liệu hiện hành trước khi thêm hoặc nâng gói, và đối chiếu với danh sách giấy phép và tên gói.
 - Ngoại lệ `WITH` cần được duyệt theo đúng cặp giấy phép và ngoại lệ. Xem [phần kiểm tra gói trong README](README.md#ci).

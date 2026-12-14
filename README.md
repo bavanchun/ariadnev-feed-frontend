@@ -128,6 +128,15 @@ End-to-end specs live in the folder of their area (`account/`, `admin/`, `compon
 
 Each comparison writes the prototype, product and diff images into the HTML report (`playwright-report/`) and, for a first look, into `test-results/fidelity/`. Both folders are ignored by git.
 
+A state the design has no screen for (rankings still collecting history, a repository without unstars, a repository with a short history) is held to the product's own picture instead, in `tests/e2e/core/core-screens.visual.spec.ts-snapshots/`. CI draws on Ubuntu noble, so record a changed picture with the browser from the matching Playwright image, on its own container network (Chromium drops requests when a host interface changes), and never on another system's browser:
+
+```sh
+docker run --rm --init -p 127.0.0.1:3397:3397 --user pwuser --workdir /home/pwuser mcr.microsoft.com/playwright:v1.65.1-noble npx -y playwright@1.65.1 run-server --port 3397 --host 0.0.0.0
+PW_TEST_CONNECT_WS_ENDPOINT=ws://127.0.0.1:3397/ PW_TEST_CONNECT_EXPOSE_NETWORK="<loopback>" pnpm playwright test tests/e2e/core/core-screens.visual.spec.ts -g "looks as recorded" --update-snapshots=changed
+```
+
+The image tag and the package version follow `@playwright/test` in `package.json`. On any other system these pictures differ by the antialiasing of glyphs, so run them there through the same browser: the two variables above, without `--update-snapshots`.
+
 ### First-load size
 
 `scripts/measure-first-load.mjs` measures the scripts a route asks for before its first contentful paint and by the end of its first load, against a running production build. Each run uses a new browser context with no cache and no service worker, a phone-sized screen, and the network and CPU slowed as in Lighthouse's mobile profile. The size of each script is the gzip size (level 9) of the file as the server sends it. The script also reports the first contentful paint and the layout shift of each run.

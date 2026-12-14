@@ -9,7 +9,7 @@ function RankingsKitScreen() {
 	const [query, setQuery] = useState<RankingsQuery>(resolveQuery({}));
 	return (
 		<RankingsScreen
-			view={rankingsFixtureView()}
+			view={rankingsFixtureView(query.period)}
 			query={query}
 			onQuery={setQuery}
 		/>
