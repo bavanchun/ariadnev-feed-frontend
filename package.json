@@ -52,7 +52,7 @@
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.0",
-    "@biomejs/biome": "2.6.8",
+    "@biomejs/biome": "2.6.10",
     "@cloudflare/vite-plugin": "1.70.1",
     "@effected/spdx": "0.20.0",
     "@inlang/paraglide-js": "3.2.2",
