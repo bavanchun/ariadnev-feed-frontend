@@ -18,13 +18,13 @@ jobs:
     if: github.event_name != 'pull_request' || github.event.pull_request.draft == false
     permissions:
       contents: read
-    uses: bavanchun/ariadnev-feed/.github/workflows/policy.yml@77a8ee8e664d7f273b8ce192993ef2c953f875e6
+    uses: bavanchun/ariadnev-feed/.github/workflows/policy.yml@4cde6b9311011a902931fa7889402f33f458cb40
     with:
       repo-kind: node
 
   verify:
     if: github.event_name != 'pull_request' || github.event.pull_request.draft == false
-    runs-on: [self-hosted, ariadnev, light]
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     permissions:
       contents: read
@@ -46,7 +46,7 @@ jobs:
 
   contract:
     if: github.event_name != 'pull_request' || github.event.pull_request.draft == false
-    runs-on: [self-hosted, ariadnev, light]
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     permissions:
       contents: read
@@ -80,7 +80,7 @@ jobs:
 
   e2e:
     if: github.event_name != 'pull_request' || github.event.pull_request.draft == false
-    runs-on: ${{ github.event_name == 'pull_request' && fromJSON('["self-hosted","ariadnev","heavy-pr"]') || fromJSON('["self-hosted","ariadnev","heavy"]') }}
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     permissions:
       contents: read
@@ -93,14 +93,37 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          fetch-depth: 2
       - name: Set up
         uses: ./.github/actions/setup
+      - name: Decide whether the design kit comparisons run
+        id: kit
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+        run: |
+          set -euo pipefail
+          skip=0
+          if [ "$EVENT_NAME" = pull_request ]; then
+            if changed=$(git diff --name-only HEAD^1 HEAD 2>/dev/null); then
+              decision=$(printf '%s\n' "$changed" | node scripts/kit-comparison-inputs.mjs)
+              if [ "$decision" = skip ]; then
+                skip=1
+              fi
+            else
+              echo "::warning::Could not list the changed files; running the kit comparisons"
+            fi
+          fi
+          if [ "$skip" = 1 ]; then
+            echo "::notice::No file the /kit page or its prototype depends on changed; the design kit comparisons run after merge"
+          fi
+          echo "skip=$skip" >> "$GITHUB_OUTPUT"
       - name: Install Chromium
         run: pnpm exec playwright install --with-deps chromium
       - name: End-to-end tests
         env:
           SHARD_INDEX: ${{ strategy.job-index }}
           SHARD_TOTAL: ${{ strategy.job-total }}
+          E2E_SKIP_KIT_COMPARISONS: ${{ steps.kit.outputs.skip }}
         run: |
           E2E_PORT="${E2E_PORT:-$((4173 + (GITHUB_RUN_ID % 100) * 50 + SHARD_INDEX * 10))}" \
           PROTOTYPE_PORT="${PROTOTYPE_PORT:-$((4174 + (GITHUB_RUN_ID % 100) * 50 + SHARD_INDEX * 10))}" \
@@ -117,7 +140,7 @@ jobs:
 
   licences:
     if: github.event_name != 'pull_request' || github.event.pull_request.draft == false
-    runs-on: [self-hosted, ariadnev, light]
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
       contents: read
@@ -134,7 +157,7 @@ jobs:
   required:
     if: always() && (github.event_name != 'pull_request' || github.event.pull_request.draft == false)
     needs: [policy, verify, contract, e2e, licences]
-    runs-on: [self-hosted, ariadnev, light]
+    runs-on: ubuntu-24.04
     permissions: {}
     steps:
       - name: Every job succeeded

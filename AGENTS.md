@@ -31,24 +31,24 @@ Run them with the Node version in `.nvmrc`; pnpm switches to the version pinned 
 
 ## Layout
 
-| Path                        | What it is                                                                                                                                                             |
-| --------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `src/routes/`               | File-based routes: the root route, the status page and `/kit`                                                                                                          |
-| `src/features/kit/`         | The `/kit` sections, fixtures (documentation only) and `kit.css`                                                                                                       |
-| `src/components/`           | `icon/` (Icon, names, owned marks and redrawn glyphs) and `ui/actions/button-variants.ts`                                                                              |
-| `src/styles/`               | `tokens.css` (the only place for raw design values), `theme.css` (Tailwind mapping), `fonts.css`, `base.css`                                                           |
-| `src/lib/`                  | `cn.ts`, `theme/`, `motion/` (provider, tokens, cookies) and `format/` (numbers, dates)                                                                                |
-| `src/lib/api/`              | Server-only `client.ts` (the request function behind Orval), `hal.ts`, `problem.ts`, `features.ts`, `availability.ts`                                                  |
-| `src/lib/query/`            | `QueryClient` defaults, the availability and session server functions, `useFeature`, `useSession`                                                                      |
-| `src/pwa/`                  | Service worker source, its cache rules, registration, install action and the offline page; `public/` holds the manifest and icons                                      |
-| `src/server/`               | Server only: env, request middleware, CSRF, security headers, the session store and its Durable Object, `auth/` (sign-in start, callback, refresh, sign-out)           |
-| `src/i18n/messages/`        | Catalogues per area, `<area>/vi.json` and `en.json`; `src/i18n/paraglide/` is generated, never committed                                                               |
-| `src/lib/api/generated/`    | Orval client and Zod schemas; generated, never edited by hand                                                                                                          |
-| `openapi/`                  | The committed contract `v1.json` and `SOURCE` (origin and SHA-256)                                                                                                     |
-| `prototypes/`               | Design prototypes; never imported from `src/`                                                                                                                          |
-| `scripts/`                  | `api-sync.sh`, `check-packages.sh`, `serve-prototype.mjs`                                                                                                              |
-| `tests/unit/`, `tests/e2e/` | Vitest, Playwright; helpers in `tests/e2e/support/`; `journey/`, `auth-flow/`, `signed-in/` need the local backend (or, for `signed-in/`, a state file); CI skips them |
-| `.policy/`                  | Generated shared policy bundle; never edit it                                                                                                                          |
+| Path                        | What it is                                                                                                                                                                                        |
+| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/routes/`               | File-based routes: the root route, the status page and `/kit`                                                                                                                                     |
+| `src/features/kit/`         | The `/kit` sections, fixtures (documentation only) and `kit.css`                                                                                                                                  |
+| `src/components/`           | `icon/` (Icon, names, owned marks and redrawn glyphs) and `ui/actions/button-variants.ts`                                                                                                         |
+| `src/styles/`               | `tokens.css` (the only place for raw design values), `theme.css` (Tailwind mapping), `fonts.css`, `base.css`                                                                                      |
+| `src/lib/`                  | `cn.ts`, `theme/`, `motion/` (provider, tokens, cookies) and `format/` (numbers, dates)                                                                                                           |
+| `src/lib/api/`              | Server-only `client.ts` (the request function behind Orval), `hal.ts`, `problem.ts`, `features.ts`, `availability.ts`                                                                             |
+| `src/lib/query/`            | `QueryClient` defaults, the availability and session server functions, `useFeature`, `useSession`                                                                                                 |
+| `src/pwa/`                  | Service worker source, its cache rules, registration, install action and the offline page; `public/` holds the manifest and icons                                                                 |
+| `src/server/`               | Server only: env, request middleware, CSRF, security headers, the session store and its Durable Object, `auth/` (sign-in start, callback, refresh, sign-out)                                      |
+| `src/i18n/messages/`        | Catalogues per area, `<area>/vi.json` and `en.json`; `src/i18n/paraglide/` is generated, never committed                                                                                          |
+| `src/lib/api/generated/`    | Orval client and Zod schemas; generated, never edited by hand                                                                                                                                     |
+| `openapi/`                  | The committed contract `v1.json` and `SOURCE` (origin and SHA-256)                                                                                                                                |
+| `prototypes/`               | Design prototypes; never imported from `src/`                                                                                                                                                     |
+| `scripts/`                  | `api-sync.sh`, `check-packages.sh`, `serve-prototype.mjs`, `measure-first-load.mjs`                                                                                                               |
+| `tests/unit/`, `tests/e2e/` | Vitest, Playwright; specs sit in area folders; helpers in `tests/e2e/support/`; `journey/`, `auth-flow/`, `signed-in/` need the local backend (or, for `signed-in/`, a state file); CI skips them |
+| `.policy/`                  | Generated shared policy bundle; never edit it                                                                                                                                                     |
 
 ## Rules that bite most often
 

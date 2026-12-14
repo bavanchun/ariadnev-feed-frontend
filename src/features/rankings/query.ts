@@ -1,4 +1,4 @@
-import { z } from "zod";
+import { z } from "zod/mini";
 import { type Period, periods } from "./model";
 
 export const sorts = ["rank", "gained", "growth", "stars", "name"] as const;
@@ -7,11 +7,11 @@ export type Direction = "asc" | "desc";
 
 /** The rankings' address query; a value that does not fit is dropped, so a stale link still opens. */
 export const rankingsSearchSchema = z.object({
-	period: z.enum(periods).optional().catch(undefined),
-	lang: z.string().max(40).optional().catch(undefined),
-	q: z.string().max(100).optional().catch(undefined),
-	sort: z.enum(sorts).optional().catch(undefined),
-	dir: z.enum(["asc", "desc"]).optional().catch(undefined),
+	period: z.catch(z.optional(z.enum(periods)), undefined),
+	lang: z.catch(z.optional(z.string().check(z.maxLength(40))), undefined),
+	q: z.catch(z.optional(z.string().check(z.maxLength(100))), undefined),
+	sort: z.catch(z.optional(z.enum(sorts)), undefined),
+	dir: z.catch(z.optional(z.enum(["asc", "desc"])), undefined),
 });
 export type RankingsSearch = z.infer<typeof rankingsSearchSchema>;
 

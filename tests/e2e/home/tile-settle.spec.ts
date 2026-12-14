@@ -1,6 +1,7 @@
 import { expect, type Page, test } from "@playwright/test";
 import { viewports } from "../support/compare";
 import { waitForHydration } from "../support/hydration";
+import { readyKitScreen } from "../support/kit-screen";
 import { editProduct, settleProduct } from "./support";
 
 // A tile counts the rows and bars that fit by the room it has, and that room depends on how tall
@@ -59,6 +60,8 @@ for (const viewport of ["desktop", "tablet"] as const) {
 		await page.setViewportSize(viewports[viewport]);
 		await page.goto("/kit/screens/home");
 		await waitForHydration(page);
+		// The kit screen loads lazily and hydrates after the page; a click before then is lost.
+		await page.locator(readyKitScreen).waitFor({ state: "attached" });
 		await page.evaluate(() => document.fonts.ready);
 		await settleProduct(page, "[data-screen-region]");
 		await editProduct(page, "");

@@ -6,7 +6,7 @@ import {
 } from "../support/compare";
 import type { GeometryPair } from "../support/geometry";
 import type { Locale, Theme } from "../support/prototype";
-import type { ToleranceTarget } from "./tolerances";
+import type { ToleranceTarget } from "../visual/tolerances";
 
 // The prototype keeps every component in one kit section, so each part is compared by the
 // sub-section that holds it. Selectors are written so that they match the same part on both

@@ -8,7 +8,7 @@ import {
 } from "../support/compare";
 import type { GeometryPair } from "../support/geometry";
 import type { Locale, Theme } from "../support/prototype";
-import type { ToleranceTarget } from "./tolerances";
+import type { ToleranceTarget } from "../visual/tolerances";
 
 // Each open layer of the product is compared with the same layer of the prototype's kit, opened
 // by the same click, in one run. A floating layer (menu, popover, tooltip) is compared inside the

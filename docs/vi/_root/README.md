@@ -1,7 +1,7 @@
 ---
 
 source: README.md
-source_sha256: 57d32fe78df81f8f4993db8cacfc3d38b1716f9a91150567ce7f74d6e726467e
+source_sha256: d136492a21ab14289db4e37dad8fe86166cac1cbf6fcd814f293334e3b414997
 ---
 
 # Frontend AriadnevFeed
@@ -81,24 +81,23 @@ Một tính năng bật khi resource gốc (`GET /v1`) có quan hệ link của 
 - **CSRF.** Mọi request có method khác `GET`, `HEAD`, `OPTIONS` phải đến từ `PUBLIC_ORIGIN` (`Origin`, hoặc `Sec-Fetch-Site: same-origin` khi không có `Origin`) và mang token của phiên trong `X-CSRF-Token`, hoặc trong trường ẩn `_csrf` của một form post. Nếu không, câu trả lời là `403` Problem Details. Khách không có phiên thì không có token, nên không có gì làm thay đổi trạng thái được chấp nhận từ họ, trừ một ngoại lệ: `POST /auth/github` (bước bắt đầu đăng nhập) không cần token vì chưa có token nào; kiểm tra nguồn gốc vẫn áp dụng. Token đến trang qua `getCsrfToken()`; nó chỉ có tác dụng cùng với cookie phiên.
 - **Các route đăng nhập** (`src/server/auth/`, được trả lời trong `src/server.ts` trước router). `/auth/github` (POST từ form đăng nhập, GET từ liên kết) tạo state, nonce và PKCE verifier trên server, giữ chúng thành một giao dịch đăng nhập và chỉ đưa cho trình duyệt id ngẫu nhiên của nó trong `__Host-av-auth` (`HttpOnly`, `Secure`, `SameSite=Lax`, `Path=/`, 10 phút) trước khi chuyển nó tới endpoint authorize của backend; `return` không phải đường dẫn trên site này sẽ thành `/home`. `/auth/callback` lấy giao dịch đúng một lần (lần thăm thứ hai rơi vào `/sign-in?error=expired`), kiểm tra `state` và `iss`, đổi code ở token endpoint bằng verifier và client secret, xác thực ID token, tạo phiên, và trả `Cache-Control: no-store`. Lỗi đi tới `/sign-in?error=` với `access_denied`, `expired`, `invalid` hoặc `unavailable`, không bao giờ kèm chữ của nhà cung cấp. `POST /auth/sign-out` thu hồi refresh token, huỷ phiên và xoá cookie kể cả khi thu hồi thất bại (access token backend đã cấp còn sống tối đa 15 phút nữa), rồi chuyển hướng qua endpoint end-session của backend. Access token được làm mới khi `getSessionSummary()` thấy nó sắp hết, mỗi lần xoay token một lần, bên trong `waitUntil`, và tóm tắt người dùng được đọc lại từ `GET /v1/me` khi đăng nhập và mỗi lần làm mới.
 - **Feed.** `getFeedPage` và `getFeedItem` ánh xạ item của API sang view model của màn hình. Giá trị tiếp nối mà một trang mang là liên kết `next` của API; trước khi dùng, server kiểm tra nó là tham chiếu tương đối tới collection feed chỉ với khoá `cursor` và `limit`, rồi tự dựng request. Bài có địa chỉ gốc không phải `http` hay `https` bị bỏ khỏi danh sách kèm một cảnh báo ở server (id và lý do, không bao giờ kèm địa chỉ). `src/server/public-cache.ts` giữ tối đa 200 câu trả lời công khai mỗi isolate cùng ETag và kiểm tra lại bằng `If-None-Match`.
-- **Bài không tồn tại.** Route của bài (`/feed/<id>`) tải bài trước khi render, vào đúng mục cache mà màn hình đọc (`src/features/feed/reject-unknown-story.ts`). Khi API trả 404, app trả HTTP 404 kèm màn hình không tìm thấy; mọi lỗi API khác vẫn là trạng thái lỗi chung của màn hình.
-- **Chỉ view model.** Server function trả thứ màn hình hiển thị, không bao giờ trả access, refresh hay ID token. `getSessionSummary()` trả `null` hoặc `{ displayName, githubLogin, avatarUrl, roles }`; `roles` để trống cho tới khi backend thêm vai trò.
+- **Mục không tồn tại.** Các route chi tiết (bài `/feed/<id>`, digest theo ngày `/digest/<date>`, repository `/repos/<owner>/<name>` và trang so sánh `/compare?ids=`) tải mục của mình trước khi render, vào đúng mục cache mà màn hình đọc (`src/app/reject-unknown-item.ts`). Khi API trả 404, app trả HTTP 404 kèm màn hình không tìm thấy; mọi lỗi API khác vẫn là trạng thái lỗi chung của màn hình. Khi API không cung cấp tính năng, hoặc không có source nào trong `src/features/*/sources/` hiển thị được nó, app không hỏi API và màn hình hiện trạng thái không khả dụng; hiện chỉ feed có source.
+- **Chỉ view model.** Server function trả thứ màn hình hiển thị, không bao giờ trả access, refresh hay ID token. `getSessionSummary()` trả `null` hoặc `{ displayName, githubLogin, avatarUrl, roles }`; `roles` chứa tên các vai trò mà `GET /v1/me` trả về và để trống khi câu trả lời không có vai trò nào.
 
 ### Đăng nhập local, hành trình và dự án visual đã đăng nhập
 
-Backend chỉ đăng ký `http://localhost:3000/auth/callback` ở local, nên các lần chạy này dùng cổng 3000 và không gì khác được giữ nó (`lsof -i :3000`). Chạy backend với đăng nhập phát triển (`aspire run --apphost src/AriadnevFeed.AppHost/AriadnevFeed.AppHost.csproj -- --github-stand-in`, với `ARIADNEV_WEB_CLIENT_SECRET` được export âm thầm như README của nó nói), đặt secret vào `.dev.vars` thành `OIDC_CLIENT_SECRET` qua vault (không bao giờ in ra), và dùng Chromium.
+Backend chỉ đăng ký `http://localhost:3000/auth/callback` ở local, nên các lần chạy này dùng cổng 3000 và không gì khác được giữ nó (`lsof -i :3000`). Chạy backend với đăng nhập phát triển (`aspire run --apphost src/AriadnevFeed.AppHost/AriadnevFeed.AppHost.csproj -- <options>`, với `ARIADNEV_WEB_CLIENT_SECRET` được export âm thầm như README của nó nói). Hai lần chạy bên dưới cần khởi động backend riêng. Lần chạy journey và auth-flow dùng `--github-stand-in --seed-feed` và không có `--dev-admin`: journey của feed cần feed mẫu 30 mục để có trang thứ hai, còn `--dev-admin` khiến stand-in hỏi tài khoản nào đăng nhập. Lần chạy visual đã đăng nhập dùng `--github-stand-in --dev-admin`. Đặt secret vào `.dev.vars` thành `OIDC_CLIENT_SECRET` qua vault (không bao giờ in ra), và dùng Chromium. Worker của bản preview chỉ đọc cấu hình từ `.dev.vars`; biến export trong shell không tới được nó, và khi đó đăng nhập bị tắt. Vì vậy `.dev.vars` cũng chứa `API_BASE_URL=http://localhost:18081`, `PUBLIC_ORIGIN=http://localhost:3000`, `OIDC_ISSUER=http://localhost:18081/v1/` và `OIDC_CLIENT_ID=ariadnev-feed-web`, mỗi dòng một biến.
 
 ```bash
-export API_BASE_URL=http://localhost:18081 PUBLIC_ORIGIN=http://localhost:3000 OIDC_ISSUER=http://localhost:18081/v1/ OIDC_CLIENT_ID=ariadnev-feed-web
-E2E_PORT=3000 PROTOTYPE_PORT=4139 pnpm playwright test tests/e2e/journey tests/e2e/auth-flow   # feed, đăng nhập, đăng xuất và các kiểm tra bảo mật
+OIDC_ISSUER=http://localhost:18081/v1/ E2E_PORT=3000 PROTOTYPE_PORT=4139 pnpm playwright test tests/e2e/journey tests/e2e/auth-flow   # feed, đăng nhập, đăng xuất và các kiểm tra bảo mật
 E2E_PORT=3000 PROTOTYPE_PORT=4139 pnpm playwright test --project=signed-in-visual              # đăng nhập trước, rồi chạy các kiểm tra trong tests/e2e/signed-in
 ```
 
 CI không có backend. Các dự án mặc định của nó (`chromium` và `reduced-motion`) bỏ ra ngoài `tests/e2e/journey/`, `tests/e2e/auth-flow/` và `tests/e2e/signed-in/`. Dự án `journey` (hai thư mục đầu) chỉ có khi được gọi theo đường dẫn hoặc với `E2E_BACKEND=1`. Các dự án đã đăng nhập chỉ có với `--project=signed-in-visual` hoặc `E2E_SIGNED_IN=1`. Bộ mặc định kiểm tra các route đăng nhập khi không có backend (`tests/e2e/bff/auth-routes.spec.ts`).
 
-`signed-in-visual` chạy mọi thứ trong `tests/e2e/signed-in/`: so các màn hình trang chủ, tài khoản và quản trị, kiểm tra mọi địa chỉ quản trị trả 403 cho thành viên, tên của nút menu tài khoản (chữ viết tắt đang hiển thị, rồi đến nhãn của nút) kèm axe, và chiều cao trang chủ qua hydration. Nó phụ thuộc `signed-in-setup` (`tests/e2e/support/sign-in.setup.ts`), dự án này đăng nhập qua đăng nhập phát triển và ghi `.auth/member.json` (git bỏ qua). Đặt `E2E_MEMBER_STATE`, hoặc `E2E_ADMIN_STATE` khi biến đầu chưa đặt, tới một tệp trạng thái có sẵn thì dùng phiên đó và bỏ qua bước setup. `home-stable-first-paint.spec.ts` chỉ đọc phiên từ hai biến này; không đặt biến nào thì nó mở `/home` như khách.
+`signed-in-visual` chạy mọi thứ trong `tests/e2e/signed-in/`: so các màn hình trang chủ, tài khoản và quản trị, kiểm tra mọi địa chỉ quản trị trả 403 cho thành viên, tên của nút menu tài khoản (chữ viết tắt đang hiển thị, rồi đến nhãn của nút) kèm axe, và chiều cao trang chủ qua hydration. Nó phụ thuộc `signed-in-setup` (`tests/e2e/support/sign-in.setup.ts`), dự án này đăng nhập qua đăng nhập phát triển hai lần, chọn thành viên phát triển rồi quản trị viên phát triển trên trang chọn tài khoản của máy chủ giả lập, và ghi `.auth/member.json` và `.auth/admin.json` (git bỏ qua; đường dẫn ở `tests/e2e/support/session-states.ts`). Bước setup quản trị báo lỗi kèm thông điệp khi backend chạy không có `--dev-admin`. Dự án chạy với vai trò thành viên; `admin.visual.spec.ts` dùng phiên quản trị. Đặt `E2E_MEMBER_STATE` hoặc `E2E_ADMIN_STATE` tới một tệp trạng thái có sẵn thì dùng phiên đó và bỏ bước setup tương ứng. `home-stable-first-paint.spec.ts` mở ngữ cảnh trình duyệt riêng cho từng khung nhìn và giao diện, và trao cho nó phiên của dự án, nên nó đăng nhập giống các kiểm tra đã đăng nhập khác.
 
-Bộ visual đã đăng nhập còn đang chờ và chưa đạt trọn bộ: xem các issue [#66](https://github.com/bavanchun/ariadnev-feed-frontend/issues/66) (các kiểm tra không thể đạt với đăng nhập phát triển), [#67](https://github.com/bavanchun/ariadnev-feed-frontend/issues/67) (trang chủ của thành viên cao thêm sau lần vẽ đầu trên điện thoại) và [#68](https://github.com/bavanchun/ariadnev-feed-frontend/issues/68) (khung màn tài khoản cần một kiểm tra đạt được với dữ liệu đã đăng nhập). `admin.visual.spec.ts` cần phiên của tài khoản quản trị (`E2E_ADMIN_STATE`); đăng nhập phát triển chỉ cho một thành viên không có vai trò quản trị.
+Bộ visual đã đăng nhập chưa đạt trọn bộ: 32 khung quản trị của `admin.visual.spec.ts` (tám route quản trị ở cả hai theme, trên máy tính và điện thoại) còn thất bại cho tới khi có API quản trị, vì đến lúc đó sản phẩm hiển thị trạng thái quản trị chưa dùng được. Việc này được theo dõi ở [#83](https://github.com/bavanchun/ariadnev-feed-frontend/issues/83), theo quyết định của chủ dự án ngày 2026-12-13. `admin.visual.spec.ts` cần phiên của tài khoản quản trị: quản trị viên phát triển (backend `--dev-admin`, cần `roles` trong `GET /v1/me` của backend) hoặc tệp mà `E2E_ADMIN_STATE` chỉ tới.
 
 ## Ngôn ngữ
 
@@ -126,12 +125,25 @@ Thiết kế đã duyệt là prototype trong `prototypes/depth-v2/`. Giá trị
 
 ```bash
 pnpm playwright test                                          # tất cả, hai máy chủ được khởi động giúp bạn
-pnpm playwright test tests/e2e/visual tests/e2e/a11y          # chỉ phép so độ khớp và axe
+pnpm playwright test "\.(visual|a11y)\.spec"                 # chỉ phép so độ khớp và axe
 pnpm playwright test --project=reduced-motion                 # các spec giảm chuyển động (gắn thẻ @motion)
 E2E_PORT=4110 PROTOTYPE_PORT=4111 pnpm playwright test        # cổng khác, khi 4173 hoặc 4174 đã bận
 ```
 
+Các spec end-to-end nằm trong thư mục của khu vực tương ứng (`account/`, `admin/`, `components/` cho bộ kit, `core/`, `home/`, `landing/`, `palette/`, `pwa/`, `shell/`): file hành vi, `*.a11y.spec.ts` và `*.visual.spec.ts` của một màn hình nằm cạnh nhau; chỉ các dung sai nằm lại trong `tests/e2e/visual/`. CI chia job end-to-end thành năm shard. Playwright cắt danh sách file theo thứ tự bảng chữ cái thành các khối có số test bằng nhau và không xét thời gian chạy, nên mỗi màn hình giữ một spec visual (hoặc nhỏ hơn), mỗi file tối đa khoảng 80 test, và khi thêm hoặc chuyển file thì liệt kê các shard (`pnpm playwright test --list --shard=N/5`) để chắc chắn các spec visual chậm được rải đều thay vì dồn vào một khối.
+
 Mỗi phép so ghi ảnh prototype, sản phẩm và ảnh khác biệt vào báo cáo HTML (`playwright-report/`) và, để xem nhanh, vào `test-results/fidelity/`. Cả hai thư mục đều bị git bỏ qua.
+
+### Kích thước lần tải đầu
+
+`scripts/measure-first-load.mjs` đo các script mà một route yêu cầu trước lần vẽ nội dung đầu tiên (first contentful paint) và đến hết lần tải đầu, trên một bản build production đang chạy. Mỗi lượt dùng một browser context mới, không cache và không service worker, màn hình cỡ điện thoại, mạng và CPU bị làm chậm như cấu hình mobile của Lighthouse. Kích thước của mỗi script là kích thước gzip (mức 9) của file đúng như máy chủ gửi. Script cũng báo first contentful paint và độ dịch chuyển bố cục (layout shift) của mỗi lượt.
+
+```bash
+pnpm build && pnpm exec vite preview --port 4152 --strictPort   # ở một terminal
+node scripts/measure-first-load.mjs --base http://localhost:4152 --runs 3 / /feed /home
+```
+
+Giới hạn của giai đoạn cho các script mà `/` cần trước lần vẽ đầu tiên là 200 kB gzip.
 
 ## Ứng dụng cài đặt được
 
@@ -172,6 +184,8 @@ Mỗi phép so ghi ảnh prototype, sản phẩm và ảnh khác biệt vào bá
 | `e2e`      | Playwright trên Chromium với bản build production                                  |
 | `licences` | `scripts/check-packages.sh`                                                        |
 | `required` | Đỏ trừ khi mọi job ở trên thành công; ruleset của nhánh yêu cầu job này            |
+
+Trên pull request, `e2e` bỏ qua các bài so sánh của design kit (các file `kit-*.visual.spec.ts` trong `tests/e2e/`) khi [`scripts/kit-comparison-inputs.mjs`](../../../scripts/kit-comparison-inputs.mjs) không thấy file thay đổi nào có thể ảnh hưởng tới `/kit` hoặc bản prototype của nó. Script đi theo các import của route kit và khung app, kể cả `import.meta.glob`, và coi các file lạ nằm ngoài `src/` là đầu vào; khi không lần theo được một import, nó chạy các bài so sánh. Push vào `develop` và `main` luôn chạy đủ bộ test, nên một đầu vào bị sót vẫn lộ ra sau khi merge.
 
 [`scripts/check-packages.sh`](../../../scripts/check-packages.sh) kiểm tra tên và giấy phép của các gói đã resolve. Gói truy cập được từ `dependencies` dùng tầng thư viện. Công cụ phát triển và build dùng tầng độc lập. Biểu thức SPDX `OR` hợp lệ cần ít nhất một vế được phép, còn `AND` cần tất cả các vế được phép. Dấu ngoặc xác định cách nhóm các vế. Biểu thức `WITH` cần cả giấy phép gốc và mục chứa đúng cặp `X WITH exception` trong tầng tương ứng. Danh sách cấm có hiệu lực ưu tiên nếu cùng một điều khoản đã được cho phép. Mã định danh chưa biết và biểu thức sai cú pháp đều bị từ chối.
 

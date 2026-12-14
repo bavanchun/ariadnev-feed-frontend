@@ -7,7 +7,7 @@ import {
 } from "../support/compare";
 import type { GeometryPair } from "../support/geometry";
 import { compareKitScreen } from "../support/kit-screen";
-import type { ToleranceTarget } from "./tolerances";
+import type { ToleranceTarget } from "../visual/tolerances";
 
 const themes = ["dark", "light"] as const;
 

@@ -2,12 +2,14 @@ import { test } from "@playwright/test";
 import { expectNoAxeViolations } from "../support/axe";
 import { compareWithPrototype, type ViewportName } from "../support/compare";
 import { waitForHydration } from "../support/hydration";
+import { adminState } from "../support/session-states";
 import type { ToleranceTarget } from "../visual/tolerances";
 
 // The eight admin routes as an admin sees them, against the prototype's admin routes with the
 // admin role: in both themes, on a desktop and a phone, then axe. It runs only in the signed-in
-// project, with a stored session of an admin account (`E2E_ADMIN_STATE`), and so first runs once
-// an account can hold the role.
+// project, with the stored session of an admin account: the development admin the sign-in setup
+// writes (the backend started with `--dev-admin`), or the file `E2E_ADMIN_STATE` names.
+test.use({ storageState: adminState });
 
 const routes: {
 	id: string;

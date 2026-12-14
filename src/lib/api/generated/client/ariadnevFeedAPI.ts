@@ -293,7 +293,7 @@ export const getGetCurrentUserUrl = () => {
 }
 
 /**
- * Returns the profile of the authenticated member associated with the bearer access token.
+ * Returns the profile of the authenticated member associated with the bearer access token, with the names of the roles the account holds (empty for a member without a role).
  * @summary Current authenticated user
  */
 export const getCurrentUser = async ( options?: RequestInit): Promise<getCurrentUserResponse> => {

@@ -1,5 +1,4 @@
 import { test } from "@playwright/test";
-import { waitForScreenSettled } from "../core/screen-settled";
 import {
 	compareWithPrototype,
 	type Mask,
@@ -7,7 +6,8 @@ import {
 } from "../support/compare";
 import type { GeometryPair } from "../support/geometry";
 import { compareKitScreen } from "../support/kit-screen";
-import type { ToleranceTarget } from "./tolerances";
+import type { ToleranceTarget } from "../visual/tolerances";
+import { waitForScreenSettled } from "./screen-settled";
 
 // The populated design of each core screen, shown from sample content in the kit's screens area,
 // against the same prototype screen: the whole screen region, in both themes, on a desktop and a

@@ -1,4 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
+import { waitForHydration } from "../support/hydration";
 import { expectNoRunningMotion, expectSpecMotion } from "../support/motion";
 
 // The kit's own layers, driven the way a person would: by mouse and keyboard, in Vietnamese,
@@ -19,6 +20,9 @@ const sampleKey = "avf_3kQ9-sample";
 async function openKit(page: Page, search = "") {
 	await page.goto(`/kit${search}`);
 	await page.locator("#kit-overlays-layers").waitFor();
+	// The demo buttons are in the server HTML before React attaches their handlers; a click or
+	// a key press before that opens nothing.
+	await waitForHydration(page);
 	await page.evaluate(() => document.fonts.ready);
 }
 

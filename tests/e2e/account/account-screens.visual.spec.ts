@@ -1,9 +1,9 @@
 import { test } from "@playwright/test";
-import { revealCharts, waitForScreenSettled } from "../account/support/settled";
 import type { ViewportName } from "../support/compare";
 import type { GeometryPair } from "../support/geometry";
 import { compareKitScreen } from "../support/kit-screen";
-import type { ToleranceTarget } from "./tolerances";
+import type { ToleranceTarget } from "../visual/tolerances";
+import { revealCharts, waitForScreenSettled } from "./support/settled";
 
 // The populated design of each member screen, shown by its kit entry, against the same prototype
 // screen with the member's session: the whole screen region, nothing clipped for data.

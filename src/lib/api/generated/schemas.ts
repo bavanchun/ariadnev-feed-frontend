@@ -188,7 +188,7 @@ export const GetFeedItemResponse = zod.object({
 
 
 /**
- * Returns the profile of the authenticated member associated with the bearer access token.
+ * Returns the profile of the authenticated member associated with the bearer access token, with the names of the roles the account holds (empty for a member without a role).
  * @summary Current authenticated user
  */
 export const GetCurrentUserResponse = zod.object({
@@ -196,6 +196,7 @@ export const GetCurrentUserResponse = zod.object({
   "displayName": zod.string(),
   "githubLogin": zod.string(),
   "avatarUrl": zod.string().nullable(),
+  "roles": zod.array(zod.string()),
   "_links": zod.object({
   "self": zod.object({
   "href": zod.string(),

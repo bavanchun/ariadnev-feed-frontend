@@ -1,19 +1,22 @@
 import { test } from "@playwright/test";
 import { expectNoAxeViolations } from "../support/axe";
+import { waitForScreenSettled } from "./screen-settled";
 
+// Every kit entry of the core screens, in both themes.
 const entries = [
-	["landing", ".wl-h1"],
-	["sign-in", ".au-h1"],
-	["sign-up", ".au-h1"],
-	["check-email", ".au-h1"],
-	["forgot-password", ".au-h1"],
-	["reset-password", ".au-h1"],
-	["onboarding", ".ob-h1"],
+	["rankings", ".core-rank-table"],
+	["repo", ".core-related__row"],
+	["feed", ".core-news"],
+	["feed-item", ".core-item"],
+	["search", ".core-sr__item"],
+	["digest", ".core-edition"],
+	["digest-day", ".core-edition"],
+	["compare", ".core-cmp-table"],
 ] as const;
 
 for (const theme of ["dark", "light"] as const) {
 	for (const [id, ready] of entries) {
-		test(`the ${id} kit screen has no accessibility violations in ${theme}`, async ({
+		test(`the ${id} sample screen has no accessibility violations in ${theme}`, async ({
 			page,
 			context,
 			baseURL,
@@ -23,7 +26,7 @@ for (const theme of ["dark", "light"] as const) {
 			]);
 			await page.goto(`/kit/screens/${id}`);
 			await page.locator(ready).first().waitFor();
-			await page.evaluate(() => document.fonts.ready);
+			await waitForScreenSettled(page);
 			await expectNoAxeViolations(page);
 		});
 	}

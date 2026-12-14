@@ -1,4 +1,5 @@
 import { type Page, test } from "@playwright/test";
+import { hideBehind } from "../components/kit-overlays-cases";
 import { waitForScreenSettled } from "../core/screen-settled";
 import {
 	compareWithPrototype,
@@ -7,8 +8,7 @@ import {
 } from "../support/compare";
 import type { GeometryPair } from "../support/geometry";
 import { waitForHydration } from "../support/hydration";
-import { hideBehind } from "./kit-overlays-cases";
-import type { ToleranceTarget } from "./tolerances";
+import type { ToleranceTarget } from "../visual/tolerances";
 
 // The layers the admin screens open: the dialog that adds a source, the sheet of a user and the
 // preview sheet of a moderation item on a phone. Each is opened by the same click on both sides
