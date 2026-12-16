@@ -25,8 +25,8 @@ export type RankedRepo = {
 	language: string;
 	rank: number;
 	gain: number;
-	/** Percent of the repository's earlier stars that the gain adds. */
-	growth: number;
+	/** Percent of the repository's earlier stars that the gain adds; null when it is not shown. */
+	growth: number | null;
 	/** Cumulative stars on each of the last 30 days. */
 	spark: readonly number[];
 };

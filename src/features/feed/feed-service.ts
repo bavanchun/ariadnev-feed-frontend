@@ -8,14 +8,13 @@ import {
 import { type HalResource, link } from "#/lib/api/hal";
 import { ApiProblem, ApiUnreachable } from "#/lib/api/problem";
 import type { PublicCache } from "#/server/public-cache";
+import { type PublicRequest, readPublic } from "#/server/public-read";
 import { mapFeedItem, mapFeedPage, warnDropped } from "./map-feed";
 import type { FeedItemView, FeedPageView } from "./model";
 
-type ApiResponse = { data: unknown; status: number; headers: Headers };
-
 export type FeedServiceDependencies = {
 	/** One GET to the API (path and query), with the given headers; never sends a token. */
-	request: (url: string, init: RequestInit) => Promise<ApiResponse>;
+	request: PublicRequest;
 	/** The API's root document; its `feedItems` link names the collection. */
 	loadRoot: () => Promise<HalResource>;
 	/** The generated client's address builders; the service never writes an API path itself. */
@@ -91,34 +90,11 @@ export function resolveContinuation(
 }
 
 /** Asks the API, revalidating a cached copy with its ETag, and keeps a fresh answer. */
-async function read<T extends FeedPageView | FeedItemView>(
+const read = <T extends FeedPageView | FeedItemView>(
 	url: string,
 	deps: FeedServiceDependencies,
 	toView: (data: unknown) => T,
-): Promise<T> {
-	const cached = deps.cache.get(url);
-	const response = await deps.request(
-		url,
-		cached
-			? { method: "GET", headers: { "If-None-Match": cached.etag } }
-			: { method: "GET" },
-	);
-	if (response.status === 304) {
-		if (cached) return cached.view as T;
-		throw new ApiUnreachable();
-	}
-	let view: T;
-	try {
-		view = toView(response.data);
-	} catch (error) {
-		// An answer that does not fit the contract is the API's fault, not the visitor's.
-		if (error instanceof ApiProblem) throw error;
-		throw new ApiUnreachable({ cause: error });
-	}
-	const etag = response.headers.get("ETag");
-	if (etag && response.status === 200) deps.cache.set(url, etag, view);
-	return view;
-}
+): Promise<T> => readPublic(url, deps, toView);
 
 /** One page of the feed: the first page, or the page a continuation value names. */
 export async function loadFeedPage(

@@ -9,9 +9,14 @@ import type {
   CurrentUser,
   FeedItem,
   FeedItemCollection,
+  GetRankingParams,
+  GetStarHistoryParams,
   ListFeedItemsParams,
   ProblemDetails,
-  RootResource
+  Ranking,
+  Repository,
+  RootResource,
+  StarHistory
 } from '../model';
 
 import { apiFetch } from '../../client.ts';
@@ -225,6 +230,314 @@ export const getGetFeedItemUrl = (id: string,) => {
 export const getFeedItem = async (id: string, options?: RequestInit): Promise<getFeedItemResponse> => {
 
   return apiFetch<getFeedItemResponse>(getGetFeedItemUrl(id),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+export type getRankingResponse200ApplicationPrsHalFormsJson = {
+  data: Ranking
+  status: 200
+}
+
+export type getRankingResponse200ApplicationHalJson = {
+  data: Ranking
+  status: 200
+}
+
+export type getRankingResponse304 = {
+  data: void
+  status: 304
+}
+
+export type getRankingResponse400 = {
+  data: ProblemDetails
+  status: 400
+}
+
+export type getRankingResponse404 = {
+  data: ProblemDetails
+  status: 404
+}
+
+export type getRankingResponse406 = {
+  data: ProblemDetails
+  status: 406
+}
+
+export type getRankingResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
+export type getRankingResponse500 = {
+  data: ProblemDetails
+  status: 500
+}
+
+export type getRankingResponseSuccess = (getRankingResponse200ApplicationPrsHalFormsJson | getRankingResponse200ApplicationHalJson) & {
+  headers: Headers;
+};
+export type getRankingResponseError = (getRankingResponse304 | getRankingResponse400 | getRankingResponse404 | getRankingResponse406 | getRankingResponse429 | getRankingResponse500) & {
+  headers: Headers;
+};
+
+export type getRankingResponse = (getRankingResponseSuccess | getRankingResponseError)
+
+export const getGetRankingUrl = (period: 'day' | 'week' | 'month',
+    params?: GetRankingParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/v1/rankings/${period}?${stringifiedParams}` : `/v1/rankings/${period}`
+}
+
+/**
+ * Returns the latest published ranking of repositories by net star gain over the period, best first. Only the first 100 places can be read, paginated with an opaque cursor. Answers 404 with the ranking-not-published problem type while the period has no publication yet.
+ * @summary Get a ranking
+ */
+export const getRanking = async (period: 'day' | 'week' | 'month',
+    params?: GetRankingParams, options?: RequestInit): Promise<getRankingResponse> => {
+
+  return apiFetch<getRankingResponse>(getGetRankingUrl(period,params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+export type getRankingEventsResponse200 = {
+  data: string
+  status: 200
+}
+
+export type getRankingEventsResponse400 = {
+  data: ProblemDetails
+  status: 400
+}
+
+export type getRankingEventsResponse406 = {
+  data: ProblemDetails
+  status: 406
+}
+
+export type getRankingEventsResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
+export type getRankingEventsResponse500 = {
+  data: ProblemDetails
+  status: 500
+}
+
+export type getRankingEventsResponse503 = {
+  data: ProblemDetails
+  status: 503
+}
+
+export type getRankingEventsResponseSuccess = (getRankingEventsResponse200) & {
+  headers: Headers;
+};
+export type getRankingEventsResponseError = (getRankingEventsResponse400 | getRankingEventsResponse406 | getRankingEventsResponse429 | getRankingEventsResponse500 | getRankingEventsResponse503) & {
+  headers: Headers;
+};
+
+export type getRankingEventsResponse = (getRankingEventsResponseSuccess | getRankingEventsResponseError)
+
+export const getGetRankingEventsUrl = () => {
+
+
+
+
+  return `/v1/rankings/events`
+}
+
+/**
+ * Notifies the client each time new rankings are published, about once a day. A server-sent events stream. It opens with `retry: 10000`. Each event is `id: <asOf>`, `event: rankings-published` and one `data:` line of JSON: `{"asOf":"YYYY-MM-DD","periods":["day","week","month"],"publishedAt":"<RFC 3339 time>"}`. An event is a notice only; refetch the rankings it names. A `: keep-alive` comment is sent every 20 seconds, and the stream completes after 13.5 to 15 minutes, a random share shorter so streams do not all end together. When it replays nothing, the opening frame also carries `id:` with the newest publication date, so a client that never received an event still reconnects with `Last-Event-ID`. Reconnect with `Last-Event-ID` set to the last event ID to receive the publications missed since, at most the last 7; an ID that is not a date is ignored.
+ * @summary Stream ranking publications
+ */
+export const getRankingEvents = async ( options?: RequestInit): Promise<getRankingEventsResponse> => {
+
+  return apiFetch<getRankingEventsResponse>(getGetRankingEventsUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+export type getRepositoryResponse200ApplicationPrsHalFormsJson = {
+  data: Repository
+  status: 200
+}
+
+export type getRepositoryResponse200ApplicationHalJson = {
+  data: Repository
+  status: 200
+}
+
+export type getRepositoryResponse304 = {
+  data: void
+  status: 304
+}
+
+export type getRepositoryResponse400 = {
+  data: ProblemDetails
+  status: 400
+}
+
+export type getRepositoryResponse404 = {
+  data: ProblemDetails
+  status: 404
+}
+
+export type getRepositoryResponse406 = {
+  data: ProblemDetails
+  status: 406
+}
+
+export type getRepositoryResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
+export type getRepositoryResponse500 = {
+  data: ProblemDetails
+  status: 500
+}
+
+export type getRepositoryResponseSuccess = (getRepositoryResponse200ApplicationPrsHalFormsJson | getRepositoryResponse200ApplicationHalJson) & {
+  headers: Headers;
+};
+export type getRepositoryResponseError = (getRepositoryResponse304 | getRepositoryResponse400 | getRepositoryResponse404 | getRepositoryResponse406 | getRepositoryResponse429 | getRepositoryResponse500) & {
+  headers: Headers;
+};
+
+export type getRepositoryResponse = (getRepositoryResponseSuccess | getRepositoryResponseError)
+
+export const getGetRepositoryUrl = (owner: string,
+    name: string,) => {
+
+
+
+
+  return `/v1/repositories/${owner}/${name}`
+}
+
+/**
+ * Returns a tracked GitHub repository with its star figures, weekly place and related repositories. A former name answers with the current one in the self link.
+ * @summary Get a repository
+ */
+export const getRepository = async (owner: string,
+    name: string, options?: RequestInit): Promise<getRepositoryResponse> => {
+
+  return apiFetch<getRepositoryResponse>(getGetRepositoryUrl(owner,name),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+export type getStarHistoryResponse200ApplicationPrsHalFormsJson = {
+  data: StarHistory
+  status: 200
+}
+
+export type getStarHistoryResponse200ApplicationHalJson = {
+  data: StarHistory
+  status: 200
+}
+
+export type getStarHistoryResponse304 = {
+  data: void
+  status: 304
+}
+
+export type getStarHistoryResponse400 = {
+  data: ProblemDetails
+  status: 400
+}
+
+export type getStarHistoryResponse404 = {
+  data: ProblemDetails
+  status: 404
+}
+
+export type getStarHistoryResponse406 = {
+  data: ProblemDetails
+  status: 406
+}
+
+export type getStarHistoryResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
+export type getStarHistoryResponse500 = {
+  data: ProblemDetails
+  status: 500
+}
+
+export type getStarHistoryResponseSuccess = (getStarHistoryResponse200ApplicationPrsHalFormsJson | getStarHistoryResponse200ApplicationHalJson) & {
+  headers: Headers;
+};
+export type getStarHistoryResponseError = (getStarHistoryResponse304 | getStarHistoryResponse400 | getStarHistoryResponse404 | getStarHistoryResponse406 | getStarHistoryResponse429 | getStarHistoryResponse500) & {
+  headers: Headers;
+};
+
+export type getStarHistoryResponse = (getStarHistoryResponseSuccess | getStarHistoryResponseError)
+
+export const getGetStarHistoryUrl = (owner: string,
+    name: string,
+    params?: GetStarHistoryParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/v1/repositories/${owner}/${name}/star-history?${stringifiedParams}` : `/v1/repositories/${owner}/${name}/star-history`
+}
+
+/**
+ * Returns up to 366 days of a repository's stored star counts, newest window first. Counts are daily, and Mondays only where the history is older than 13 months. Follow the previous link for older windows.
+ * @summary Get a repository's star history
+ */
+export const getStarHistory = async (owner: string,
+    name: string,
+    params?: GetStarHistoryParams, options?: RequestInit): Promise<getStarHistoryResponse> => {
+
+  return apiFetch<getStarHistoryResponse>(getGetStarHistoryUrl(owner,name,params),
   {
     ...options,
     method: 'GET'

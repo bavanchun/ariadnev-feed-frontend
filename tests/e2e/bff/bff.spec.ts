@@ -31,6 +31,34 @@ test("a page reads availability with the API unconfigured and no request leaves 
 	expect(html).toMatch(/\["session"\]/);
 });
 
+test("the live rankings route returns 404 with no API and stays on the app origin", async ({
+	page,
+	baseURL,
+}) => {
+	const appOrigin = new URL(baseURL ?? "").origin;
+	const foreign: string[] = [];
+	page.on("request", (request) => {
+		const url = new URL(request.url());
+		if (url.protocol.startsWith("http") && url.origin !== appOrigin)
+			foreign.push(request.url());
+	});
+
+	await page.goto("/");
+	await page.waitForLoadState("networkidle");
+	const response = await page.evaluate(async () => {
+		const result = await fetch("/api/live/rankings", { redirect: "manual" });
+		return {
+			status: result.status,
+			url: result.url,
+			cacheControl: result.headers.get("cache-control"),
+		};
+	});
+	expect(new URL(response.url).origin).toBe(appOrigin);
+	expect(response.status).toBe(404);
+	expect(response.cacheControl).toBe("no-store");
+	expect(foreign).toEqual([]);
+});
+
 test("client storage holds no token", async ({ page }) => {
 	await page.goto("/");
 	await page.waitForLoadState("networkidle");

@@ -95,9 +95,12 @@ export function TopReposBody({
 							<Gain value={row.gain} className="tile-row__num" />
 							{showGrowth ? (
 								<span
-									className={cn("tile-row__num t-num", changeClass(row.growth))}
+									className={cn(
+										"tile-row__num t-num",
+										row.growth !== null && changeClass(row.growth),
+									)}
 								>
-									{pct(row.growth)}
+									{row.growth === null ? "—" : pct(row.growth)}
 								</span>
 							) : null}
 						</AppLink>

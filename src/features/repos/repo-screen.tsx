@@ -34,6 +34,7 @@ import {
 	flowBars,
 	growthPercentOf,
 	knownDays,
+	knownNetSum,
 	type RepositoryView,
 } from "./repo-model";
 import "./repo.css";
@@ -105,8 +106,10 @@ function FlowChart({ view }: { view: RepositoryView }) {
 			readout={(index) => {
 				const day = flow[index];
 				const bar = bars[index];
-				if (!day || !bar) return null;
+				if (!day) return null;
 				const label = labels[index] ?? "";
+				if (!bar || day.net === null)
+					return m.core_repo_net_day_unknown({ day: label });
 				return split
 					? messageSlots(
 							(markers) => m.core_repo_flow_day({ day: label, ...markers }),
@@ -136,13 +139,15 @@ function FlowChart({ view }: { view: RepositoryView }) {
 					...(split
 						? [signed(bars[index]?.up ?? 0), lost(bars[index]?.down ?? 0)]
 						: []),
-					signed(day.net),
+					day.net === null ? "—" : signed(day.net),
 				]),
 			}}
 		>
 			{flow.map((day, index) => {
 				const x = index * microDay + 2;
-				const bar = bars[index] ?? { up: 0, down: 0 };
+				const bar = bars[index];
+				// A day without a count draws nothing: a gap, never a zero bar.
+				if (!bar || day.net === null) return <g key={labels[index]} />;
 				const net = base - day.net * scale;
 				// The design's split keeps a sliver on both sides; a net bar has one side only.
 				const rising = split || day.net >= 0;
@@ -545,7 +550,7 @@ export function RepositoryScreen({ view }: { view: RepositoryView }) {
 							) : null}
 						</CardBody>
 					</Card>
-					{view.flow.length ? (
+					{knownNetSum(view.flow) !== null ? (
 						<Card
 							as="section"
 							aria-labelledby="core-s-daily"
@@ -563,11 +568,7 @@ export function RepositoryScreen({ view }: { view: RepositoryView }) {
 												...markers,
 											}),
 										{
-											net: (
-												<Gain
-													value={view.flow.reduce((a, day) => a + day.net, 0)}
-												/>
-											),
+											net: <Gain value={knownNetSum(view.flow) ?? 0} />,
 										},
 									)}
 								</span>

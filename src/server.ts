@@ -3,6 +3,7 @@ import { paraglideMiddleware } from "#/i18n/paraglide/server.js";
 import { handleAuthRoute } from "#/server/auth/routes";
 import { getAuthDependencies } from "#/server/auth/runtime";
 import { getDependencies } from "#/server/dependencies";
+import { handleRankingsStreamRequest } from "#/server/live/rankings-stream-runtime";
 import { handleRequest } from "#/server/middleware";
 
 // The Durable Object class must be exported from the Worker's entry for the binding to find it.
@@ -24,7 +25,9 @@ export default createServerEntry({
 						request,
 						context,
 						getAuthDependencies(dependencies),
-					)) ?? handler.fetch(request, { context }),
+					)) ??
+					(await handleRankingsStreamRequest(request)) ??
+					handler.fetch(request, { context }),
 			);
 		});
 	},

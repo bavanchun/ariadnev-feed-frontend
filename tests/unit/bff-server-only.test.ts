@@ -59,6 +59,8 @@ describe("server-only modules", () => {
 			expect.arrayContaining([
 				"lib/api/client.ts",
 				"server/bindings.ts",
+				"server/live/rankings-stream.ts",
+				"server/live/rankings-stream-runtime.ts",
 				"server/middleware.ts",
 			]),
 		);

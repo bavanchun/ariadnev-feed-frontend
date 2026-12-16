@@ -103,7 +103,7 @@ export function repoNetFlowFixtureView(id: string): RepositoryView | null {
 		...view,
 		// Every seventh day loses stars, so the drawing shows bars both ways.
 		flow: view.flow.map(({ net }, day) => ({
-			net: day % 7 === 3 ? -Math.round(net / 4) : net,
+			net: net !== null && day % 7 === 3 ? -Math.round(net / 4) : net,
 		})),
 		news: [],
 	};

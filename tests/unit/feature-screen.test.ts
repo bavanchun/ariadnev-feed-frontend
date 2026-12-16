@@ -89,15 +89,15 @@ describe("FeatureScreen", () => {
 describe("the feature source registry", () => {
 	it("returns a registered source until it is removed", () => {
 		// A feature whose API does not exist yet, so no source file registers it.
-		const pending: FeatureSource<"rankings"> = {
-			feature: "rankings",
+		const pending: FeatureSource<"digests"> = {
+			feature: "digests",
 			load: async () => view as never,
 		};
-		expect(findFeatureSource("rankings")).toBeUndefined();
+		expect(findFeatureSource("digests")).toBeUndefined();
 		const remove = registerFeatureSource(pending);
-		expect(findFeatureSource("rankings")).toBe(pending);
+		expect(findFeatureSource("digests")).toBe(pending);
 		remove();
-		expect(findFeatureSource("rankings")).toBeUndefined();
+		expect(findFeatureSource("digests")).toBeUndefined();
 	});
 
 	it("finds the feed's source, which the build registers from its sources folder", () => {

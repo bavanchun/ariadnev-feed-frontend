@@ -12,4 +12,7 @@ export interface RootLinks {
   feedItems: Link;
   me: Link;
   openidConfiguration: Link;
+  rankings: Link;
+  repositories: Link;
+  liveUpdates: Link;
 }

@@ -15,9 +15,14 @@ export type RelatedRepoView = {
 
 /**
  * One day's change in a repository's stars: the net, and the new stars and unstars it is made of
- * where the source can tell them apart.
+ * where the source can tell them apart. A null net is a day without a stored count: a gap, never
+ * a zero.
  */
-export type StarFlowDay = { net: number; added?: number; removed?: number };
+export type StarFlowDay = {
+	net: number | null;
+	added?: number;
+	removed?: number;
+};
 
 /** What the `repositories` feature's source returns for one repository's screen. */
 export type RepositoryView = {
@@ -90,27 +95,35 @@ export function knownDays(
 
 /**
  * How the daily flow is drawn on one scale: new stars above zero and unstars below it where
- * every day has both, and otherwise one net bar, up or down.
+ * every day has both, and otherwise one net bar, up or down. A day without a count has no bar
+ * (null), so the chart leaves a gap there.
  */
 export function flowBars(flow: readonly StarFlowDay[]): {
 	split: boolean;
 	up: number;
 	down: number;
-	bars: { up: number; down: number }[];
+	bars: ({ up: number; down: number } | null)[];
 } {
 	const split = flow.every(
 		(day) => day.added !== undefined && day.removed !== undefined,
 	);
-	const bars = flow.map((day) =>
-		split
-			? { up: day.added ?? 0, down: day.removed ?? 0 }
-			: { up: Math.max(0, day.net), down: Math.max(0, -day.net) },
-	);
+	const bars = flow.map((day) => {
+		if (split) return { up: day.added ?? 0, down: day.removed ?? 0 };
+		if (day.net === null) return null;
+		return { up: Math.max(0, day.net), down: Math.max(0, -day.net) };
+	});
+	const known = bars.filter((bar) => bar !== null);
 	return {
 		split,
-		up: Math.max(1, ...bars.map((bar) => bar.up)),
+		up: Math.max(1, ...known.map((bar) => bar.up)),
 		// Unstars keep a floor of one, as the design draws them; net bars need none.
-		down: Math.max(split ? 1 : 0, ...bars.map((bar) => bar.down)),
+		down: Math.max(split ? 1 : 0, ...known.map((bar) => bar.down)),
 		bars,
 	};
+}
+
+/** The net change over the days that have a count; null when no day has one. */
+export function knownNetSum(flow: readonly StarFlowDay[]): number | null {
+	const known = flow.flatMap((day) => (day.net === null ? [] : [day.net]));
+	return known.length ? known.reduce((a, b) => a + b, 0) : null;
 }
