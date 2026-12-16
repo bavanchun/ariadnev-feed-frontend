@@ -8,6 +8,7 @@ import {
 	flowBars,
 	growthPercentOf,
 	knownDays,
+	knownNetSum,
 } from "#/features/repos/repo-model";
 
 // The router's link needs a router to render in; here a plain anchor stands in for it.
@@ -161,5 +162,16 @@ describe("a comparison with figures that are not measured yet", () => {
 		]);
 		expect(html).not.toContain("chart__plot");
 		expect(html).toContain("ít nhất hai ngày");
+	});
+
+	it("leaves a gap, never a zero bar, on a day without a count", () => {
+		const flow = flowBars([{ net: 3 }, { net: null }, { net: -2 }]);
+		expect(flow.bars).toEqual([{ up: 3, down: 0 }, null, { up: 0, down: 2 }]);
+		expect([flow.up, flow.down]).toEqual([3, 2]);
+	});
+
+	it("sums only the days that have a count", () => {
+		expect(knownNetSum([{ net: 3 }, { net: null }, { net: -2 }])).toBe(1);
+		expect(knownNetSum([{ net: null }, { net: null }])).toBeNull();
 	});
 });

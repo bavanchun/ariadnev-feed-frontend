@@ -83,9 +83,13 @@ export function HomeScreen({
 				</div>
 			</header>
 			<HomeEditBar board={board} />
-			<LiveStreamContext.Provider value={liveStream}>
+			{liveStream ? (
+				<LiveStreamContext.Provider value={liveStream}>
+					<HomeBoardView board={board} views={views} />
+				</LiveStreamContext.Provider>
+			) : (
 				<HomeBoardView board={board} views={views} />
-			</LiveStreamContext.Provider>
+			)}
 		</Page>
 	);
 }

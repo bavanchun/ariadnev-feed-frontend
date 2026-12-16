@@ -1,7 +1,7 @@
 ---
 
 source: README.md
-source_sha256: 934b1d00daf301bdce7b0d62484e6df62cf3167e80ccb0084bafc7a6c7d442bd
+source_sha256: 6033f72a33261dcf4afe7cc2e55db5c7936911d96e24a106eb8c64b952f01792
 ---
 
 # Frontend AriadnevFeed
@@ -98,6 +98,8 @@ CI không có backend. Các dự án mặc định của nó (`chromium` và `re
 `signed-in-visual` chạy mọi thứ trong `tests/e2e/signed-in/`: so các màn hình trang chủ, tài khoản và quản trị, kiểm tra mọi địa chỉ quản trị trả 403 cho thành viên, tên của nút menu tài khoản (chữ viết tắt đang hiển thị, rồi đến nhãn của nút) kèm axe, và chiều cao trang chủ qua hydration. Nó phụ thuộc `signed-in-setup` (`tests/e2e/support/sign-in.setup.ts`), dự án này đăng nhập qua đăng nhập phát triển hai lần, chọn thành viên phát triển rồi quản trị viên phát triển trên trang chọn tài khoản của máy chủ giả lập, và ghi `.auth/member.json` và `.auth/admin.json` (git bỏ qua; đường dẫn ở `tests/e2e/support/session-states.ts`). Bước setup quản trị báo lỗi kèm thông điệp khi backend chạy không có `--dev-admin`. Dự án chạy với vai trò thành viên; `admin.visual.spec.ts` dùng phiên quản trị. Đặt `E2E_MEMBER_STATE` hoặc `E2E_ADMIN_STATE` tới một tệp trạng thái có sẵn thì dùng phiên đó và bỏ bước setup tương ứng. `home-stable-first-paint.spec.ts` mở ngữ cảnh trình duyệt riêng cho từng khung nhìn và giao diện, và trao cho nó phiên của dự án, nên nó đăng nhập giống các kiểm tra đã đăng nhập khác.
 
 Bộ visual đã đăng nhập chưa đạt trọn bộ: 32 khung quản trị của `admin.visual.spec.ts` (tám route quản trị ở cả hai theme, trên máy tính và điện thoại) còn thất bại cho tới khi có API quản trị, vì đến lúc đó sản phẩm hiển thị trạng thái quản trị chưa dùng được. Việc này được theo dõi ở [#83](https://github.com/bavanchun/ariadnev-feed-frontend/issues/83), theo quyết định của chủ dự án ngày 2026-12-13. `admin.visual.spec.ts` cần phiên của tài khoản quản trị: quản trị viên phát triển (backend `--dev-admin`, cần `roles` trong `GET /v1/me` của backend) hoặc tệp mà `E2E_ADMIN_STATE` chỉ tới.
+
+Dữ liệu xếp hạng còn cần một backend local có lịch sử kho lưu trữ. Khởi động backend bằng `aspire run --apphost src/AriadnevFeed.AppHost/AriadnevFeed.AppHost.csproj -- --github-stand-in --seed-repositories`, và export `ARIADNEV_WEB_CLIENT_SECRET` một cách âm thầm trước đó, như README của backend hướng dẫn. Tùy chọn này theo dõi các kho lưu trữ của máy chủ giả lập và ghi cho chúng 40 ngày số sao giả, nên các trang xếp hạng và kho lưu trữ có số liệu để hiển thị. Tùy chọn chỉ hoạt động trong môi trường Development, và chỉ trong bản build Debug của backend. Khi đang chạy, `POST /development/repositories/next-day` trên listener health của Ingestion thêm một ngày số sao và công bố xếp hạng của ngày đó. Listener là `http://localhost:18082` và chỉ bind loopback, nên hãy chạy `curl --fail -X POST http://localhost:18082/development/repositories/next-day` từ cùng máy. Phản hồi chứa ngày `asOf` mới. Trang xếp hạng đang mở sẽ tự làm mới, vì luồng live gửi thông báo `rankings-published` cho mỗi lần công bố và trang tải lại các xếp hạng đang hiển thị.
 
 ## Ngôn ngữ
 

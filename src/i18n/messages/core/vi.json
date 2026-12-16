@@ -174,6 +174,7 @@
   "core_repo_live_meta": "trực tiếp, cập nhật {time}",
   "core_repo_measure": "Cách đo",
   "core_repo_net_day": "{day}: ròng {net}",
+  "core_repo_net_day_unknown": "{day}: không có số liệu",
   "core_repo_net_down": "Giảm ròng",
   "core_repo_net_title": "Star ròng mỗi ngày của {name} trong {days} ngày",
   "core_repo_net_up": "Tăng ròng",
