@@ -23,8 +23,8 @@ export const FEATURES = {
 	me: defined("me"),
 	// Also needs OIDC_ISSUER, OIDC_CLIENT_ID and an answering discovery document.
 	signIn: defined("openidConfiguration"),
-	rankings: expected("rankings"),
-	repositories: expected("repositories"),
+	rankings: defined("rankings"),
+	repositories: defined("repositories"),
 	digests: expected("digests"),
 	search: expected("search"),
 	collections: expected("collections"),
@@ -34,7 +34,7 @@ export const FEATURES = {
 	aiKeys: expected("aiKeys"),
 	admin: expected("adminUsers"),
 	homeLayout: expected("homeLayout"),
-	liveUpdates: expected("liveUpdates"),
+	liveUpdates: defined("liveUpdates"),
 } as const satisfies Record<string, FeatureDefinition>;
 
 export type Feature = keyof typeof FEATURES;

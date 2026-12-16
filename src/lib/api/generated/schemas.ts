@@ -36,6 +36,24 @@ export const GetRootResponse = zod.object({
   "templated": zod.boolean().optional(),
   "title": zod.string().optional(),
   "type": zod.string().optional()
+}),
+  "rankings": zod.object({
+  "href": zod.string(),
+  "templated": zod.boolean().optional(),
+  "title": zod.string().optional(),
+  "type": zod.string().optional()
+}),
+  "repositories": zod.object({
+  "href": zod.string(),
+  "templated": zod.boolean().optional(),
+  "title": zod.string().optional(),
+  "type": zod.string().optional()
+}),
+  "liveUpdates": zod.object({
+  "href": zod.string(),
+  "templated": zod.boolean().optional(),
+  "title": zod.string().optional(),
+  "type": zod.string().optional()
 })
 }),
   "_embedded": zod.record(zod.string(), zod.unknown()).nullish(),
@@ -183,6 +201,264 @@ export const GetFeedItemResponse = zod.object({
 })
 })
 })
+})
+})
+
+
+/**
+ * Returns the latest published ranking of repositories by net star gain over the period, best first. Only the first 100 places can be read, paginated with an opaque cursor. Answers 404 with the ranking-not-published problem type while the period has no publication yet.
+ * @summary Get a ranking
+ */
+export const GetRankingParams = zod.object({
+  "period": zod.enum(['day', 'week', 'month']).describe('Length of the rolling window: one, seven or thirty UTC days.')
+})
+
+export const getRankingQueryCursorMax = 64;
+
+export const getRankingQueryLimitDefault = 50;
+export const getRankingQueryLimitMax = 100;
+
+
+
+export const GetRankingQueryParams = zod.object({
+  "cursor": zod.string().max(getRankingQueryCursorMax).optional().describe('Opaque pagination cursor returned by a previous page\'s next link.'),
+  "limit": zod.int().min(1).max(getRankingQueryLimitMax).default(getRankingQueryLimitDefault).describe('Maximum number of places to return (1 to 100, default 50).')
+})
+
+export const GetRankingResponse = zod.object({
+  "period": zod.enum(['day', 'week', 'month']),
+  "asOf": zod.iso.date(),
+  "windowStart": zod.iso.date(),
+  "snapshotAt": zod.iso.datetime({"offset":true}).nullable(),
+  "publishedAt": zod.iso.datetime({"offset":true}),
+  "eligibleCount": zod.int(),
+  "trackedCount": zod.int(),
+  "languages": zod.array(zod.object({
+  "language": zod.string(),
+  "gain": zod.int()
+})),
+  "_links": zod.object({
+  "self": zod.object({
+  "href": zod.string(),
+  "templated": zod.boolean().optional(),
+  "title": zod.string().optional(),
+  "type": zod.string().optional()
+}),
+  "repository": zod.object({
+  "href": zod.string(),
+  "templated": zod.boolean().optional(),
+  "title": zod.string().optional(),
+  "type": zod.string().optional()
+}),
+  "next": zod.object({
+  "href": zod.string(),
+  "templated": zod.boolean().optional(),
+  "title": zod.string().optional(),
+  "type": zod.string().optional()
+}).optional()
+}),
+  "_embedded": zod.object({
+  "entries": zod.array(zod.object({
+  "rank": zod.int(),
+  "previousRank": zod.int().nullable(),
+  "gain": zod.int(),
+  "growthPercent": zod.number().nullable(),
+  "starsStart": zod.int(),
+  "starsEnd": zod.int(),
+  "_embedded": zod.object({
+  "repository": zod.object({
+  "fullName": zod.string(),
+  "owner": zod.string(),
+  "name": zod.string(),
+  "description": zod.string().nullable(),
+  "language": zod.string().nullable(),
+  "topics": zod.array(zod.string()),
+  "stars": zod.int(),
+  "gains": zod.object({
+  "day": zod.int().nullable(),
+  "week": zod.int().nullable(),
+  "month": zod.int().nullable()
+}),
+  "trend": zod.array(zod.int().nullable()).nullable(),
+  "trendEndsOn": zod.iso.date().nullable(),
+  "_links": zod.object({
+  "self": zod.object({
+  "href": zod.string(),
+  "templated": zod.boolean().optional(),
+  "title": zod.string().optional(),
+  "type": zod.string().optional()
+}),
+  "original": zod.object({
+  "href": zod.string(),
+  "templated": zod.boolean().optional(),
+  "title": zod.string().optional(),
+  "type": zod.string().optional()
+})
+})
+})
+})
+}))
+})
+})
+
+
+/**
+ * Notifies the client each time new rankings are published, about once a day. A server-sent events stream. It opens with `retry: 10000`. Each event is `id: <asOf>`, `event: rankings-published` and one `data:` line of JSON: `{"asOf":"YYYY-MM-DD","periods":["day","week","month"],"publishedAt":"<RFC 3339 time>"}`. An event is a notice only; refetch the rankings it names. A `: keep-alive` comment is sent every 20 seconds, and the stream completes after 13.5 to 15 minutes, a random share shorter so streams do not all end together. When it replays nothing, the opening frame also carries `id:` with the newest publication date, so a client that never received an event still reconnects with `Last-Event-ID`. Reconnect with `Last-Event-ID` set to the last event ID to receive the publications missed since, at most the last 7; an ID that is not a date is ignored.
+ * @summary Stream ranking publications
+ */
+export const GetRankingEventsHeader = zod.object({
+  "Last-Event-ID": zod.iso.date().optional().describe('The ID of the last event the client received, which an EventSource sends on reconnect. The publications after it are replayed, at most the last 7; a value that is not a date is ignored.')
+})
+
+export const GetRankingEventsResponse = zod.unknown()
+
+
+/**
+ * Returns a tracked GitHub repository with its star figures, weekly place and related repositories. A former name answers with the current one in the self link.
+ * @summary Get a repository
+ */
+export const getRepositoryPathOwnerRegExp = new RegExp('^[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})$');
+export const getRepositoryPathNameRegExp = new RegExp('^[A-Za-z0-9._-]{1,100}$');
+
+
+export const GetRepositoryParams = zod.object({
+  "owner": zod.string().regex(getRepositoryPathOwnerRegExp).describe('GitHub account that owns the repository, compared without regard to case.'),
+  "name": zod.string().regex(getRepositoryPathNameRegExp).describe('Repository name, compared without regard to case. A former name is followed.')
+})
+
+export const GetRepositoryResponse = zod.object({
+  "fullName": zod.string(),
+  "owner": zod.string(),
+  "name": zod.string(),
+  "description": zod.string().nullable(),
+  "language": zod.string().nullable(),
+  "topics": zod.array(zod.string()),
+  "stars": zod.int(),
+  "gains": zod.object({
+  "day": zod.int().nullable(),
+  "week": zod.int().nullable(),
+  "month": zod.int().nullable()
+}),
+  "trend": zod.array(zod.int().nullable()).nullable(),
+  "trendEndsOn": zod.iso.date().nullable(),
+  "forks": zod.int(),
+  "licence": zod.string().nullable(),
+  "homepage": zod.string().nullable(),
+  "trackedSince": zod.iso.date(),
+  "archived": zod.boolean(),
+  "snapshotAt": zod.iso.datetime({"offset":true}).nullable(),
+  "updatedAt": zod.iso.datetime({"offset":true}),
+  "weeklyRank": zod.union([zod.null(),zod.object({
+  "current": zod.int(),
+  "previous": zod.int().nullable(),
+  "eligible": zod.int()
+})]),
+  "weeklyRankHistory": zod.array(zod.int().nullable()),
+  "dailyNetChange": zod.array(zod.int().nullable()),
+  "_links": zod.object({
+  "self": zod.object({
+  "href": zod.string(),
+  "templated": zod.boolean().optional(),
+  "title": zod.string().optional(),
+  "type": zod.string().optional()
+}),
+  "starHistory": zod.object({
+  "href": zod.string(),
+  "templated": zod.boolean().optional(),
+  "title": zod.string().optional(),
+  "type": zod.string().optional()
+}),
+  "rankings": zod.object({
+  "href": zod.string(),
+  "templated": zod.boolean().optional(),
+  "title": zod.string().optional(),
+  "type": zod.string().optional()
+}),
+  "original": zod.object({
+  "href": zod.string(),
+  "templated": zod.boolean().optional(),
+  "title": zod.string().optional(),
+  "type": zod.string().optional()
+})
+}),
+  "_embedded": zod.object({
+  "related": zod.array(zod.object({
+  "fullName": zod.string(),
+  "owner": zod.string(),
+  "name": zod.string(),
+  "description": zod.string().nullable(),
+  "language": zod.string().nullable(),
+  "topics": zod.array(zod.string()),
+  "stars": zod.int(),
+  "gains": zod.object({
+  "day": zod.int().nullable(),
+  "week": zod.int().nullable(),
+  "month": zod.int().nullable()
+}),
+  "trend": zod.array(zod.int().nullable()).nullable(),
+  "trendEndsOn": zod.iso.date().nullable(),
+  "_links": zod.object({
+  "self": zod.object({
+  "href": zod.string(),
+  "templated": zod.boolean().optional(),
+  "title": zod.string().optional(),
+  "type": zod.string().optional()
+}),
+  "original": zod.object({
+  "href": zod.string(),
+  "templated": zod.boolean().optional(),
+  "title": zod.string().optional(),
+  "type": zod.string().optional()
+})
+})
+}))
+})
+})
+
+
+/**
+ * Returns up to 366 days of a repository's stored star counts, newest window first. Counts are daily, and Mondays only where the history is older than 13 months. Follow the previous link for older windows.
+ * @summary Get a repository's star history
+ */
+export const getStarHistoryPathOwnerRegExp = new RegExp('^[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})$');
+export const getStarHistoryPathNameRegExp = new RegExp('^[A-Za-z0-9._-]{1,100}$');
+
+
+export const GetStarHistoryParams = zod.object({
+  "owner": zod.string().regex(getStarHistoryPathOwnerRegExp).describe('GitHub account that owns the repository, compared without regard to case.'),
+  "name": zod.string().regex(getStarHistoryPathNameRegExp).describe('Repository name, compared without regard to case. A former name is followed.')
+})
+
+export const getStarHistoryQueryCursorMax = 64;
+
+
+
+export const GetStarHistoryQueryParams = zod.object({
+  "cursor": zod.string().max(getStarHistoryQueryCursorMax).optional().describe('Opaque cursor returned by a later window\'s previous link.')
+})
+
+export const GetStarHistoryResponse = zod.object({
+  "fullName": zod.string(),
+  "from": zod.iso.date(),
+  "to": zod.iso.date(),
+  "points": zod.array(zod.object({
+  "date": zod.iso.date(),
+  "stars": zod.int()
+})),
+  "trackedSince": zod.iso.date(),
+  "_links": zod.object({
+  "self": zod.object({
+  "href": zod.string(),
+  "templated": zod.boolean().optional(),
+  "title": zod.string().optional(),
+  "type": zod.string().optional()
+}),
+  "previous": zod.object({
+  "href": zod.string(),
+  "templated": zod.boolean().optional(),
+  "title": zod.string().optional(),
+  "type": zod.string().optional()
+}).optional()
 })
 })
 
